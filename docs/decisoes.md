@@ -1,0 +1,59 @@
+# Decisões
+
+Somente decisões do autor. Sugestões sem aprovação ficam em [do-estudo-ao-jogo.md](pesquisa/do-estudo-ao-jogo.md) e na [análise inicial](analise-inicial.md).
+
+| # | Decisão | Origem |
+|---|---|---|
+| D-01 | O tema do jogo é a projeção astral | Conceito inicial |
+| D-02 | O personagem chega cansado do trabalho e vai dormir | Conceito inicial |
+| D-03 | A projeção acontece sem querer | Conceito inicial |
+| D-04 | O quarto do personagem é o lobby | Conceito inicial |
+| D-05 | O plano astral é o lugar da exploração, e nele há coisas diversas | Conceito inicial |
+| D-06 | A sensação dominante da exploração é encanto e curiosidade. Ela desempata as decisões seguintes | Entrevista 1 |
+| D-07 | Há também um pouco de melancolia e mistério. Se houver escolhas, elas dizem muito sobre ele (esclarecido pela D-24: sobre o jogador) | Entrevista 1 |
+| D-08 | O personagem chega ao astral ao despertar dentro de um sonho, por acaso. No começo, a projeção não é induzida | Entrevista 1 |
+| D-09 | Na primeira projeção, ele se assusta, volta ao corpo e acorda no outro dia | Entrevista 1 |
+| D-10 | No astral, o jogador busca conhecer lugares e seres, aprender capacidades, trazer algo que mude o quarto e a vida, e descobrir por que tudo aconteceu | Entrevista 1 |
+| D-11 | O cordão limita a viagem: ir longe demais o enfraquece, e ele puxa de volta | Entrevista 1 |
+| D-12 | Alguns habitantes do astral ameaçam o jogador: perseguem ou enganam | Entrevista 1 |
+| D-13 | O medo do desconhecido torna as primeiras projeções bem difíceis, e a experiência o reduz | Entrevista 1 |
+| D-14 | Cada projeção dá experiência, e as técnicas aprendidas ajudam a ficar mais tempo no astral | Entrevista 1 |
+| D-15 | O dia de trabalho altera o astral daquela noite, por um resumo ou uma escolha curta. Ele não é jogado por inteiro | Entrevista 1 |
+| D-16 | No fim de semana, o jogador decide o que fazer, e isso também interfere no astral | Entrevista 1 |
+| D-17 | O universo é próprio, inspirado nas tradições, sem citar religiões | Entrevista 1 |
+| D-18 | O medo diminui pela compreensão: cada coisa assusta até ser entendida, e observá-la tira o medo dela | Entrevista 2 |
+| D-19 | Quando o medo vence, o personagem acorda na hora. Perde o resto da noite e guarda o que aprendeu | Entrevista 2 |
+| D-20 | Bem mais tarde, ele aprende a induzir a projeção, como uma grande conquista. Antes disso, as noites sem projeção são puladas | Entrevista 2 |
+| D-21 | A busca que puxa as outras é descobrir por que a projeção aconteceu, com pistas no que se conhece, aprende e traz | Entrevista 2 |
+| D-22 | Os habitantes do astral são formas de pensamento, nascidas do que ele sente e viveu naquele dia | Entrevista 2 |
+| D-23 | As escolhas são atitudes, como ajudar, ignorar, fugir ou enfrentar. O jogo percebe e responde, sem anunciar | Entrevista 2 |
+| D-24 | As escolhas revelam quem é o jogador, e não um personagem de personalidade pronta | Entrevista 2 |
+| D-25 | As atitudes repetidas do jogador mudam os seres que aparecem: quem foge muito encontra um astral diferente de quem ajuda | S-13 |
+| D-26 | O personagem tem só a situação: trabalho, quarto e cansaço. Não tem nome nem opiniões, e o jogador completa o resto | Entrevista 3 |
+| D-27 | A projeção aconteceu por esgotamento: o corpo parou, e a mente saiu. O jogo fala de uma vida no automático e pergunta o que o jogador faria com ela. É o segredo do jogo | Entrevista 3 |
+| D-28 | O movimento é aprendido aos poucos: ele começa andando, inseguro; depois flutua, atravessa paredes e voa | Entrevista 3 |
+| D-29 | Do astral ele traz lembranças: desenha ou anota o que viu, e o diário e as paredes do quarto se enchem | Entrevista 3 |
+| D-30 | O fim de semana tem poucas opções fortes, como descansar, sair, ver alguém ou trabalhar mais. Cada uma muda o astral da noite de um jeito | Entrevista 3 |
+| D-31 | O jogo tem fim: o mistério se resolve, e o final reflete as atitudes de quem jogou | Entrevista 3 |
+| D-32 | A câmera é em terceira pessoa | Entrevista 4 |
+| D-33 | O estilo é de formas simples com luz trabalhada. As ilustrações da entrevista são rascunhos, e a versão final será mais elaborada | Entrevista 4 |
+| D-34 | Perto de casa, o astral é o mundo conhecido em outra luz. Quanto mais longe e mais experiente o personagem, mais o mundo se solta e flutua. Em noites de esgotamento, vem a névoa | Entrevista 4 |
+| D-35 | O corpo astral é de luz translúcida, e o brilho pode enfraquecer com o medo | Entrevista 4 |
+| D-36 | Todo ser desconhecido aparece como sombra e revela a forma verdadeira ao ser entendido. Coisas do dia a dia representam preocupações, e animais, o que faz bem. A D-39 completa: as formas são misturadas | Entrevista 4 |
+| D-37 | O jogo roda no navegador | Entrevista 4 |
+| D-38 | As coisas ganham mais cores ao serem descobertas | Entrevista 4, ideia do autor |
+| D-39 | Os habitantes são distorcidos: cada um é uma mistura de coisas, e não uma coisa específica | Entrevista 4, ideia do autor |
+| D-40 | Cada parte de um ser vem de algo que se viveu. Entendê-lo é reconhecer de onde as partes vieram | S-14 |
+| D-41 | Os seres simples são entendidos ao observá-los com calma. Os importantes pedem descobrir a origem das partes e interagir com eles | Entrevista 5 |
+| D-42 | Os lugares vão do perto ao longe: casa, rua, trabalho, cidade e o que não existe acordado. Cada um é mais solto que o anterior | Entrevista 5 |
+| D-43 | As técnicas são aprendidas com os seres: entender um ser importante ensina algo dele | Entrevista 5 |
+| D-44 | Uma escolha por fim de semana. Descansar: noite mais longa e clara. Sair sem rumo: um lugar novo. Ver alguém: seres mais calmos, com partes que lembram a pessoa. Trabalhar mais: névoa e mais preocupações, com pistas que só aparecem assim | Entrevista 5 |
+| D-45 | O jogo é curto: cerca de 10 noites, de 2 a 3 horas | Entrevista 5 |
+| D-46 | Há uma cena final única, e o que há nela depende das atitudes do jogador: seres, cores e quarto. O jogo mostra, sem julgar | Entrevista 5 |
+| D-47 | O protótipo tem três noites, em três etapas, conforme a [proposta](proposta-de-prototipo.md) | Entrevista 6 |
+| D-48 | O primeiro ser importante é o cachorro com cara de macaco e rabo de guarda-chuva. As partes vêm do cachorro do vizinho, do adesivo no computador e do guarda-chuva esquecido no ônibus. Ele ensina a flutuar | Entrevista 6 |
+| D-49 | As etapas 1 e 2 do protótipo são feitas agora, em paralelo ao Greedlock. O resto se decide depois delas | Entrevista 6 |
+| D-50 | O jogo completo tem cinco seres importantes, um por lugar | Entrevista 6 |
+| D-51 | ~~O nome é decidido depois do protótipo~~ **Substituída pela D-53** | Entrevista 6 |
+| D-52 | O som também ganha cor: no escuro, só respiração, vento e sons abafados. Cada ser entendido acrescenta um instrumento, e o lugar descoberto tem a música completa | Entrevista 6 |
+| D-53 | O jogo se chama Outself | [Avaliação do nome](avaliacoes/nome-do-jogo.md) |

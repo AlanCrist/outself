@@ -1,0 +1,19 @@
+# 3. Projeção, medo e experiência
+
+**Situação:** parcial.
+
+- **Entrada:** no começo, acontece por acaso (D-08). Bem mais tarde, ele aprende a induzi-la, como grande conquista (D-20).
+- **Cordão:** quanto mais longe, mais fraco. No limite, puxa o personagem de volta (D-11).
+- **Medo:** cada coisa desconhecida assusta até ser entendida. Observá-la tira o medo dela (D-18). Por isso as primeiras projeções são as mais difíceis (D-13).
+- **Quando o medo vence:** ele acorda na hora. Perde o resto da noite e guarda o que aprendeu (D-19).
+- **Experiência:** cresce a cada projeção (D-14), com o que já foi compreendido (D-18).
+- **Técnicas:** ajudam a ficar mais tempo no astral (D-14) e são ensinadas pelos seres importantes (D-43).
+- **Movimento:** aprendido aos poucos. Ele começa andando, inseguro; depois flutua, atravessa paredes e voa (D-28).
+
+## Habitantes
+
+São formas de pensamento, nascidas do que ele sente e viveu naquele dia (D-22). Alguns perseguem ou enganam (D-12). O jogador pode ajudar, ignorar, fugir ou enfrentar, e o jogo responde sem anunciar (D-23). As atitudes repetidas mudam os seres que aparecem (D-25).
+
+Cada um é uma mistura de coisas (D-39). Aparece como sombra e se revela, em cores, ao ser entendido (D-36, D-38).
+
+Continua em [seres, lugares e técnicas](06-seres-lugares-tecnicas.md).

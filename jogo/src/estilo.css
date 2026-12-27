@@ -1,0 +1,23 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #05060c; color: #eef2fa; font: 18px/1.5 system-ui, sans-serif; }
+#tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#medo, #veu { position: fixed; inset: 0; pointer-events: none; }
+#medo { opacity: 0; background: radial-gradient(ellipse at center, transparent 30%, rgb(2 3 9 / .92) 100%); }
+#veu { background: #020308; }
+#fala { position: fixed; left: 50%; bottom: 13%; translate: -50% 0; width: min(38rem, 88vw); text-align: center; font-size: 1.25rem; text-wrap: balance; text-shadow: 0 1px 3px #000, 0 0 16px #000; opacity: 0; transition: opacity .6s; pointer-events: none; }
+#fala.visivel { opacity: 1; }
+#acao { position: fixed; left: 50%; bottom: 6%; translate: -50% 0; text-shadow: 0 1px 4px #000; pointer-events: none; }
+kbd { display: inline-block; min-width: 1.7em; margin-right: .3em; padding: 0 .4em; border: 1px solid #aebbd6; border-radius: 5px; background: rgb(10 14 28 / .75); font: 600 .85em/1.6 system-ui, sans-serif; text-align: center; }
+#medidor { position: fixed; top: 10px; left: 12px; font-size: 13px; }
+#capa, #fim { position: fixed; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; padding: 2rem; text-align: center; color: inherit; background: rgb(5 7 18 / .72); }
+#capa { font: inherit; cursor: pointer; }
+#capa.oculta, #fim[hidden] { display: none; }
+.titulo, #fim h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 300; letter-spacing: .02em; line-height: 1.1; }
+.sub { color: #b7c4de; }
+#convite { margin: 1.6rem 0; padding: .55rem 1.5rem; border: 1px solid #86c8f0; border-radius: 99px; font-size: 1.15rem; }
+.teclas { color: #d5def0; }
+.nota { max-width: 34rem; font-size: .92rem; color: #a9b6d0; }
+#fim p { max-width: 34rem; }
+#denovo { margin-top: 1rem; padding: .55rem 1.5rem; border: 1px solid #86c8f0; border-radius: 99px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+#denovo:hover, #capa:hover #convite { background: #1c4560; }
+:focus-visible { outline: 2px solid #86c8f0; outline-offset: 3px; }

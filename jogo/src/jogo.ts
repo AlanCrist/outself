@@ -1,0 +1,184 @@
+import * as T from 'three';
+import type { Entrada } from './entrada';
+import { CABECA, PEITO, SOLIDOS_DO_QUARTO, SOLIDOS_DO_SONHO } from './regras/lugares';
+import { mover, novoCorpo, rapidez, RITMO } from './regras/movimento';
+import { DURACAO, giroPara, Noite, vendoOCorpo, type Fase } from './regras/noite';
+import type { Som } from './som';
+import { Camera } from './visual/camera';
+import { halo } from './visual/formas';
+import { Cordao } from './visual/cordao';
+import { Pessoa } from './visual/pessoa';
+import { Quarto } from './visual/quarto';
+import { Sonho } from './visual/sonho';
+
+const PASSO = 1 / 60;
+const suave = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const INICIO: Partial<Record<Fase, { x: number; z: number; giro: number; inclinacao: number }>> = {
+  chegada: { x: 0.7, z: 1.5, giro: 0.35, inclinacao: -0.12 },
+  sonho: { x: 0, z: 0.4, giro: 0, inclinacao: -0.05 },
+  // de costas para a cama: o corpo fica fora da vista até ele se virar
+  astral: { x: 0.5, z: 0.7, giro: -0.55, inclinacao: -0.06 },
+  manha: { x: -0.1, z: 0.6, giro: 0.12, inclinacao: -0.1 },
+};
+const RITMO_DA_FASE: Partial<Record<Fase, number>> = { chegada: RITMO.cansado, sonho: RITMO.sonho, astral: RITMO.inseguro, manha: RITMO.descansado };
+
+/** Liga as regras da noite ao desenho e ao som. */
+export class Jogo {
+  noite = new Noite();
+  readonly corpo = novoCorpo({ x: 0, z: 0 });
+  readonly olho = new Camera();
+  readonly quarto = new Quarto();
+  readonly sonho = new Sonho();
+  private pessoas = { trabalho: new Pessoa('trabalho', this.quarto.tinta), luz: new Pessoa('luz', this.quarto.tinta), pijama: new Pessoa('pijama', this.quarto.tinta) };
+  private cordao = new Cordao();
+  private luzDoEspirito = new T.PointLight(0x6fc4ff, 2.2, 4.5, 1.6);
+  private luzDoCorpo = new T.PointLight(0xffb27a, 0, 2.4, 1.6);
+  private haloDoEspirito = halo(0x4fa8ff, 2.7, 0.3);
+  private haloDaCorda = halo(0xcfe2ff, 0.7, 0.5);
+  private fase?: Fase;
+  private resto = 0;
+  private t = 0;
+  private passadas = 0;
+  private feito = new Set<string>();
+  private partida = { x: 0, z: 0, pos: new T.Vector3(), rot: new T.Quaternion() };
+  /** De 0 a 1: a câmera se aproxima do desenho na parede. */
+  private foco = 0;
+  /** Quanto a tela está coberta, de 0 a 1. */
+  veu = 1;
+
+  constructor(private entrada: Entrada, private som: Som) {
+    entrada.aoMoverMouse = (dx, dy) => { if (this.noite.controla) this.olho.olhar(dx, dy); };
+    this.quarto.cena.add(this.pessoas.luz.grupo, this.pessoas.pijama.grupo, this.cordao.malha, this.luzDoEspirito, this.luzDoCorpo, this.haloDoEspirito, this.haloDaCorda);
+    this.haloDaCorda.position.set(PEITO.x, PEITO.y, PEITO.z);
+    this.luzDoCorpo.position.set(CABECA.x + 0.5, 1.5, CABECA.z + 0.2);
+    this.entrarNaFase();
+  }
+  get cena(): T.Scene { return this.noite.lugar === 'sonho' ? this.sonho.cena : this.quarto.cena; }
+  get acao(): string { return this.noite.alvo(this.corpo, this.olho.giro)?.acao ?? ''; }
+  private get pessoa(): Pessoa { return this.fase === 'astral' || this.fase === 'susto' ? this.pessoas.luz : this.fase === 'manha' || this.fase === 'fim' ? this.pessoas.pijama : this.pessoas.trabalho; }
+
+  recomecar(): void { this.noite = new Noite(); this.quarto.desenho.mostrar(0); this.entrarNaFase(); }
+
+  private entrarNaFase(): void {
+    const f = (this.fase = this.noite.fase);
+    this.feito.clear();
+    const i = INICIO[f];
+    if (i) {
+      Object.assign(this.corpo, { x: i.x, z: i.z, vx: 0, vz: 0 });
+      this.olho.giro = i.giro;
+      this.olho.inclinacao = i.inclinacao;
+      this.pessoa.grupo.rotation.y = i.giro;
+    }
+    if (f === 'chegada') this.quarto.preparar('noite');
+    if (f === 'astral') { this.quarto.preparar('astral'); this.cordao.reiniciar(); }
+    if (f === 'manha') { this.quarto.preparar('manha'); this.som.despertador(); }
+    if (f === 'lucidez') this.som.toque();
+    if (f === 'susto') {
+      this.olho.tranco(1);
+      this.som.impacto();
+      this.partida.x = this.corpo.x;
+      this.partida.z = this.corpo.z;
+    }
+    const astral = f === 'astral' || f === 'susto';
+    this.cordao.malha.visible = this.luzDoEspirito.visible = this.luzDoCorpo.visible = this.haloDoEspirito.visible = this.haloDaCorda.visible = astral;
+    for (const p of Object.values(this.pessoas)) p.grupo.visible = p === this.pessoa;
+    this.cena.add(this.pessoas.trabalho.grupo);
+  }
+  private umaVez(nome: string, quando: boolean, faz: () => void): void { if (quando && !this.feito.has(nome)) { this.feito.add(nome); faz(); } }
+
+  quadro(dt: number): void {
+    this.t += dt;
+    const { noite, corpo, olho, quarto } = this;
+    const alvo = noite.alvo(corpo, olho.giro);
+    if (this.entrada.tocou('usar') && alvo) {
+      noite.usar(alvo);
+      if (alvo.id === 'janela' && noite.fase === 'chegada') this.som.latido(); else if (alvo.fala) this.som.toque();
+    }
+    const cmd = noite.controla ? this.entrada.comando() : { frente: 0, lado: 0 };
+    const solidos = noite.lugar === 'sonho' ? SOLIDOS_DO_SONHO : SOLIDOS_DO_QUARTO;
+    this.resto += dt;
+    while (this.resto >= PASSO) {
+      this.resto -= PASSO;
+      const antes = noite.fase;
+      if (noite.fase !== 'susto') mover(corpo, cmd, olho.giro, RITMO_DA_FASE[noite.fase] ?? 1, noite.fase === 'astral' ? 3.2 : 12, PASSO, solidos);
+      noite.avancar(PASSO, vendoOCorpo(olho.camera.position, olho.giro, olho.inclinacao));
+      if (noite.fase !== antes) this.entrarNaFase();
+    }
+    if (noite.chamado > 0) olho.puxarOlhar(giroPara(olho.camera.position, CABECA), -0.25, noite.chamado * (1 - Math.exp(-dt * 0.9)));
+    if (noite.fase === 'astral') olho.tranco(noite.medo > 0.4 ? (noite.medo - 0.3) * 0.5 : 0);
+
+    const p = this.pessoa;
+    const v = rapidez(corpo);
+    p.atualizar(corpo.x, corpo.z, v > 0.15 ? Math.atan2(-corpo.vx, -corpo.vz) : p.grupo.rotation.y, v, dt);
+    p.forca.value += (1.05 - noite.medo * 0.75 - p.forca.value) * (1 - Math.exp(-dt * 5));
+    if (p.passadas !== this.passadas) { this.passadas = p.passadas; this.som.passo(noite.fase); }
+    const perto = olho.atualizar(corpo.x, corpo.z, solidos, dt);
+    p.grupo.visible = perto >= 0.75;
+
+    this.foco = noite.desenhando || noite.fase === 'fim' ? Math.min(1, this.foco + dt / 1.4) : 0;
+    this.enquadrar();
+    if (noite.lugar === 'sonho') this.sonho.atualizar(corpo.z, this.t);
+    else quarto.atualizar(this.t, noite.fase === 'susto' ? 7 : 1.45 + noite.medo * 2);
+    if (noite.desenhando || noite.fase === 'fim') {
+      quarto.desenho.mostrar(noite.desenho);
+      if (noite.fase !== 'fim') this.umaVez(`risco${Math.floor(noite.desenho * 26)}`, noite.desenho < 1, () => this.som.risco());
+    }
+    if (this.cordao.malha.visible) {
+      const costas = new T.Vector3();
+      const tensao = noite.fase === 'susto' ? suave(0.7, 1.4, noite.tempo) : noite.chamado * 0.6;
+      p.grupo.updateMatrixWorld();
+      this.cordao.atualizar(new T.Vector3(PEITO.x, PEITO.y, PEITO.z), p.costas(costas), tensao, dt);
+      this.luzDoEspirito.position.set(corpo.x, 1.2, corpo.z);
+      this.luzDoEspirito.intensity = 2.2 * p.forca.value;
+      this.haloDoEspirito.position.set(corpo.x, 1.05, corpo.z);
+      this.haloDoEspirito.material.opacity = 0.3 * p.forca.value * (p.grupo.visible ? 1 : 0);
+      this.luzDoCorpo.intensity = 0.7 + noite.medo * 1.6;
+    }
+    this.som.atualizar(noite.fase, noite.medo, this.t);
+  }
+
+  /** Cenas em que a câmera deixa o ombro, e o véu entre uma cena e outra. */
+  private enquadrar(): void {
+    const { noite, quarto } = this;
+    const { camera } = this.olho;
+    const t = noite.tempo;
+    let fov = 56;
+    if (noite.fase === 'deitando') {
+      const deitou = t > 0.9;
+      quarto.dormindo.grupo.visible = deitou;
+      if (deitou) {
+        this.pessoa.grupo.visible = false;
+        camera.position.set(-0.55 - t * 0.05, 1.62 - t * 0.02, -0.35 - t * 0.04);
+        camera.lookAt(-2.35, 0.62, -1.75);
+        quarto.apagar(suave(1.8, 3.4, t));
+      }
+      quarto.arrumada(!deitou);
+      this.veu = Math.max(1 - Math.min(1, Math.abs(t - 0.9) / 0.75), suave(3.6, DURACAO.deitando - 0.2, t));
+    } else if (noite.fase === 'susto') {
+      this.umaVez('guarda', true, () => { this.partida.pos.copy(camera.position); this.partida.rot.copy(camera.quaternion); });
+      this.umaVez('puxao', t > 0.75, () => this.som.puxao());
+      this.umaVez('batida', t > 3.05, () => this.som.impacto());
+      const k = suave(1.1, 3, t) ** 1.6;
+      this.corpo.x = T.MathUtils.lerp(this.partida.x, CABECA.x + 0.7, k);
+      this.corpo.z = T.MathUtils.lerp(this.partida.z, CABECA.z + 0.1, k);
+      const fim = new T.Vector3(CABECA.x + 0.34, CABECA.y + 0.5, CABECA.z + 0.22);
+      camera.position.lerpVectors(this.partida.pos, fim, k);
+      const olha = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(camera.position, new T.Vector3(CABECA.x, CABECA.y, CABECA.z), new T.Vector3(0, 1, 0)));
+      const treme = Math.sin(t * 57) * 0.012 * Math.min(1, t * 2);
+      camera.quaternion.slerpQuaternions(this.partida.rot, olha, suave(0.2, 1.4, t));
+      camera.rotateZ(treme);
+      fov = 56 - suave(0, 0.8, t) * 12 + k * 48;
+      if (k > 0.45) this.pessoa.grupo.visible = this.cordao.malha.visible = this.haloDoEspirito.visible = false;
+      this.veu = suave(2.75, 3.05, t);
+    } else if (noite.fase === 'lucidez') this.veu = suave(3.2, DURACAO.lucidez - 0.3, t);
+    else this.veu = 1 - suave(0.2, noite.fase === 'chegada' || noite.fase === 'astral' ? 2.8 : 1.8, noite.fase === 'fim' ? 9 : t);
+    if (this.foco > 0) {
+      const k = suave(0, 1, this.foco);
+      camera.position.lerp(new T.Vector3(-1.2, 1.55, -1.3), k);
+      const olha = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(new T.Vector3(-1.2, 1.55, -1.3), new T.Vector3(-1.32, 1.46, -2.6), new T.Vector3(0, 1, 0)));
+      camera.quaternion.slerp(olha, k);
+      if (k > 0.35) this.pessoa.grupo.visible = false;
+    }
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  }
+}

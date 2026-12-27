@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outself: protótipo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/estilo.css">
+</head>
+<body>
+  <canvas id="tela"></canvas>
+  <div id="medo"></div>
+  <div id="veu"></div>
+  <p id="fala" aria-live="polite"></p>
+  <p id="acao"></p>
+  <pre id="medidor" hidden></pre>
+  <button id="capa" type="button">
+    <span class="titulo">Outself</span>
+    <span class="sub">Primeira noite. Protótipo, etapa 1</span>
+    <span id="convite">Clique para começar</span>
+    <span class="teclas"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar &emsp; <b>mouse</b> olhar &emsp; <kbd>E</kbd> interagir &emsp; <kbd>Esc</kbd> pausar</span>
+    <span class="nota">Use fones. Há um susto leve, sem imagem repentina, e uma cena de sono em que o personagem perde o controle do corpo.</span>
+  </button>
+  <section id="fim" hidden>
+    <h1>Fim da primeira noite</h1>
+    <p>A etapa 1 termina aqui. Na próxima, ele volta, e a rua espera do outro lado da porta.</p>
+    <button id="denovo" type="button">Jogar de novo</button>
+  </section>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
