@@ -48,6 +48,19 @@ export class Formas {
   capsula(r: number, a: number, cor: number, x: number, y: number, z: number, o?: Opcoes): this {
     return this.por(new T.CapsuleGeometry(r, a, r > 0.1 ? 6 : 3, r > 0.1 ? 18 : 10), cor, x, y, z, o);
   }
+  /** Várias malhas, uma por trecho de z: o que está fora da vista não é desenhado. */
+  blocos(m: T.Material, tamanho: number): T.Group {
+    const trechos = new Map<number, T.BufferGeometry[]>();
+    for (const p of this.partes) {
+      p.computeBoundingBox();
+      const b = p.boundingBox!;
+      const k = b.max.z - b.min.z > tamanho ? NaN : Math.floor((b.min.z + b.max.z) / 2 / tamanho);
+      trechos.set(k, [...(trechos.get(k) ?? []), p]);
+    }
+    const g = new T.Group();
+    for (const partes of trechos.values()) { this.partes = partes; g.add(this.malha(m)); }
+    return g;
+  }
   malha(m: T.Material, sombra = true): T.Mesh {
     const g = mergeGeometries(this.partes);
     this.partes.forEach((p) => p.dispose());
@@ -77,4 +90,48 @@ export function halo(cor: number, tamanho: number, forca: number): T.Sprite {
   s.scale.setScalar(tamanho);
   s.renderOrder = 4;
   return s;
+}
+
+/** Manchas de cor no chão do mundo: x, z, raio e força de cada uma. */
+export type Manchas = { value: T.Vector4[] };
+/** Como `materialDoMundo`, mas a cor vem de manchas que crescem a partir dos seres entendidos (D-38). A beira que avança brilha. */
+export function materialDaRua(manchas: Manchas, tempo: { value: number }, extra: T.MeshLambertMaterialParameters = {}): T.MeshLambertMaterial {
+  const m = new T.MeshLambertMaterial({ vertexColors: true, ...extra });
+  const n = manchas.value.length;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uManchas: manchas, uTempo: tempo });
+    s.vertexShader = `varying vec3 vMundo;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMundo = (modelMatrix * vec4(position, 1.0)).xyz;');
+    s.fragmentShader = `uniform vec4 uManchas[${n}]; uniform float uTempo; varying vec3 vMundo;\n${s.fragmentShader}`
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      float cor = 0.0; float beira = 0.0;
+      float onda = sin(vMundo.x * 1.3 + vMundo.y * 1.1 + uTempo * 0.5) * 0.45 + sin(vMundo.z * 1.7 - vMundo.y * 0.8 - uTempo * 0.35) * 0.45;
+      for (int i = 0; i < ${n}; i++) {
+        vec4 q = uManchas[i];
+        float d = length(vMundo.xz - q.xy) + onda + vMundo.y * 0.25;
+        cor = max(cor, q.w * (1.0 - smoothstep(q.z * 0.72, q.z, d)));
+        beira = max(beira, q.w * smoothstep(q.z * 0.62, q.z * 0.86, d) * (1.0 - smoothstep(q.z * 0.86, q.z, d)) * step(0.5, q.z));
+      }
+      float luma = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+      vec3 cheia = diffuseColor.rgb;
+      diffuseColor.rgb = mix(vec3(luma) * vec3(0.36, 0.42, 0.56), cheia, cor);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += cheia * cor * 0.2 + vec3(0.10, 0.30, 0.42) * beira * 0.28;');
+  };
+  return m;
+}
+
+/** Um ser: sombra com contorno frio e forma instável, até a parte ser entendida (D-36). A forma também muda, para não depender só da cor. */
+export function materialDoSer(tinta: Tinta, tempo: { value: number }): T.MeshLambertMaterial {
+  const m = new T.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uTinta: tinta, uTempo: tempo });
+    s.vertexShader = `uniform float uTinta; uniform float uTempo;\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float solto = 1.0 - uTinta;
+      transformed += vec3(sin(position.y * 9.0 + uTempo * 2.3), sin(position.x * 8.0 - uTempo * 1.9), sin(position.y * 7.0 + position.x * 5.0 + uTempo * 2.7)) * 0.035 * solto;`);
+    s.fragmentShader = `uniform float uTinta;\n${s.fragmentShader}`.replace('#include <opaque_fragment>', `
+      float contorno = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5);
+      vec3 sombra = vec3(0.004, 0.005, 0.010) + vec3(0.07, 0.11, 0.20) * contorno;
+      outgoingLight = mix(sombra, outgoingLight + diffuseColor.rgb * 0.22, uTinta) + vec3(0.5, 0.8, 1.0) * contorno * uTinta * (1.0 - uTinta) * 2.0;
+      #include <opaque_fragment>`);
+  };
+  return m;
 }

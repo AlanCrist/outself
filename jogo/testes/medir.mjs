@@ -22,4 +22,10 @@ try {
   await caso('astral', () => { const j = astral.jogo; j.quarto.cena.traverse((o) => { if (o.isLight) o.castShadow = o.userData.s; }); j.noite.fase = 'astral'; j.noite.tempo = 0; j.entrarNaFase(); });
   await caso('sonho', () => { const j = astral.jogo; j.noite.fase = 'sonho'; j.entrarNaFase(); });
   await caso('manhã', () => { const j = astral.jogo; j.noite.fase = 'manha'; j.noite.tempo = 0; j.entrarNaFase(); });
+  const rua = (seres, z) => p.evaluate((seres, z) => { const j = astral.jogo; j.comecar(2, seres); j.noite.fase = 'astral'; j.noite.usar(j.noite.alvo({ x: 1.4, z: 2.4 }, Math.PI)); j.entrarNaFase(); j.corpo.z = z; }, seres, z);
+  await rua({}, 0); await caso('rua, sem cor', () => {}); console.log(await info());
+  await rua({ garca: 1, caracol: 1, gato: 1, mariposa: 1 }, -22); await caso('rua, com toda a cor', () => {}); console.log(await info());
+  await caso('rua, sem as luzes dos postes', () => astral.jogo.rua.cena.traverse((o) => { if (o.isPointLight) o.visible = false; }));
+  await caso('rua, sem sombra', () => astral.jogo.rua.cena.traverse((o) => { if (o.isDirectionalLight) o.castShadow = false; }));
+  await caso('noite, de novo', () => { astral.jogo.quarto.cena.traverse((o) => { if (o.isLight) o.castShadow = !!o.userData.s; }); astral.jogo.comecar(1); });
 } finally { await b.close(); await servidor.close(); }

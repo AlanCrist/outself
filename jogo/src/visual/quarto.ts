@@ -1,59 +1,20 @@
 import * as T from 'three';
 import { CABECA, JANELA, MOVEIS, PORTA, QUARTO } from '../regras/lugares';
 import { brilho, Formas, halo, materialDoMundo, type Tinta } from './formas';
+import { Desenho, TRACOS, type NomeDoDesenho } from './desenhos';
 import { corpoDormindo } from './pessoa';
 
 const MADEIRA = 0x8a5a3a, ESCURA = 0x5a3826, PAREDE = 0x6f86a6, RODAPE = 0xd9d3c4;
 export type Hora = 'noite' | 'astral' | 'manha';
 
-/** O desenho que aparece na parede ao acordar (D-29): um traço por vez. */
-class Desenho {
-  readonly malha: T.Mesh;
-  private tela = document.createElement('canvas');
-  private textura: T.CanvasTexture;
-  private feito = -1;
-  constructor() {
-    this.tela.width = 384; this.tela.height = 512;
-    this.textura = new T.CanvasTexture(this.tela);
-    this.textura.colorSpace = T.SRGBColorSpace;
-    this.textura.anisotropy = 8;
-    this.malha = new T.Mesh(new T.PlaneGeometry(0.42, 0.56), new T.MeshStandardMaterial({ map: this.textura, roughness: 1 }));
-    this.malha.visible = false;
-  }
-  mostrar(quanto: number): void {
-    this.malha.visible = quanto > 0;
-    if (quanto === this.feito || !quanto) return;
-    this.feito = quanto;
-    const c = this.tela.getContext('2d')!;
-    c.fillStyle = '#f3ecdb'; c.fillRect(0, 0, 384, 512);
-    const linhas: { cor: string; l: number; p: [number, number][] }[] = [
-      { cor: '#4a4038', l: 5, p: [[36, 330], [36, 440], [40, 400], [330, 404], [334, 446], [334, 372], [44, 366]] },
-      { cor: '#4a4038', l: 5, p: Array.from({ length: 22 }, (_, i) => [84 + Math.cos(i * 0.3) * 24, 342 + Math.sin(i * 0.3) * 22]) },
-      { cor: '#3a8293', l: 6, p: [[112, 362], [150, 334], [210, 338], [262, 350], [326, 366]] },
-      { cor: '#2f7fd0', l: 7, p: Array.from({ length: 22 }, (_, i) => [262 + Math.cos(i * 0.3) * 24, 96 + Math.sin(i * 0.3) * 25]) },
-      { cor: '#2f7fd0', l: 7, p: [[262, 122], [262, 214], [240, 288], [262, 214], [288, 286]] },
-      { cor: '#2f7fd0', l: 7, p: [[218, 178], [262, 146], [308, 176]] },
-      { cor: '#9fb2c8', l: 6, p: Array.from({ length: 30 }, (_, i) => { const t = i / 29; return [262 - t * 138, 160 + t * 180 + Math.sin(t * 9) * 22]; }) },
-      { cor: '#e0a640', l: 5, p: [[60, 60], [150, 60], [150, 150], [60, 150], [60, 60], [105, 60], [105, 150]] },
-    ];
-    const total = linhas.reduce((s, l) => s + l.p.length, 0);
-    let resta = quanto * total;
-    c.lineCap = c.lineJoin = 'round';
-    for (const { cor, l, p } of linhas) {
-      if (resta <= 1) break;
-      c.strokeStyle = cor; c.lineWidth = l; c.beginPath();
-      p.slice(0, Math.ceil(resta)).forEach(([x, y], i) => (i ? c.lineTo(x + Math.sin(i * 7) * 1.5, y + Math.cos(i * 5) * 1.5) : c.moveTo(x, y)));
-      c.stroke();
-      resta -= p.length;
-    }
-    this.textura.needsUpdate = true;
-  }
-}
-
 export class Quarto {
   readonly cena = new T.Scene();
   readonly tinta: Tinta = { value: 1 };
-  readonly desenho = new Desenho();
+  /** Onde fica cada lembrança na parede da cama (D-29). */
+  private papeis = {} as Record<NomeDoDesenho, Desenho>;
+  private gato: T.Mesh;
+  private fresta = new T.Group();
+  private haloDaFresta = halo(0x9fdcff, 1.9, 0.5);
   readonly dormindo: ReturnType<typeof corpoDormindo>;
   private abajur: T.PointLight;
   private lampada: T.MeshStandardMaterial;
@@ -106,6 +67,7 @@ export class Quarto {
     casa.caixa(k.l, 0.42, k.p, MADEIRA, k.x, 0.32, k.z).caixa(k.l - 0.08, 0.15, 0.02, 0x9a6845, k.x, 0.41, k.z + k.p / 2).esfera(0.017, 0xd8b45a, k.x, 0.41, k.z + k.p / 2 + 0.02).caixa(k.l - 0.08, 0.15, 0.02, 0x9a6845, k.x, 0.24, k.z + k.p / 2).esfera(0.017, 0xd8b45a, k.x, 0.24, k.z + k.p / 2 + 0.02);
     casa.cilindro(0.07, 0.085, 0.025, 0x2f6f7f, k.x + 0.08, 0.545, k.z - 0.06).cilindro(0.028, 0.045, 0.2, 0x2f6f7f, k.x + 0.08, 0.65, k.z - 0.06);
     casa.caixa(0.17, 0.09, 0.08, 0x2a2a30, k.x - 0.12, 0.575, k.z + 0.08);
+    casa.caixa(0.08, 0.012, 0.15, 0x2c6fd0, k.x + 0.13, 0.54, k.z + 0.13, { giro: [0, 0.3, 0], raio: 0.004 }).caixa(0.066, 0.004, 0.13, 0xa8f0e8, k.x + 0.13, 0.548, k.z + 0.13, { giro: [0, 0.3, 0], raio: 0 });
     // mesa, cadeira e monitor
     const e = MOVEIS.mesa;
     casa.caixa(e.l, 0.045, e.p, MADEIRA, e.x, 0.75, e.z).caixa(0.38, 0.58, e.p - 0.08, 0x7b4f34, e.x + 0.48, 0.42, e.z);
@@ -182,9 +144,20 @@ export class Quarto {
     mostrador.position.set(k.x - 0.12, 0.578, k.z + 0.1215);
     this.cena.add(mostrador);
 
-    this.desenho.malha.position.set(-1.35, 1.5, q.z0 + 0.008);
-    this.desenho.malha.rotation.z = 0.03;
-    this.cena.add(this.desenho.malha);
+    const lugar: Record<NomeDoDesenho, [number, number, number]> = { corpo: [-1.35, 1.5, 0.03], garca: [-1.88, 1.74, -0.05], caracol: [-2.42, 1.56, 0.04], gato: [-1.9, 1.12, 0.06], mariposa: [-0.82, 1.72, -0.04], vulto: [-2.44, 0.98, -0.05] };
+    for (const nome of Object.keys(TRACOS) as NomeDoDesenho[]) {
+      const d = (this.papeis[nome] = new Desenho(TRACOS[nome])), [x, y, giro] = lugar[nome];
+      d.malha.position.set(x, y, q.z0 + 0.008);
+      d.malha.rotation.z = giro;
+      this.cena.add(d.malha);
+    }
+    // a porta entreaberta da segunda noite
+    const vao = new T.Mesh(new T.PlaneGeometry(0.07, PORTA.a - 0.04), new T.MeshBasicMaterial({ color: 0xa8e4ff }));
+    vao.position.set(PORTA.x - PORTA.l / 2 + 0.02, PORTA.a / 2, zp - 0.04);
+    vao.rotation.y = Math.PI;
+    this.haloDaFresta.position.set(PORTA.x - PORTA.l / 2, 1.1, zp - 0.15);
+    this.fresta.add(vao, this.haloDaFresta);
+    this.cena.add(this.fresta);
 
     this.dormindo = corpoDormindo(this.tinta);
     this.dormindo.grupo.position.set(CABECA.x, CABECA.y, CABECA.z);
@@ -205,6 +178,9 @@ export class Quarto {
     this.cachorro = new Formas().capsula(0.15, 0.24, 0xc98a4a, 1.78, 0.08, -11.3, { giro: [0.45, 0, 0] }).esfera(0.135, 0xc98a4a, 1.78, 0.45, -11.18).capsula(0.055, 0.08, 0xe6c79a, 1.78, 0.41, -11.03, { giro: [Math.PI / 2, 0, 0] }).esfera(0.025, 0x1a1010, 1.78, 0.43, -10.93)
       .capsula(0.035, 0.09, 0x7a4a2c, 1.65, 0.5, -11.18, { giro: [0, 0, -0.4] }).capsula(0.035, 0.09, 0x7a4a2c, 1.91, 0.5, -11.18, { giro: [0, 0, 0.4] }).capsula(0.04, 0.24, 0xc98a4a, 1.7, -0.08, -11.08).capsula(0.04, 0.24, 0xc98a4a, 1.86, -0.08, -11.08).malha(materialDoMundo(this.tinta, { emissive: 0x3a2410, emissiveIntensity: 0.6 }), false);
     this.cena.add(this.cachorro);
+    // o gato do muro (origem do gato-bule)
+    this.gato = new Formas().capsula(0.13, 0.34, 0xf09a3c, 1.78, 1.02, -11.6, { giro: [0, 0, Math.PI / 2] }).esfera(0.13, 0xf09a3c, 1.5, 1.08, -11.52).capsula(0.03, 0.4, 0xf09a3c, 2.1, 0.86, -11.5, { giro: [0, 0, 0.3] }).por(new T.ConeGeometry(0.05, 0.1, 8), 0xf09a3c, 1.43, 1.22, -11.52).por(new T.ConeGeometry(0.05, 0.1, 8), 0xf09a3c, 1.57, 1.22, -11.52).caixa(0.5, 0.05, 0.2, 0xe3dccb, 1.78, 0.93, -11.6).malha(materialDoMundo(this.tinta, { emissive: 0x3a2410, emissiveIntensity: 0.6 }), false);
+    this.cena.add(this.gato);
     // o mesmo lugar, no astral: um vulto que ainda não se conhece (D-36)
     const sombra = new T.MeshBasicMaterial({ color: 0x04050a });
     this.vulto.add(new Formas().capsula(0.3, 0.5, 0, 0, 0.75, 0, { giro: [Math.PI / 2, 0, 0.5] }).esfera(0.27, 0, 0.12, 1.25, 0.35).capsula(0.07, 0.5, 0, -0.15, 0.3, 0.2).capsula(0.07, 0.5, 0, 0.2, 0.3, 0.25).capsula(0.07, 0.5, 0, -0.1, 0.3, -0.3).cilindro(0.02, 0.45, 0.22, 0, -0.35, 1.5, -0.5).malha(sombra, false));
@@ -229,9 +205,11 @@ export class Quarto {
   }
 
   /** Muda a luz e o que existe em cada momento. */
-  preparar(h: Hora): void {
+  preparar(h: Hora, numero = 1): void {
     const astral = h === 'astral', manha = h === 'manha';
-    this.tinta.value = astral ? 0.06 : 1;
+    // o quarto já se conhece desde a primeira noite: volta com metade da cor (D-18)
+    this.tinta.value = astral ? (numero > 1 ? 0.5 : 0.06) : 1;
+    this.fresta.visible = astral && numero > 1;
     this.cena.background = new T.Color(manha ? 0xbfdcf0 : astral ? 0x0a0d16 : 0x0b1230);
     this.cena.fog = manha ? null : new T.FogExp2(astral ? 0x0c101a : 0x0b1230, astral ? 0.045 : 0.02);
     this.fora.color.set(manha ? 0xffd9a0 : astral ? 0x7f9cc8 : 0x86a4f0);
@@ -252,15 +230,20 @@ export class Quarto {
     this.poste.emissiveIntensity = manha ? 0 : astral ? 0.35 : 2;
     this.poste.color.set(manha ? 0xe8e2d0 : 0);
     this.estrelas.visible = !manha;
-    this.cachorro.visible = h === 'noite';
+    this.cachorro.visible = h === 'noite' && numero === 1;
+    this.gato.visible = h === 'noite' && numero > 1;
     this.vulto.visible = astral;
     this.dormindo.grupo.visible = astral;
     this.coberta.visible = !astral;
     const c = this.relogio.getContext('2d')!;
     c.fillStyle = '#050507'; c.fillRect(0, 0, 128, 64);
     c.fillStyle = astral ? '#8a93a6' : '#ff5a3c'; c.font = 'bold 42px monospace'; c.textAlign = 'center';
-    c.fillText(manha ? '06:30' : astral ? '88:88' : '23:47', 64, 47);
+    c.fillText(manha ? ((numero + 2) % 5 === 4 ? '08:10' : '06:30') : astral ? '88:88' : numero > 1 ? '22:15' : '23:47', 64, 47);
     this.numeros.needsUpdate = true;
+  }
+  /** `quanto` do desenho de hoje já foi feito; os de antes continuam na parede. */
+  mural(antes: readonly NomeDoDesenho[], hoje: readonly NomeDoDesenho[], quanto: number): void {
+    for (const nome of Object.keys(this.papeis) as NomeDoDesenho[]) this.papeis[nome].mostrar(antes.includes(nome) ? 1 : hoje.includes(nome) ? quanto : 0);
   }
   arrumada(sim: boolean): void { this.coberta.visible = sim; }
   /** Apaga o abajur aos poucos, ao deitar. */

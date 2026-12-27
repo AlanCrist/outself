@@ -6,6 +6,8 @@ export class Camera {
   readonly camera = new T.PerspectiveCamera(56, 16 / 9, 0.05, 200);
   giro = 0;
   inclinacao = -0.1;
+  /** Quanto a câmera vai para o lado: mais, ao observar, para o corpo não cobrir o que se olha. */
+  ombro = 0.42;
   private recuo = 2;
   private abalo = 0;
   private tempo = 0;
@@ -25,7 +27,7 @@ export class Camera {
     const e = new T.Euler(this.inclinacao, this.giro, 0, 'YXZ');
     const cabeca = new T.Vector3(x, 1.5, z);
     const lado = new T.Vector3(1, 0, 0).applyEuler(e);
-    const pivo = cabeca.clone().addScaledVector(lado, distanciaLivre(cabeca, lado, 0.42, caixas, 0.15));
+    const pivo = cabeca.clone().addScaledVector(lado, distanciaLivre(cabeca, lado, this.ombro, caixas, 0.15));
     const tras = new T.Vector3(0, 0.05, 1).normalize().applyEuler(e);
     const livre = distanciaLivre(pivo, tras, 2.3, caixas, 0.15);
     this.recuo = livre < this.recuo ? livre : this.recuo + (livre - this.recuo) * (1 - Math.exp(-dt * 5));

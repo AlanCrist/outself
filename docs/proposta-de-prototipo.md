@@ -28,6 +28,10 @@ Trabalho, cidade e o lugar que não existe; voar, atravessar paredes e induzir; 
 
 Você joga ao fim de cada etapa e diz o que mudar antes de seguir.
 
+**Situação das etapas:** a 1 foi jogada; a 2 está pronta para avaliação.
+
+**S-18, sugestão da etapa 2:** quatro seres simples, cada um pedindo um tipo de calma, descritos em [como jogar](../jogo/README.md). Aceitos ou mudados depois que o autor jogar.
+
 ## Primeiro ser importante (D-48)
 
 O cachorro com cara de macaco e rabo de guarda-chuva, já ilustrado. As três partes têm origem no caminho de volta do trabalho:

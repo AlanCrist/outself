@@ -1,9 +1,14 @@
 import type { Fase } from './regras/noite';
+import type { NomeDoSer, Ser } from './regras/rua';
 
 type Camada = 'quarto' | 'escritorio' | 'vento' | 'manha';
+/** Quatro acordes, em hertz. Cada ser entendido toca a sua parte da mesma música (D-52). */
+const ACORDES = [[174.6, 220, 261.6, 329.6], [130.8, 196, 246.9, 329.6], [220, 261.6, 329.6, 392], [196, 246.9, 293.7, 329.6]] as const;
+const FLAUTA: Record<number, number> = { 0: 659.3, 6: 587.3, 8: 523.3, 14: 587.3, 16: 659.3, 22: 784, 24: 587.3 };
+const COLCHEIA = 60 / 76 / 2;
 const MISTURA: Record<Fase, Partial<Record<Camada, number>>> = {
   chegada: { quarto: 1 }, deitando: { quarto: 0.5 }, sonho: { escritorio: 1 }, lucidez: { escritorio: 0.4, vento: 0.5 },
-  astral: { vento: 1 }, susto: { vento: 1.8 }, manha: { manha: 1 }, fim: { manha: 0.6 },
+  astral: { vento: 1 }, susto: { vento: 1.8 }, rua: { vento: 0.75 }, puxado: { vento: 1.8 }, volta: { vento: 0.4 }, manha: { manha: 1 }, fim: { manha: 0.6 },
 };
 
 /** Sons sintéticos. No escuro, só respiração, vento e sons abafados (D-52): não há música ainda. */
@@ -14,6 +19,8 @@ export class Som {
   private camadas = {} as Record<Camada, GainNode>;
   private proximo = { folego: 0, coracao: 0, relogio: 0, passaro: 0, tecla: 0 };
   private fase?: Fase;
+  private compasso = { colcheia: 0, quando: 0 };
+  private vozes: Partial<Record<NomeDoSer, number>> = {};
 
   ligar(): void {
     if (this.ctx) { void this.ctx.resume(); return; }
@@ -77,7 +84,7 @@ export class Som {
     o.stop(t + dura + 0.02);
   }
   passo(fase: Fase): void {
-    if (fase === 'astral') this.sopro(0.05, 700, 0.05, 0.25, 'bandpass', 300);
+    if (fase === 'astral' || fase === 'rua') this.sopro(0.05, 700, 0.05, 0.25, 'bandpass', 300);
     else { this.sopro(0.13, 260, 0.006, 0.1, 'lowpass'); this.nota(95, 50, 0.1, 0.09); }
   }
   latido(): void { for (const a of [0, 0.3]) { this.nota(420, 190, 0.05, 0.14, a, 'sawtooth'); } }
@@ -102,6 +109,7 @@ export class Som {
       setTimeout(() => this.sopro(0.06 + medo * 0.05, 520, 0.4 * curto, 1.5 * curto, 'bandpass', 300), 1750 * curto);
       p.folego = t + 4.3 * curto;
     }
+    if (fase === 'rua' && t > p.folego) { this.sopro(0.02 + medo * 0.07, 480, 1 - medo * 0.4, 0.5, 'bandpass', 760); p.folego = t + 4.6 - medo * 2.6; }
     if (medo > 0.3 && t > p.coracao) {
       this.nota(62, 38, 0.32 * medo, 0.16);
       this.nota(54, 34, 0.24 * medo, 0.18, 0.2);
@@ -114,5 +122,63 @@ export class Som {
       for (let i = 0, n = 2 + Math.floor(Math.random() * 4); i < n; i++) this.nota(base * (1 + 0.12 * Math.random()), base * (0.85 + 0.4 * Math.random()), 0.013, 0.09, i * 0.13);
       p.passaro = t + 0.8 + Math.random() * 2.6;
     }
+  }
+
+  /** Uma parte ganhou cor: uma nota a mais do acorde. O ser inteiro: o acorde todo. */
+  parte(i: number): void { this.nota([392, 523.3, 659.3][i]!, [392, 523.3, 659.3][i]!, 0.09, 1.6); this.nota([784, 1046.5, 1318.5][i]!, [784, 1046.5, 1318.5][i]!, 0.03, 1.1, 0.03); }
+  entendido(): void { [261.6, 329.6, 392, 523.3, 659.3, 784, 1046.5].forEach((hz, i) => this.nota(hz, hz, 0.08, 2.8, i * 0.09)); this.sopro(0.12, 400, 1.2, 2, 'bandpass', 3000); }
+  sobressalto(): void { this.nota(150, 60, 0.35, 0.5, 0, 'triangle'); this.sopro(0.22, 900, 0.02, 0.35, 'bandpass', 250); }
+  fechou(): void { this.sopro(0.18, 700, 0.01, 0.12, 'lowpass', 200); this.nota(130, 80, 0.16, 0.12); }
+
+  /** Um som vindo de um lugar: mais baixo e abafado de longe, no lado certo do ouvido. */
+  private deLonge(hz: number, ate: number, volume: number, dura: number, lado: number, atraso = 0, type: OscillatorType = 'triangle'): void {
+    const c = this.ctx!;
+    const antes = this.saida;
+    const pan = new StereoPannerNode(c, { pan: lado });
+    pan.connect(antes);
+    this.saida = pan;
+    this.nota(hz, ate, volume, dura, atraso, type);
+    this.saida = antes;
+  }
+  /** Os sons dos vultos, que se ouvem antes de vê-los, e a música de quem já foi entendido. */
+  rua(seres: readonly Ser[], o: { x: number; z: number; giro: number }, t: number): void {
+    const c = this.ctx;
+    if (!c || c.state !== 'running') return;
+    for (const s of seres) {
+      if (s.entendido || t < (this.vozes[s.id] ?? 0)) continue;
+      const dx = s.x - o.x, dz = s.z - o.z, d = Math.hypot(dx, dz);
+      if (d > 20) continue;
+      const v = 0.13 * (1 - d / 20) ** 1.6 + 0.0002;
+      const lado = Math.max(-0.9, Math.min(0.9, (dx * Math.cos(o.giro) - dz * Math.sin(o.giro)) / (d || 1)));
+      if (s.id === 'garca') { this.deLonge(900, 600, v, 0.05, lado); this.deLonge(680, 430, v, 0.05, lado, 0.5); this.vozes.garca = t + 1; }
+      else if (s.id === 'caracol') { this.deLonge(70, 48, v * 1.6, 0.7, lado); this.deLonge(190, 130, v * 0.35, 0.4, lado, 0.3, 'sawtooth'); this.vozes.caracol = t + 2.1; }
+      else if (s.id === 'gato') { for (let i = 0; i < 5; i++) this.deLonge(52, 46, v * 0.9, 0.07, lado, i * 0.08); if (Math.random() < 0.25) this.deLonge(1500, 1750, v * 0.25, 0.9, lado, 0.4, 'sine'); this.vozes.gato = t + 0.75; }
+      else { for (const a of [0, 0.13, 0.26]) this.deLonge(112, 104, v * 0.7, 0.11, lado, a, 'square'); this.vozes.mariposa = t + (d < 8 ? 0.75 : 1.9); }
+    }
+    const tem = (id: NomeDoSer) => seres.some((s) => s.id === id && s.entendido);
+    const m = this.compasso;
+    if (m.quando < c.currentTime) m.quando = c.currentTime + 0.05;
+    while (m.quando < c.currentTime + 0.12) {
+      const n = m.colcheia++ % 32, em = m.quando - c.currentTime;
+      m.quando += COLCHEIA;
+      const acorde = ACORDES[Math.floor(n / 8)]!;
+      if (tem('garca')) { const hz = acorde[[0, 2, 1, 3, 2, 1, 3, 2][n % 8]!]! * 2; this.nota(hz, hz, n % 4 ? 0.028 : 0.045, 0.7, em, 'triangle'); }
+      if (tem('caracol') && [0, 3, 4].includes(n % 8)) { const hz = acorde[0] / (acorde[0] > 180 ? 2 : 1) / (n % 8 === 3 ? 0.667 : 1); this.nota(hz, hz, 0.15, 1.1, em); this.nota(hz * 2, hz * 2, 0.03, 0.7, em, 'triangle'); }
+      const flauta = FLAUTA[n];
+      if (tem('gato') && flauta) { this.nota(flauta, flauta * 1.004, 0.05, 1.9, em); this.nota(flauta * 2, flauta * 2, 0.008, 1.2, em); }
+      if (tem('mariposa') && n % 8 === 0) { for (const hz of acorde) this.tapete(hz, em); }
+      if (tem('mariposa') && n % 8 === 5) this.nota(acorde[3] * 4, acorde[3] * 4, 0.014, 1.8, em);
+    }
+  }
+  private tapete(hz: number, atraso: number): void {
+    const c = this.ctx!, t = c.currentTime + atraso, dura = COLCHEIA * 8;
+    const g = new GainNode(c, { gain: 0 });
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.022, t + 0.9);
+    g.gain.setValueAtTime(0.022, t + dura - 0.3);
+    g.gain.linearRampToValueAtTime(0, t + dura + 0.7);
+    const f = new BiquadFilterNode(c, { type: 'lowpass', frequency: 950 });
+    f.connect(g).connect(this.saida);
+    for (const d of [-5, 5]) { const o = new OscillatorNode(c, { frequency: hz, type: 'sawtooth', detune: d }); o.connect(f); o.start(t); o.stop(t + dura + 0.8); }
   }
 }

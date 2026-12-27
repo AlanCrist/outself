@@ -8,14 +8,14 @@ Em Three.js com TypeScript, no navegador (D-37). O que ele testa está na [propo
 ./jogar.sh
 ```
 
-O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **Esc** pausa e **F3** mostra a velocidade. A primeira noite leva poucos minutos. O progresso ainda não fica gravado.
+O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **segurar o botão do mouse** (ou Shift) observa, **Esc** pausa e **F3** mostra a velocidade. Cada noite leva poucos minutos. O progresso fica gravado no navegador ao fim de cada noite, e a capa permite ir direto à segunda.
 
 ## Etapas
 
 | Etapa | O que entra | Situação |
 |---|---|---|
-| 1. Quarto e primeira noite | Chegar, dormir, despertar no sonho, ver o próprio corpo, susto, acordar e desenhar | Em avaliação |
-| 2. Rua e seres simples | Medo, observação e cor. Decide se a ideia funciona | A fazer |
+| 1. Quarto e primeira noite | Chegar, dormir, despertar no sonho, ver o próprio corpo, susto, acordar e desenhar | Jogada pelo autor |
+| 2. Rua e seres simples | Medo, observação e cor. Decide se a ideia funciona | Em avaliação |
 | 3. Dia, ser importante e flutuar | O cachorro-macaco e a escolha do dia | Só depois das etapas 1 e 2 (D-49) |
 
 ## Como o código se divide
@@ -23,12 +23,26 @@ O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **Esc
 - `src/regras/`: o jogo em si. Não conhece Three.js nem o navegador, e por isso se testa sozinho.
   - `noite.ts`: as fases da noite, o medo, as interações e os textos.
   - `lugares.ts`: a única descrição do quarto e do sonho. A colisão e o desenho saem dela.
-- `src/visual/`: desenha o estado das regras. Em `formas.ts`, a **tinta** vai de 0 (cinza) a 1 (cor plena): é a base da D-38.
+  - `rua.ts`: a segunda noite. Os quatro seres, o medo, a observação e o limite do cordão. **Os números que regulam a dificuldade estão aqui.**
+- `src/visual/`: desenha o estado das regras. Em `formas.ts`, a **tinta** vai de 0 (cinza) a 1 (cor plena): é a base da D-38. Na rua, a cor vem de **manchas** que crescem a partir de cada ser entendido.
 - `src/entrada.ts` e `src/som.ts`: teclado, mouse e sons sintéticos.
 - `src/jogo.ts`: liga as partes e conduz as cenas de câmera.
 - `src/main.ts`: página, pausa e resolução.
 
 Não há brilho em tela cheia: em vídeo integrado ele custava cerca de um terço dos quadros. Os halos em volta das luzes fazem esse papel.
+
+## Os seres da rua
+
+Todos se entendem observando de perto, e cada um pede um tipo de calma. As três partes ganham cor uma por vez; as duas últimas só se revelam a quem se aproxima.
+
+| Ser | Origem, vista no quarto | O que pede |
+|---|---|---|
+| Garça com corpo de relógio e pernas de cancela | A mensagem das 18h02 | Aguentar: ela avança uma vez |
+| Caracol com a bolsa de concha | A bolsa cheia de trabalho | Ir devagar: ele se fecha com passos rápidos |
+| Gato com corpo de bule | O gato do muro e a água fervendo | Ficar parado: ele foge de quem o segue |
+| Mariposa com corpo de telefone | As chamadas não atendidas | Não dar as costas: ela persegue quem não olha |
+
+Estes seres e textos são propostas da construção (S-18), à espera da avaliação do autor.
 
 ## Conferir
 
@@ -36,7 +50,7 @@ Não há brilho em tela cheia: em vídeo integrado ele custava cerca de um terç
 npm run build                    # tipos e versão publicável
 npm test                         # regras
 npm run test:navegador           # joga a noite no Chrome, com fotos em testes/saida/
-npm run test:navegador astral    # só uma parte: noite, astral ou manha
+npm run test:navegador rua       # só uma parte: noite, astral, manha, rua, seres, cor ou medo
 npm run medir                    # quadros por segundo, com a placa de vídeo livre
 ```
 
