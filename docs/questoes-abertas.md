@@ -8,8 +8,9 @@ Não são perguntas de design: são ações que só o autor pode fazer.
 
 | Ação | Quando |
 |---|---|
-| Jogar a terceira noite e avaliar a S-21 | Agora |
-| Ver alguém que não conhece a história jogar a segunda noite | Antes de construir as noites 4 a 10 |
+| Jogar as noites 4 a 9 e avaliar as sugestões S-24 a S-30, na [proposta](proposta-de-prototipo.md) | Agora |
+| Comentar o resto da terceira noite (S-21): flutuar, a escolha do dia e o obstinado | Quando quiser |
+| Ver alguém que não conhece a história jogar a segunda noite | Antes da noite 10. As noites 5 a 9 foram construídas sem esse teste |
 | Registrar o domínio outselfgame.com (D-75) | Quando quiser: hoje aparece livre, e pode deixar de estar |
 | Consultar um profissional sobre a marca, no INPI e fora do Brasil | Antes de publicar |
 

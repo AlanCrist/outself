@@ -83,6 +83,24 @@ export class Pessoa {
       this.bracos.push({ braco, ante });
     }
   }
+  /** Quem está no automático: o mesmo gesto, sem fim (D-77). Chamado depois de `atualizar`. */
+  repetir(gesto: 'prato' | 'teclado' | 'ferro', t: number): void {
+    this.bracos.forEach(({ braco, ante }, i) => {
+      const f = i ? 1 : -1;
+      braco.rotation.x = 0.62; ante.rotation.x = 0.95; braco.rotation.z = f * 0.02;
+      if (gesto === 'prato') { braco.rotation.z = -f * 0.16 + (i ? Math.sin(t * 5) * 0.1 : 0); ante.rotation.x += i ? Math.cos(t * 5) * 0.1 : 0; }
+      else if (gesto === 'teclado') ante.rotation.x += Math.sin(t * 11 + i * 2) * 0.09;
+      else if (i) { braco.rotation.z = Math.sin(t * 1.7) * 0.34; braco.rotation.x += Math.cos(t * 1.7) * 0.06; } else braco.rotation.x = 0.4;
+    });
+    // debaixo da mesa sem teclado, os pés correm
+    if (gesto === 'teclado') this.pernas.forEach(({ coxa, joelho }, i) => { coxa.rotation.x = Math.max(0, Math.sin(t * 9 + i * Math.PI)) * 0.42; joelho.rotation.x = -Math.max(0, Math.sin(t * 9 + i * Math.PI)) * 0.8; });
+    this.tronco.rotation.x = -0.16;
+  }
+  /** Larga o gesto e baixa os olhos para o que apareceu diante das mãos. */
+  olharPara(quanto: number): void {
+    this.bracos.forEach(({ braco, ante }, i) => { braco.rotation.x = 0.62 - quanto * 0.1; ante.rotation.x = 0.95 - quanto * 0.25; braco.rotation.z = (i ? 1 : -1) * 0.05; });
+    this.tronco.rotation.x = -0.16 - quanto * 0.12;
+  }
   /** De onde sai o cordão: entre os ombros. */
   costas(alvo: T.Vector3): T.Vector3 { return this.tronco.localToWorld(alvo.set(0, 0.36, 0.13)); }
 

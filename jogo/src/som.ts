@@ -13,7 +13,7 @@ const COLCHEIA = 60 / 76 / 2;
 const MISTURA: Record<Fase, Partial<Record<Camada, number>>> = {
   trabalho: { escritorio: 0.75 }, saindo: { escritorio: 0.25 }, ligacao: { vento: 0.3 },
   chegada: { quarto: 1 }, deitando: { quarto: 0.5 }, sonho: { escritorio: 1 }, lucidez: { escritorio: 0.4, vento: 0.5 },
-  astral: { vento: 1 }, susto: { vento: 1.8 }, rua: { vento: 0.75 }, puxado: { vento: 1.8 }, volta: { vento: 0.4 }, manha: { manha: 1 }, fim: { manha: 0.6 },
+  astral: { vento: 1 }, susto: { vento: 1.8 }, rua: { vento: 0.75 }, puxado: { vento: 1.8 }, volta: { vento: 0.4 }, entrada: { quarto: 1 }, casa: { vento: 0.6, quarto: 0.35 }, repouso: { vento: 0.25, quarto: 0.4 }, sabado: { manha: 1 }, passeio: { manha: 0.4 }, atravessa: { vento: 0.5 }, plano: { vento: 0.65 }, manha: { manha: 1 }, fim: { manha: 0.6 },
 };
 
 /** Sons sintéticos. No escuro, só respiração, vento e sons abafados (D-52): não há música ainda. */
@@ -91,7 +91,7 @@ export class Som {
     o.stop(t + dura + 0.02);
   }
   passo(fase: Fase): void {
-    if (fase === 'astral' || fase === 'rua') this.sopro(0.05, 700, 0.05, 0.25, 'bandpass', 300);
+    if (['astral', 'rua', 'casa', 'repouso', 'plano', 'atravessa'].includes(fase)) this.sopro(0.05, 700, 0.05, 0.25, 'bandpass', 300);
     else { this.sopro(0.13, 260, 0.006, 0.1, 'lowpass'); this.nota(95, 50, 0.1, 0.09); }
   }
   latido(): void { for (const a of [0, 0.3]) { this.nota(420, 190, 0.05, 0.14, a, 'sawtooth'); } }
@@ -116,15 +116,15 @@ export class Som {
       setTimeout(() => this.sopro(0.06 + medo * 0.05, 520, 0.4 * curto, 1.5 * curto, 'bandpass', 300), 1750 * curto);
       p.folego = t + 4.3 * curto;
     }
-    if (fase === 'rua' && t > p.folego) { this.sopro(0.02 + medo * 0.07, 480, 1 - medo * 0.4, 0.5, 'bandpass', 760); p.folego = t + 4.6 - medo * 2.6; }
+    if ((fase === 'rua' || fase === 'casa' || fase === 'plano') && t > p.folego) { this.sopro(0.02 + medo * 0.07, 480, 1 - medo * 0.4, 0.5, 'bandpass', 760); p.folego = t + 4.6 - medo * 2.6; }
     if (medo > 0.3 && t > p.coracao) {
       this.nota(62, 38, 0.32 * medo, 0.16);
       this.nota(54, 34, 0.24 * medo, 0.18, 0.2);
       p.coracao = t + 1.05 - medo * 0.5;
     }
-    if ((fase === 'chegada' || fase === 'deitando') && t > p.relogio) { this.nota(2100, 1500, 0.007, 0.025); p.relogio = t + 1; }
+    if ((fase === 'chegada' || fase === 'deitando' || fase === 'entrada') && t > p.relogio) { this.nota(2100, 1500, 0.007, 0.025); p.relogio = t + 1; }
     if (fase === 'sonho' && t > p.tecla) { this.sopro(0.03, 2200, 0.003, 0.03, 'highpass'); p.tecla = t + 0.07 + Math.random() * (Math.random() < 0.12 ? 1.1 : 0.12); }
-    if ((fase === 'manha' || fase === 'fim') && t > p.passaro) {
+    if ((fase === 'manha' || fase === 'fim' || fase === 'sabado') && t > p.passaro) {
       const base = 2300 + Math.random() * 1300;
       for (let i = 0, n = 2 + Math.floor(Math.random() * 4); i < n; i++) this.nota(base * (1 + 0.12 * Math.random()), base * (0.85 + 0.4 * Math.random()), 0.013, 0.09, i * 0.13);
       p.passaro = t + 0.8 + Math.random() * 2.6;
@@ -149,11 +149,26 @@ export class Som {
   }
   /** Uma voz solta, perto do ouvido: o obstinado falando, ou soltando o cordão. */
   dizer(id: Voz, claro: boolean): void { if (this.ctx?.state === 'running') this.falar(id, claro, { x: 0, z: 1.5 }, { x: 0, z: 0, giro: 0 }, 20, 0.8, 1.5); }
+  chacoalho(): void { for (let i = 0; i < 9; i++) this.nota(900 + ((i * 7) % 5) * 170, 850, 0.035, 0.06, i * 0.09, 'triangle'); }
+  agua(): void { this.sopro(0.1, 900, 0.2, 0.9, 'bandpass', 500); [0, 0.2, 0.35, 0.6].forEach((a, i) => this.nota(520 + i * 60, 760 + i * 60, 0.03, 0.09, a)); }
+  interruptor(): void { this.sopro(0.12, 2600, 0.003, 0.03, 'highpass'); this.nota(180, 120, 0.06, 0.05); }
+  /** Um passarinho ao longe: o sono está acabando. */
+  passarinho(): void { for (let i = 0; i < 3; i++) this.nota(2500 + i * 180, 2300, 0.01, 0.09, i * 0.13); }
+  /** Uma respiração inteira: sobe por dois segundos e desce por três. */
+  respiro(): void { this.sopro(0.07, 420, 2, 0.4, 'bandpass', 800); setTimeout(() => this.sopro(0.08, 560, 0.5, 2.4, 'bandpass', 260), 2300); this.nota(196, 196, 0.05, 4.2); this.nota(294, 294, 0.025, 4.2, 0.4); }
   lembranca(): void { [523.3, 784, 1046.5].forEach((hz, i) => this.nota(hz, hz * 1.003, 0.06, 1.8, i * 0.13)); }
+  /** Atravessar: o som do outro lado chega abafado, e se abre. */
+  atravessar(): void { this.sopro(0.3, 180, 0.8, 0.9, 'lowpass', 2600); this.nota(98, 196, 0.14, 1.6); this.nota(294, 588, 0.03, 1.5, 0.2); }
+  /** Alguma coisa largada, sem estrago. A cada uma, uma nota mais alta. */
+  cair(n: number): void { this.sopro(0.14, 420, 0.005, 0.12, 'lowpass', 160); this.nota(150, 80, 0.14, 0.14); const hz = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3][(n - 1) % 8]!; this.nota(hz, hz, 0.07, 1.8, 0.12); }
+  decolar(): void { this.sopro(0.3, 300, 1.4, 2.2, 'bandpass', 2200); [261.6, 392, 523.3, 784].forEach((hz, i) => this.nota(hz, hz * 1.003, 0.07, 2.4, i * 0.16)); }
+  anel(n: number): void { const hz = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568][n % 9]!; this.nota(hz, hz, 0.08, 1.3); this.nota(hz * 1.5, hz * 1.5, 0.03, 1, 0.05); }
+  /** O vento de quem voa: só enquanto a tecla está segura. */
+  vento(forca: number): void { if (forca > 0.1) this.sopro(0.05 * forca, 500, 0.4, 0.7, 'bandpass', 900 + forca * 900); }
   subir(): void { this.sopro(0.07, 380, 0.5, 0.9, 'bandpass', 1300); this.nota(261.6, 392, 0.03, 0.9); }
 
   /** Os sons dos vultos, que se ouvem antes de vê-los, e a música de quem já foi entendido. */
-  rua(seres: readonly Ser[], o: { x: number; z: number; giro: number }, t: number, outros: readonly Falante[] = []): void {
+  rua(seres: readonly Pick<Ser, 'id' | 'x' | 'z' | 'entendido' | 'entendimento' | 'fechado' | 'desde'>[], o: { x: number; z: number; giro: number }, t: number, outros: readonly Falante[] = []): void {
     const c = this.ctx;
     if (!c || c.state !== 'running') return;
     // logo depois do acorde da descoberta vem a voz verdadeira

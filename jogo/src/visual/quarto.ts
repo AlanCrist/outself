@@ -14,6 +14,8 @@ export class Quarto {
   private papeis = {} as Record<NomeDoDesenho, Desenho>;
   private gato: T.Mesh;
   private fresta = new T.Group();
+  /** O trecho de parede que se atravessa (D-76). */
+  private passagem = [halo(0x9fdcff, 2.6, 0), halo(0xd8c0ff, 1.3, 0)];
   private haloDoAdesivo = halo(0xb48aff, 0.9, 0);
   private haloDaFresta = halo(0x9fdcff, 1.9, 0.5);
   readonly dormindo: ReturnType<typeof corpoDormindo>;
@@ -145,11 +147,12 @@ export class Quarto {
     mostrador.position.set(k.x - 0.12, 0.578, k.z + 0.1215);
     this.cena.add(mostrador);
 
-    const lugar: Record<NomeDoDesenho, [number, number, number]> = { corpo: [-1.35, 1.5, 0.03], garca: [-1.88, 1.74, -0.05], caracol: [-2.42, 1.56, 0.04], gato: [-1.9, 1.12, 0.06], mariposa: [-0.82, 1.72, -0.04], vulto: [-2.44, 0.98, -0.05], bicho: [-1.36, 2.12, -0.03], obstinado: [-2.93, 1.44, -0.04] };
+    // da quinta noite em diante, a parede ao lado do armário; os quatro sábados dividem o mesmo lugar
+    const sabado: [number, number, number, true] = [-0.42, 1.72, 0.04, true];
+    const lugar: Record<NomeDoDesenho, [number, number, number, true?]> = { urso: sabado, pato: sabado, raposa: sabado, corvo: sabado, polvo: [-0.3, 1.08, -0.05, true], coruja: [0.24, 1.02, 0.03, true], andorinha: [0.78, 1.06, -0.04, true], espelho: [1.12, 1.7, 0.03, true], corpo: [-1.35, 1.5, 0.03], garca: [-1.88, 1.74, -0.05], caracol: [-2.42, 1.56, 0.04], gato: [-1.9, 1.12, 0.06], mariposa: [-0.82, 1.72, -0.04], vulto: [-2.44, 0.98, -0.05], bicho: [-1.36, 2.12, -0.03], obstinado: [-2.93, 1.44, -0.04], ourico: [-2.46, 2.22, 0.05], tartaruga: [-1.9, 2.4, -0.04] };
     for (const nome of Object.keys(TRACOS) as NomeDoDesenho[]) {
-      const d = (this.papeis[nome] = new Desenho(TRACOS[nome])), [x, y, giro] = lugar[nome];
-      d.malha.position.set(x, y, q.z0 + 0.008);
-      d.malha.rotation.z = giro;
+      const d = (this.papeis[nome] = new Desenho(TRACOS[nome])), [x, y, giro, oeste] = lugar[nome];
+      if (oeste) { d.malha.position.set(q.x0 + 0.008, y, x); d.malha.rotation.set(0, Math.PI / 2, giro, 'YXZ'); } else { d.malha.position.set(x, y, q.z0 + 0.008); d.malha.rotation.z = giro; }
       this.cena.add(d.malha);
     }
     // a porta entreaberta da segunda noite
@@ -159,7 +162,8 @@ export class Quarto {
     this.haloDaFresta.position.set(PORTA.x - PORTA.l / 2, 1.1, zp - 0.15);
     this.fresta.add(vao, this.haloDaFresta);
     this.haloDoAdesivo.position.set(ax, ay, az + 0.06);
-    this.cena.add(this.fresta, this.haloDoAdesivo);
+    this.passagem.forEach((h) => h.position.set(q.x0 + 0.12, 1.25, 0.35));
+    this.cena.add(this.fresta, this.haloDoAdesivo, ...this.passagem);
 
     this.dormindo = corpoDormindo(this.tinta);
     this.dormindo.grupo.position.set(CABECA.x, CABECA.y, CABECA.z);
@@ -207,7 +211,8 @@ export class Quarto {
   }
 
   /** Muda a luz e o que existe em cada momento. */
-  preparar(h: Hora, numero = 1, hora?: string): void {
+  preparar(h: Hora, numero = 1, hora?: string, folga = false, atravessa = false): void {
+    this.atravessa = h === 'astral' && atravessa;
     const astral = h === 'astral', manha = h === 'manha';
     // o quarto já se conhece desde a primeira noite: volta com metade da cor (D-18)
     this.tinta.value = astral ? (numero > 1 ? 0.5 : 0.06) : 1;
@@ -241,13 +246,14 @@ export class Quarto {
     const c = this.relogio.getContext('2d')!;
     c.fillStyle = '#050507'; c.fillRect(0, 0, 128, 64);
     c.fillStyle = astral ? '#8a93a6' : '#ff5a3c'; c.font = 'bold 42px monospace'; c.textAlign = 'center';
-    c.fillText(manha ? ((numero + 2) % 5 === 4 ? '08:10' : '06:30') : astral ? '88:88' : hora ?? (numero > 1 ? '22:15' : '23:47'), 64, 47);
+    c.fillText(manha ? (folga ? '08:10' : '06:30') : astral ? '88:88' : hora ?? (numero > 1 ? '22:15' : '23:47'), 64, 47);
     this.numeros.needsUpdate = true;
   }
   /** `quanto` do desenho de hoje já foi feito; os de antes continuam na parede. */
   mural(antes: readonly NomeDoDesenho[], hoje: readonly NomeDoDesenho[], quanto: number): void {
     for (const nome of Object.keys(this.papeis) as NomeDoDesenho[]) this.papeis[nome].mostrar(antes.includes(nome) ? 1 : hoje.includes(nome) ? quanto : 0);
   }
+  private atravessa = false;
   /** O adesivo brilha para quem já teve a pista dele. */
   lembrar(sim: boolean, t: number): void { this.haloDoAdesivo.material.opacity = sim ? 0.7 + Math.sin(t * 2.4) * 0.25 : 0; }
   arrumada(sim: boolean): void { this.coberta.visible = sim; }
@@ -257,5 +263,6 @@ export class Quarto {
     this.dormindo.respirar(t, ritmo);
     this.poeira.position.set(Math.sin(t * 0.1) * 0.1, Math.sin(t * 0.17) * 0.06, Math.cos(t * 0.08) * 0.1);
     this.vulto.rotation.y = Math.sin(t * 0.5) * 0.12;
+    this.passagem.forEach((h, i) => { h.material.opacity = this.atravessa ? 0.5 + Math.sin(t * (1.3 + i) + i) * 0.14 : 0; });
   }
 }

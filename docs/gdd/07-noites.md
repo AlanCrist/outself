@@ -17,6 +17,8 @@ São dez noites (D-45). O roteiro dos lugares é o mesmo para todos; seres, név
 | 9 | O que não existe acordado | O ser feito dos outros | Induzir a saída | A primeira noite, vista de fora: ele não dormiu, parou |
 | 10 | Todos | A primeira saída por vontade própria, e a cena final (D-46) | | O mistério se resolve |
 
+**No protótipo:** as noites 1 a 9 estão construídas. O conteúdo das noites 4 a 9 ainda espera avaliação (S-24 a S-30, na [proposta](../proposta-de-prototipo.md)).
+
 **Casas dos vizinhos:** da noite 7 em diante, três casas da rua podem ser visitadas através da parede. São opcionais (D-80).
 
 **Noite incompleta:** se ele acorda antes de entender o ser importante, o dia seguinte leva ao mesmo lugar, e o que já foi reconhecido fica (D-19). A contagem de dez vale para quem não repete.

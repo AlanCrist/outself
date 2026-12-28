@@ -61,6 +61,10 @@ describe('primeira noite', () => {
 });
 
 describe('movimento', () => {
+  it('um desnível de 2 cm não é parede, um de 20 cm é', () => {
+    const anda = (topo: number) => { const c = { ...novoCorpo({ x: 0, z: 0 }), y: 1, base: 1 }; const s = [{ x0: -1, x1: 1, z0: -4, z1: -1, y0: 0, y1: topo }]; for (let i = 0; i < 180; i++) mover(c, { frente: 1, lado: 0 }, 0, 1, 12, 1 / 60, s); return c.z; };
+    expect(anda(1.02)).toBeLessThan(-2); expect(anda(1.2)).toBeGreaterThan(-1);
+  });
   it.each([['quarto', SOLIDOS_DO_QUARTO, { x: 0.4, z: 0.8 }], ['sonho', SOLIDOS_DO_SONHO, { x: 0, z: 0 }]] as const)('nunca entra em nada sólido: %s', (_, solidos, inicio) => {
     const c = novoCorpo(inicio);
     let acaso = 5;

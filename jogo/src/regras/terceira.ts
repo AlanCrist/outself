@@ -2,7 +2,7 @@ import type { Ponto } from './geometria';
 import { BANCO, CARRO, ILHAS, PONTO_DE_ONIBUS, PORTA_DA_RUA, PORTAO } from './lugares';
 
 export type Trabalho = 'ficar' | 'ajudar' | 'sair';
-export type Gesto = 'telefone' | 'bolsa' | 'computador';
+export type Gesto = 'telefone' | 'bolsa' | 'computador' | 'planta';
 /** O dia, e o que ficou das noites anteriores. */
 export interface Dia { trabalho?: Trabalho; gesto?: Gesto; habito: number; partes: readonly Origem[]; flutua: boolean }
 export const SEM_DIA: Dia = { habito: 0, partes: [], flutua: false };
@@ -151,8 +151,8 @@ export class Obstinado {
     return {};
   }
   /** Agarrado ao cordão, logo atrás de quem joga. */
-  onde(c: Ponto): Ponto {
-    const dx = PORTA_DA_RUA.x - c.x, dz = PORTA_DA_RUA.z - c.z, d = Math.hypot(dx, dz) || 1, k = Math.min(2.4, d * 0.6) / d;
+  onde(c: Ponto, porta: Ponto = PORTA_DA_RUA): Ponto {
+    const dx = porta.x - c.x, dz = porta.z - c.z, d = Math.hypot(dx, dz) || 1, k = Math.min(2.4, d * 0.6) / d;
     return { x: c.x + dx * k, z: c.z + dz * k };
   }
 }

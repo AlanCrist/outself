@@ -31,7 +31,11 @@ Abaixo de todos, há a Umbra (D-59, D-61, D-62, D-66).
 
 Ficar mais tempo, flutuar, atravessar paredes, voar e, bem mais tarde, induzir a saída (D-14, D-20, D-28).
 
+**Ficar mais tempo:** na casa, o sono fica mais leve até acabar. Parado e atento, respirando com a tartaruga, ele volta a ficar fundo (S-24, em avaliação).
+
 **Atravessar paredes** leva do quarto direto para a rua e abre algumas casas. A mão entra na parede, a tela escurece com o som abafado e abre do outro lado. Só se atravessa onde há algo atrás, marcado por uma luz fraca e um som abafado (D-76).
+
+**Voar:** segurando Espaço, vai-se para onde se olha. Solto, desce-se devagar (S-28, em avaliação).
 
 ## Pessoas no automático
 

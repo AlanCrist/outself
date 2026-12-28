@@ -1,13 +1,14 @@
 import * as T from 'three';
 import type { NomeDoSer, Ser } from '../regras/rua';
 import type { Bicho as Regras } from '../regras/terceira';
+import type { Ourico as RegrasDoOurico, ProgressoDaCasa, Tartaruga as RegrasDaTartaruga } from '../regras/casa';
 import { Formas, halo, materialDoSer, type Tinta } from './formas';
 
 const PI = Math.PI;
 type Monta = (f: Formas) => void;
 
 /** Cada ser tem três partes, que ganham cor uma por vez. De frente para -z. */
-abstract class Corpo {
+export abstract class Corpo {
   readonly grupo = new T.Group();
   protected dentro = new T.Group();
   protected tempo = { value: 0 };
@@ -307,6 +308,107 @@ export class Teimoso extends Corpo {
     this.boca.rotation.x = falando ? Math.abs(Math.sin(t * 11)) * 0.42 : 0.06 + Math.sin(t * 1.8) * 0.04;
     this.dentro.rotation.z = Math.sin(t * 2.1) * 0.12;
     this.bracos.forEach((b, i) => { b.rotation.x = Math.sin(t * 3 + i) * 0.06 + (o.solto ? 1 : 0); });
+  }
+  protected mexer(): void {}
+}
+
+/** O ouriço de louça: pratos nas costas e garfos no lugar dos espinhos. */
+export class Ourico extends Corpo {
+  private garfos: T.Group;
+  private louca: T.Group;
+  private frente: T.Group;
+  private patas: T.Group[] = [];
+  constructor() {
+    super();
+    this.louca = this.parte(0, this.dentro, 0, 0.36, 0.05, (f) => {
+      // pratos em fila, como um casco
+      for (let i = 0; i < 9; i++) { const a = -1.15 + i * 0.29, r = 0.3 - Math.abs(i - 4) * 0.022; f.cilindro(r, r * 0.72, 0.045, [0xf6f1e4, 0x3aa0a8, 0xf0c850, 0xe8584f][i % 4]!, 0, Math.cos(a) * 0.13, Math.sin(a) * 0.33, { giro: [a + PI / 2, 0, 0] }).cilindro(r * 0.6, r * 0.6, 0.05, 0xffffff, 0, Math.cos(a) * 0.13, Math.sin(a) * 0.33, { giro: [a + PI / 2, 0, 0] }); }
+      f.cilindro(0.09, 0.07, 0.15, 0x5a62d0, 0.05, 0.42, 0.1, { giro: [0.25, 0, -0.2] }).por(new T.TorusGeometry(0.05, 0.015, 8, 16), 0x5a62d0, 0.15, 0.44, 0.1);
+    });
+    this.garfos = this.parte(1, this.dentro, 0, 0.36, 0.08, (f) => {
+      for (let i = 0; i < 26; i++) {
+        const v = 0.25 + (i % 4) * 0.36, h = (i * 2.399) % (PI * 2), n = new T.Vector3(Math.sin(v) * Math.cos(h), Math.cos(v), Math.sin(v) * Math.sin(h));
+        if (n.z < -0.75) continue;
+        const q = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), n));
+        const em = (y: number, x = 0) => new T.Vector3(x, y, 0).applyEuler(q).add(n.clone().multiplyScalar(0.3));
+        const giro: [number, number, number] = [q.x, q.y, q.z], cor = i % 3 ? 0xd8dfe8 : 0xf0cf70;
+        const c = em(0.12); f.cilindro(0.01, 0.014, 0.24, cor, c.x, c.y, c.z, { giro });
+        const p = em(0.25); f.caixa(0.062, 0.03, 0.014, cor, p.x, p.y, p.z, { giro, raio: 0 });
+        for (const x of [-0.024, 0, 0.024]) { const w = em(0.3, x); f.cilindro(0.004, 0.006, 0.09, cor, w.x, w.y, w.z, { giro }); }
+      }
+    });
+    this.frente = this.parte(2, this.dentro, 0, 0.27, -0.3, (f) => { f.esfera(0.21, 0xc98a5a, 0, 0, 0.05, { escala: [1, 0.95, 1.05] }).por(new T.ConeGeometry(0.12, 0.28, 16), 0xe0ab78, 0, -0.03, -0.24, { giro: [-PI / 2, 0, 0] }).esfera(0.042, 0x3a2430, 0, -0.02, -0.39); for (const d of [-1, 1]) f.esfera(0.065, 0xe58ab0, d * 0.15, 0.14, 0.02, { escala: [1, 1, 0.5] }); });
+    for (const d of [-1, 1]) this.olho(this.frente, d * 0.085, 0.055, -0.15, 0.03);
+    for (const [x, z] of [[-0.15, -0.2], [0.15, -0.2], [-0.15, 0.24], [0.15, 0.24]] as const) this.patas.push(this.parte(2, this.dentro, x, 0.14, z, (f) => { f.capsula(0.045, 0.08, 0xc98a5a, 0, -0.05, 0).esfera(0.055, 0xe0ab78, 0, -0.1, -0.03, { escala: [1, 0.6, 1.3] }); }));
+    this.grupo.scale.setScalar(1.35);
+  }
+  mover(o: RegrasDoOurico, dt: number): void {
+    this.pintar([o.parte(0), o.parte(1), o.parte(2)], o.entendido ? Math.min(1, o.desde) : 0, dt);
+    this.cadencia += o.andando * dt;
+    const t = this.tempo.value, k = o.fechado, a = Math.min(1, o.andando * 3);
+    this.grupo.position.set(o.x + Math.sin(t * 61) * 0.018 * o.treme, 0, o.z);
+    this.grupo.rotation.y = o.giro;
+    this.frente.position.z = -0.3 + k * 0.28; this.frente.scale.setScalar(1 - k * 0.55);
+    // o aviso: os garfos se abrem e tudo chacoalha
+    this.garfos.scale.setScalar(1 + o.treme * 0.22 + k * 0.12 + Math.sin(t * 2) * 0.012);
+    this.louca.rotation.z = Math.sin(t * 47) * 0.07 * o.treme;
+    this.dentro.position.y = -k * 0.1 + Math.abs(Math.sin(this.cadencia * 16)) * 0.02 * a;
+    this.patas.forEach((p, i) => { p.rotation.x = Math.sin(this.cadencia * 16 + (i % 3 ? PI : 0)) * 0.5 * a; p.scale.setScalar(1 - k * 0.8); });
+    this.frente.rotation.x = Math.sin(t * 5) * 0.05 * (1 - k);
+  }
+  protected mexer(): void {}
+}
+
+/** A tartaruga: casco de vaso, cabeça de abajur e corpo de ímã (D-70). */
+export class Tartaruga extends Corpo {
+  private cabeca: T.Group;
+  private patas: T.Group[] = [];
+  private broto: T.Group;
+  private seca: T.Group;
+  private brilho = new T.PointLight(0xffc070, 0, 5, 1.6);
+  private clarao = halo(0xffc070, 1.5, 0);
+  constructor() {
+    super();
+    const casco = this.parte(0, this.dentro, 0, 0.3, 0, (f) => {
+      f.cilindro(0.4, 0.56, 0.5, 0xc4623c, 0, 0.25, 0).cilindro(0.62, 0.62, 0.13, 0xd8764a, 0, 0.02, 0).cilindro(0.36, 0.36, 0.05, 0x5a3a28, 0, 0.5, 0);
+      // rachaduras, que lembram as placas de um casco
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * PI * 2; f.capsula(0.012, 0.36, 0x7a3520, Math.sin(a) * 0.49, 0.26, Math.cos(a) * 0.49, { giro: [-0.31 * Math.cos(a), 0, 0.31 * Math.sin(a)] }); }
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2 + 0.26; f.esfera(0.035, 0xf0c890, Math.sin(a) * 0.625, 0.02, Math.cos(a) * 0.625); }
+    });
+    const folhas = (viva: boolean) => this.parte(0, casco, 0, 0.52, 0, (f) => { for (let i = 0; i < (viva ? 15 : 5); i++) { const a = i * 2.4, abre = viva ? 0.25 + (i % 3) * 0.3 : 1; f.capsula(viva ? 0.055 : 0.016, viva ? 0.3 : 0.2, viva ? [0x4fae5c, 0x7ac86a, 0x3a9068][i % 3]! : 0x8a6a42, Math.cos(a) * 0.17, viva ? 0.17 : 0.07, Math.sin(a) * 0.17, { giro: [Math.sin(a) * abre, 0, -Math.cos(a) * abre], escala: [1, 1, 0.4] }); } if (viva) for (let i = 0; i < 3; i++) f.esfera(0.06, 0xf2708a, Math.cos(i * 2.1) * 0.16, 0.42, Math.sin(i * 2.1) * 0.16); });
+    this.seca = folhas(false); this.broto = folhas(true);
+    this.cabeca = this.parte(1, this.dentro, 0, 0.42, -0.56, (f) => {
+      const p = [[0, -0.06, 0.12], [0, 0.02, -0.12], [0, 0.2, -0.22], [0, 0.36, -0.22]].map((v) => new T.Vector3(...v as [number, number, number]));
+      f.por(new T.TubeGeometry(new T.CatmullRomCurve3(p), 16, 0.05, 10), 0xc8973a, 0, 0, 0).esfera(0.13, 0xfff0c8, 0, 0.42, -0.24);
+      f.por(new T.CylinderGeometry(0.15, 0.27, 0.24, 24, 1, true), 0xf2b04a, 0, 0.55, -0.24).por(new T.CylinderGeometry(0.146, 0.266, 0.24, 24, 1, true).scale(-1, 1, 1), 0xfff0c8, 0, 0.55, -0.24).por(new T.TorusGeometry(0.27, 0.014, 8, 28), 0xd8584a, 0, 0.43, -0.24, { giro: [PI / 2, 0, 0] }).cilindro(0.15, 0.15, 0.012, 0xf2b04a, 0, 0.67, -0.24);
+      f.capsula(0.006, 0.12, 0xf4f0e6, 0.15, 0.36, -0.3).esfera(0.018, 0xd8584a, 0.15, 0.28, -0.3);
+    });
+    for (const d of [-1, 1]) this.olho(this.cabeca, d * 0.055, 0.4, -0.355, 0.026);
+    this.clarao.position.set(0, 0.45, -0.26); this.brilho.position.set(0, 0.5, -0.4);
+    this.cabeca.add(this.clarao, this.brilho);
+    this.parte(2, this.dentro, 0, 0.2, 0, (f) => { f.cilindro(0.5, 0.46, 0.14, 0x58b86a, 0, 0, 0).cilindro(0.3, 0.3, 0.04, 0x2a2a34, 0, -0.09, 0).por(new T.ConeGeometry(0.06, 0.22, 10), 0x86d88a, 0, 0, 0.6, { giro: [PI / 2, 0, 0] }); });
+    for (const [x, z] of [[-0.42, -0.34], [0.42, -0.34], [-0.42, 0.34], [0.42, 0.34]] as const) this.patas.push(this.parte(2, this.dentro, x, 0.2, z, (f) => { f.capsula(0.1, 0.1, 0x86d88a, x * 0.12, -0.08, 0, { giro: [0, 0, x * 0.6] }).cilindro(0.085, 0.085, 0.03, 0x2a2a34, x * 0.2, -0.18, 0); }));
+  }
+  /** `respira`, de 0 a 1, é a luz que acende e apaga no ritmo de quem dorme. */
+  mover(o: RegrasDaTartaruga, cuidado: ProgressoDaCasa, respira: number, dt: number, lugar?: { x: number; z: number; giro: number }): void {
+    const p = [o.parte(0), o.parte(1), o.parte(2)];
+    this.pintar(p, p[1]!, dt);
+    const andando = lugar ? 0 : o.andando;
+    this.cadencia += andando * dt;
+    const t = this.tempo.value, k = o.fechado, { x, z, giro } = lugar ?? o, a = Math.min(1, andando * 3);
+    this.grupo.position.set(x, 0, z);
+    this.grupo.rotation.y = giro;
+    this.broto.visible = !!cuidado.regou; this.seca.visible = !cuidado.regou;
+    this.broto.scale.setScalar(o.inteiro ? 1 : 0.6);
+    this.cabeca.position.set(0, 0.42 - k * 0.2 - (lugar ? 0.12 : 0), -0.56 + k * 0.42);
+    this.cabeca.scale.setScalar(1 - k * 0.6);
+    this.cabeca.rotation.set(Math.sin(t * 0.9) * 0.05 + (lugar ? 0.18 : 0), Math.sin(t * 0.5) * 0.18, 0);
+    this.dentro.position.y = -k * 0.12 - (lugar ? 0.1 : 0) + Math.abs(Math.sin(this.cadencia * 7)) * 0.03 * a;
+    this.dentro.rotation.z = Math.sin(this.cadencia * 7) * 0.05 * a;
+    this.patas.forEach((q, i) => { q.rotation.x = Math.sin(this.cadencia * 7 + (i % 3 ? PI : 0)) * 0.6 * a; q.scale.setScalar(1 - k * 0.7); });
+    // ninguém a apagou: a luz pisca. Apagada, ela descansa em um brilho baixo.
+    const luz = p[1]! * (lugar ? 0.15 + respira * 0.85 : cuidado.apagou ? 0.4 : 0.8 + (Math.sin(t * 23) > 0.86 ? -0.5 : 0));
+    this.clarao.material.opacity = luz * 0.6; this.brilho.intensity = luz * 4;
   }
   protected mexer(): void {}
 }

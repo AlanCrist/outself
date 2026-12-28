@@ -18,7 +18,7 @@ O cordão, o acordar por medo e os desenhos na parede do quarto entram desde a n
 
 ## O que fica de fora
 
-Trabalho, cidade e o lugar que não existe; voar, atravessar paredes e induzir; fim de semana; final; seres hostis elaborados; música definitiva.
+Final e induzir a saída; seres hostis elaborados; música definitiva. O trabalho, a cidade, o lugar que não existe, os fins de semana, voar e atravessar paredes estavam fora no início e entraram na etapa 5.
 
 ## Etapas
 
@@ -34,7 +34,58 @@ Você joga ao fim de cada etapa e diz o que mudar antes de seguir.
 
 **S-20, aprovada (D-67), para a etapa 3:** além do que está acima, um obsessor (D-63) e a escolha no trabalho e no quarto (D-64), para testar a ideia em pequeno. A Umbra fica para depois.
 
-**S-21, sugestão da etapa 3:** o conteúdo da terceira noite, descrito em [como jogar](../jogo/README.md), à espera da avaliação do autor.
+**S-21, sugestão da etapa 3:** o conteúdo da terceira noite, descrito em [como jogar](../jogo/README.md), jogado pelo autor, que passou do cachorro depois de uma correção nas pistas e pediu a noite 4. Os outros pontos da noite ainda não foram comentados.
+
+## Etapa 4: a casa inteira
+
+Construída a pedido do autor, depois da etapa 3. Segue as D-70 e D-72.
+
+**S-24, sugestão da etapa 4, à espera da avaliação do autor:** o que as decisões não diziam e a construção precisou definir.
+
+- **O sono fica leve com o tempo**, em cerca de quatro minutos, e termina a noite sem susto. É o que dá sentido a "ficar mais tempo". O abajur aceso e o obstinado o encurtam. Não há relógio na tela: as beiras clareiam, e há avisos.
+- **Respirar com ela:** a técnica é ficar parado e atento, e o sono volta.
+- **Regar é o gesto do dia; apagar o abajur não toma tempo.** Assim, dá para cuidar das duas coisas no mesmo dia.
+- **Um ser simples novo:** o ouriço de louça, na cozinha. Pede pausas: treme antes de se fechar.
+
+## Etapa 5: as noites 5 a 9
+
+Construída a pedido do autor, que deixou as dúvidas de cenário por conta da construção, para rever tudo depois. Segue as D-44, D-65 e D-69 a D-80. A noite 10, a Umbra e o menu de acessibilidade ficam de fora.
+
+As sugestões abaixo são o que as decisões não diziam. **Todas esperam a avaliação do autor.** A descrição completa, com o que há para descobrir, está em [como jogar](../jogo/README.md).
+
+**S-25, noite 5, o primeiro sábado:**
+
+- O sábado se passa em casa, de dia. As quatro opções são descansar, sair, ver alguém ou adiantar trabalho.
+- Cada opção leva a um lugar e a um ser: campo de cobertas e urso-travesseiro, lago e pato de papel, mesa no campo e raposa-chaleira, gavetas na névoa e corvo-planilha.
+- A pista exclusiva de quem trabalhou: a mensagem das 18h02 foi respondida, e ninguém a leu até segunda-feira.
+
+**S-26, noite 6, o escritório:**
+
+- O lugar são três salas sem porta entre elas: o andar, o arquivo e a sua sala. As janelas dão para o próprio escritório, e o elevador volta ao mesmo andar.
+- O polvo segura oito coisas. Ele larga uma por vez, enquanto o jogador fica parado por perto.
+- Dois seres simples: o cardume de crachás e a girafa-impressora. A noite acaba ao apagar a luz da própria mesa.
+
+**S-27, noite 7, a cidade:**
+
+- Sai-se do quarto direto para a rua, pela parede. Sobe-se por cinco telhados soltos.
+- Dois seres simples: a coruja-semáforo, que só se deixa olhar no verde, e a baleia-ônibus, que é preciso acompanhar.
+- Os vizinhos: quem lava o mesmo prato (um violão), quem digita sem teclado (os tênis de corrida) e quem passa a mesma camisa (uma fotografia). O terceiro não muda.
+
+**S-28, noite 8, a andorinha e o voo:**
+
+- A mala e o mapa podem ser achados no sábado, acordado, e já valem na noite.
+- Os três lugares são o mar, a montanha e uma festa em uma cidade pequena.
+- Voa-se segurando Espaço, na direção do olhar. Nove anéis mostram o caminho, mas nenhum é obrigatório.
+
+**S-29, noite 9, o que não existe acordado:**
+
+- São seis pedaços dos lugares anteriores, soltos no vazio. Cada trecho pede uma técnica: flutuar, atravessar, respirar para criar uma ponte e voar. Quem cai volta ao pedaço.
+- O ser feito dos outros se esconde quando é encarado. Parado e sem observar, o jogador recebe quatro olhares, um por atitude (D-69).
+- A noite termina na cama da primeira noite, vista de fora.
+
+**S-30, regras comuns:** nestas noites, os seres simples continuam a assustar, mas quem mostra uma lembrança ao ser importante sente menos medo dos outros. Se ele acorda antes do fim, a noite recomeça no mesmo lugar, com o que já foi entendido.
+
+**Ainda sem resposta:** o que se verificou foi que as noites podem ser concluídas. Se as pistas bastam para quem não as conhece, só jogando se sabe.
 
 ## Primeiro ser importante (D-48)
 

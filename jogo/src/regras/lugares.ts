@@ -80,3 +80,33 @@ export const MESAS_DO_ESCRITORIO: readonly (Ponto & { sua?: boolean })[] = [{ x:
 export const COLEGA = { x: -1.35, z: -1.15 };
 export const ELEVADOR = { x: 0, z: 3.7 };
 export const SOLIDOS_DO_ESCRITORIO: readonly Caixa[] = [...paredes(ESCRITORIO), ...MESAS_DO_ESCRITORIO.map((m) => caixa(m.x, m.z, 1.5, 0.8, 0.76)), caixa(COLEGA.x, COLEGA.z, 0.4, 0.4, 1.7)];
+
+/** A casa inteira (D-72, noite 4): sala, cozinha e o corredor que leva ao quarto. A mesma planta acordado e no astral. */
+export const CASA = { x0: -5.2, x1: 5.2, z0: -4, z1: 2.6, altura: 2.8, corredor: { x0: -1, x1: 1, z1: 6.2 }, divisa: 1.2, vao: [-1.2, 1.3] as const };
+export const PORTA_DO_QUARTO = { x: 0, z: 6.1 };
+export const PORTA_DE_ENTRADA = { x: -5.1, z: 1.4 };
+export const JANELA_DA_SALA = { x0: -3.6, x1: -1.8, y0: 0.95, y1: 2.3 };
+export const NA_CASA = {
+  aparador: { x: -2.7, z: -3.74, l: 1.7, p: 0.42, a: 0.82 },
+  mesinha: { x: 0.55, z: -3.6, l: 0.55, p: 0.55, a: 0.55 },
+  sofa: { x: -4.65, z: -1.1, l: 0.95, p: 2.1, a: 0.75 },
+  caixas: { x: -4.55, z: -3.35, l: 1.1, p: 1.1, a: 1.25 },
+  caixa: { x: -2.5, z: 2.2, l: 0.9, p: 0.7, a: 0.6 },
+  balcao: { x: 2.8, z: -3.68, l: 3, p: 0.62, a: 0.9 },
+  geladeira: { x: 4.78, z: -3.6, l: 0.8, p: 0.78, a: 1.85 },
+  mesa: { x: 3.5, z: 1.5, l: 1.2, p: 0.8, a: 0.75 },
+} as const;
+export const VASO = { x: -2.7, y: 0.82, z: -3.74 };
+export const ABAJUR = { x: 0.55, y: 0.55, z: -3.6 };
+export const IMA = { x: 4.78, y: 1.4, z: -3.2 };
+export const PAREDES_DA_CASA: readonly Caixa[] = (() => {
+  const c = CASA, k = c.corredor, reta = (x0: number, x1: number, z0: number, z1: number, base = 0, a = 4) => caixa((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, a, base);
+  return [
+    reta(c.x0 - 0.4, c.x0, c.z0 - 0.4, c.z1 + 0.4), reta(c.x1, c.x1 + 0.4, c.z0 - 0.4, c.z1 + 0.4), reta(c.x0 - 0.4, c.x1 + 0.4, c.z0 - 0.4, c.z0),
+    reta(c.x0 - 0.4, k.x0, c.z1, c.z1 + 0.2), reta(k.x1, c.x1 + 0.4, c.z1, c.z1 + 0.2),
+    reta(k.x0 - 0.2, k.x0, c.z1, k.z1 + 0.4), reta(k.x1, k.x1 + 0.2, c.z1, k.z1 + 0.4), reta(k.x0 - 0.2, k.x1 + 0.2, k.z1, k.z1 + 0.4),
+    reta(c.divisa - 0.08, c.divisa + 0.08, c.z0, c.vao[0]), reta(c.divisa - 0.08, c.divisa + 0.08, c.vao[1], c.z1),
+    reta(c.x0 - 0.4, c.x1 + 0.4, c.z0 - 0.4, k.z1 + 0.4, c.altura, 0.4),
+  ];
+})();
+export const SOLIDOS_DA_CASA: readonly Caixa[] = [...PAREDES_DA_CASA, ...Object.values(NA_CASA).map((m) => caixa(m.x, m.z, m.l, m.p, m.a)), caixa(VASO.x, VASO.z, 0.3, 0.3, 0.5, VASO.y)];

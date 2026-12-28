@@ -8,7 +8,7 @@ Em Three.js com TypeScript, no navegador (D-37). O que ele testa está na [propo
 ./jogar.sh
 ```
 
-O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **segurar o botão do mouse** (ou Shift) observa, **Espaço** flutua (depois de aprender), **Esc** pausa e **F3** mostra a velocidade. Cada noite leva poucos minutos. O progresso fica gravado no navegador ao fim de cada noite, e a capa permite ir direto a qualquer noite.
+O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **segurar o botão do mouse** (ou Shift) observa, **Espaço** flutua e, mais tarde, voa (depois de aprender), **Esc** pausa e **F3** mostra a velocidade. Cada noite leva poucos minutos. O progresso fica gravado no navegador ao fim de cada noite, e a capa permite ir direto a qualquer noite.
 
 ## Etapas
 
@@ -16,7 +16,9 @@ O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **seg
 |---|---|---|
 | 1. Quarto e primeira noite | Chegar, dormir, despertar no sonho, ver o próprio corpo, susto, acordar e desenhar | Jogada pelo autor |
 | 2. Rua e seres simples | Medo, observação e cor. Decide se a ideia funciona | Aprovada (D-54) |
-| 3. Dia, ser importante e flutuar | O trabalho às 18h02, um gesto no quarto, o cachorro-macaco, flutuar e um obstinado | Em avaliação |
+| 3. Dia, ser importante e flutuar | O trabalho às 18h02, um gesto no quarto, o cachorro-macaco, flutuar e um obstinado | Jogada pelo autor |
+| 4. A casa inteira | Sala e cozinha, acordado e no astral, o ouriço de louça, a tartaruga e o sono que fica leve | Em avaliação |
+| 5. Noites 5 a 9 | Dois sábados, o escritório, a cidade, os vizinhos, voar e o que não existe acordado | Em avaliação |
 
 ## Como o código se divide
 
@@ -25,6 +27,9 @@ O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **seg
   - `lugares.ts`: a única descrição do quarto e do sonho. A colisão e o desenho saem dela.
   - `rua.ts`: a segunda noite. Os quatro seres, o medo, a observação e o limite do cordão. **Os números que regulam a dificuldade estão aqui.**
   - `terceira.ts`: a terceira noite. O cachorro-macaco, as lembranças e o obstinado.
+  - `casa.ts`: a quarta noite. O ouriço, a tartaruga e o sono.
+  - `plano.ts`: o que as noites 5 a 9 têm em comum: seres simples, seres importantes, passagens e medo.
+  - `noites.ts`: o conteúdo de cada uma dessas noites.
 - `src/visual/`: desenha o estado das regras. Em `formas.ts`, a **tinta** vai de 0 (cinza) a 1 (cor plena): é a base da D-38. Na rua, a cor vem de **manchas** que crescem a partir de cada ser entendido.
 - `src/entrada.ts` e `src/som.ts`: teclado, mouse e sons sintéticos.
 - `src/jogo.ts`: liga as partes e conduz as cenas de câmera.
@@ -47,7 +52,7 @@ Aprovados pelo autor (D-54). Cada um tem duas vozes, em `src/vozes.ts`: uma de v
 
 ## A terceira noite
 
-**Contém tudo o que há para descobrir.** O conteúdo é proposta da construção (S-21), à espera da avaliação do autor.
+**Contém tudo o que há para descobrir.** O conteúdo é proposta da construção (S-21).
 
 | No dia | Efeito na noite |
 |---|---|
@@ -60,13 +65,85 @@ Aprovados pelo autor (D-54). Cada um tem duas vozes, em `src/vozes.ts`: uma de v
 
 O cachorro-macaco dá pistas a quem o observa sem chegar perto demais: primeiro um enigma, depois o lugar, que passa a brilhar. Ele se entende levando a ele três lembranças: a do portão do vizinho, a do adesivo no computador do quarto e a do banco do ponto de ônibus. Depois, ele ensina a flutuar, o que só funciona com calma. As ilhas levam a um telefone que toca, e ao fim do protótipo.
 
+## A quarta noite
+
+**Contém tudo o que há para descobrir.** O que a construção definiu está na S-24, à espera da avaliação do autor.
+
+Do trabalho, ele entra pela sala. Acordado, dá para olhar tudo, apagar o abajur e fazer um gesto: regar a planta ou um dos três do quarto.
+
+| No dia | Efeito na noite |
+|---|---|
+| Regar a planta | O casco da tartaruga floresce. Sem isso, ela não fica |
+| Apagar o abajur | A cabeça dela descansa, e o sono dura mais. Sem isso, ela não fica |
+| Olhar a pia | O ouriço se entende mais depressa |
+| Ficar no trabalho, ou abrir o trabalho em casa | O obstinado vem, e o sono dura menos |
+
+- **Ouriço de louça**, na cozinha: observar e soltar o botão quando ele treme.
+- **Tartaruga**: anda devagar entre o vaso, o abajur e a geladeira. É preciso olhar o objeto e depois observá-la parada diante dele. Quem corre para perto a faz se recolher.
+- **Reconhecida e bem cuidada**, ela vai para o quarto. Lá, parado e com o botão seguro, respira-se com ela até o sono voltar.
+
+O que foi reconhecido e cuidado fica para a noite seguinte. Se faltou cuidar de algo, ela espera diante do que falta, e o jogo diz que isso se faz acordado.
+
+## As noites 5 a 9
+
+**Contém tudo o que há para descobrir.** O que a construção definiu está nas S-25 a S-30, à espera da avaliação do autor.
+
+### Quinta: o primeiro sábado
+
+O que se escolhe de dia, em casa, decide a noite.
+
+| No dia | Lugar | Ser | O que pede |
+|---|---|---|---|
+| Descansar | Campo de cobertas | Urso com corpo de travesseiro | Ficar parado |
+| Sair | Lago | Pato com corpo de barco de papel | Acompanhar de perto |
+| Ver alguém | Mesa comprida no campo | Raposa com corpo de chaleira | Só companhia |
+| Adiantar trabalho | Gavetas na névoa | Corvo com asas de planilha | Não dar as costas |
+
+Entendido, o ser vai até o fundo do lugar, onde a noite termina.
+
+### Sexta: o escritório
+
+1. As três lembranças do polvo estão no aquário da recepção, no relógio de ponto e embaixo da mesa dos cabos. Levam-se até ele com o botão seguro.
+2. Inteiro, ele pede companhia: parado por perto, ele larga oito coisas, uma por vez. Mexer-se só interrompe.
+3. Ele passa pela parede e a deixa brilhando. Atravessa-se para o arquivo.
+4. No arquivo, a girafa pede passos lentos. Atrás dela, outra parede brilha.
+5. Na última sala, apagar a luz da mesa termina a noite.
+
+O cardume de crachás é opcional e pede que se fique parado.
+
+### Sétima: a cidade
+
+Sai-se do quarto pela parede ao lado do armário. A coruja só se deixa observar com os olhos verdes. A baleia passa entre os telhados e precisa ser acompanhada. Entender as duas alonga o cordão até o telhado mais alto, onde se olham as janelas acesas, e a noite termina.
+
+Três paredes da rua brilham: são as casas dos vizinhos, opcionais. Repara-se no gesto, procura-se o que ficou de lado e põe-se no caminho das mãos.
+
+| Gesto | O que ficou de lado | Muda? |
+|---|---|---|
+| Lavar o mesmo prato | O violão | Sim |
+| Digitar sem teclado | Os tênis de corrida | Sim |
+| Passar a mesma camisa | A fotografia virada | Não. Ele olha e continua |
+
+### Oitava: a andorinha
+
+A mala e o mapa podem ser achados no sábado, acordado. Quem não os achou encontra a mala no ponto de ônibus e o mapa no quarto telhado. O ninho está no segundo. Com as três lembranças, ela abre as asas no telhado mais alto. Aponta-se o mar, a montanha ou a festa, e voa-se com ela.
+
+### Nona: o que não existe acordado
+
+1. Flutuar até a parede solta do quarto, e atravessar.
+2. Na rua sem rua, parado e com o botão seguro, a respiração faz uma ponte.
+3. Da sala, voar até o último pedaço.
+4. Lá, **não** segurar o botão: ele se esconde de quem o encara. Parado, a menos de nove metros, ele olha quatro vezes. O que vê muda com as atitudes do jogo inteiro.
+5. Atrás dele está a cama da primeira noite.
+
+O protótipo termina aqui.
+
 ## Conferir
 
 ```bash
 npm run build                    # tipos e versão publicável
 npm test                         # regras
 npm run test:navegador           # joga a noite no Chrome, com fotos em testes/saida/
-npm run test:navegador rua       # só uma parte: noite, astral, manha, rua, seres, cor, medo, dia, bicho, mira, alto ou obstinado
+npm run test:navegador rua       # só uma parte: noite, astral, manha, rua, seres, cor, medo, dia, bicho, mira, alto, obstinado, casa, ourico, tartaruga, repouso, sabado, sabados, escritorio, arquivo, cidade, vizinhos, andorinha, voo ou sem
 npm run test:vozes               # mede volume e timbre das vozes dos seres
 npm run medir                    # quadros por segundo, com a placa de vídeo livre
 ```

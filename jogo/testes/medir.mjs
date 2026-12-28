@@ -27,5 +27,14 @@ try {
   await rua({ garca: 1, caracol: 1, gato: 1, mariposa: 1 }, -22); await caso('rua, com toda a cor', () => {}); console.log(await info());
   await caso('rua, sem as luzes dos postes', () => astral.jogo.rua.cena.traverse((o) => { if (o.isPointLight) o.visible = false; }));
   await caso('rua, sem sombra', () => astral.jogo.rua.cena.traverse((o) => { if (o.isDirectionalLight) o.castShadow = false; }));
+  const casa = (fase) => p.evaluate((fase) => { const j = astral.jogo; j.comecar(4, { garca: 1, caracol: 1, gato: 1, mariposa: 1 }, { atendeu: true, casa: { ourico: 1, partes: ['vaso', 'abajur', 'ima'] } }); j.noite.fase = fase === 'casa' ? 'astral' : fase; j.entrarNaFase(); if (fase === 'casa') { j.noite.avancar(0.01, false); j.noite.usar(j.noite.alvo({ x: 1.4, z: 2.4 }, Math.PI)); j.entrarNaFase(); } Object.assign(j.corpo, { x: -0.6, z: 1.9 }); j.olho.giro = 0.6; }, fase);
+  await casa('entrada'); await caso('casa, acordado', () => {}); console.log(await info());
+  await casa('casa'); await caso('casa, no astral', () => {}); console.log(await info());
+  const lugar = (cap, faz) => p.evaluate((cap, faz) => { const j = astral.jogo; j.comecar(cap, { garca: 1, caracol: 1, gato: 1, mariposa: 1 }, { feitas: cap - 1, conhecidos: [], despertos: [], atendeu: true, casa: { ourico: 1, partes: ['vaso', 'abajur', 'ima'] }, meio: { capitulo: cap, partes: faz.partes ?? [], seres: faz.seres ?? [] } }); j.noite.sabado = faz.sabado; j.noite.fase = 'atravessa'; j.noite.tempo = 1.25; }, cap, faz).then(() => p.waitForFunction(() => astral.jogo.noite.fase === 'plano', { timeout: 8000 })).then(() => new Promise((r) => setTimeout(r, 1500)));
+  await lugar(5, { sabado: 'sair' }); await caso('noite 5, sábado', () => {}); console.log(await info());
+  await lugar(6, {}); await caso('noite 6, escritório', () => {}); console.log(await info());
+  await lugar(7, {}); await caso('noite 7, cidade', () => {}); console.log(await info());
+  await lugar(8, { sabado: 'descansar', partes: ['mala', 'mapa', 'ninho'] }); await caso('noite 8, cidade em cor, do alto', () => { Object.assign(astral.jogo.corpo, { x: 0, y: 10.6, z: -44, base: 10.6 }); }); console.log(await info());
+  await lugar(9, {}); await caso('noite 9, sem lugar', () => {}); console.log(await info());
   await caso('noite, de novo', () => { astral.jogo.quarto.cena.traverse((o) => { if (o.isLight) o.castShadow = !!o.userData.s; }); astral.jogo.comecar(1); });
 } finally { await b.close(); await servidor.close(); }
