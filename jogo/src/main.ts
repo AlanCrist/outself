@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Entrada } from './entrada';
 import { Jogo } from './jogo';
+import { carregarEsculturas } from './visual/escultura';
 import { nomeDoDia, type Noite, type Progresso } from './regras/noite';
 import { Som } from './som';
 
@@ -32,6 +33,7 @@ const entrada = new Entrada(tela, (ativa) => {
   if (ativa) recomecar.hidden = true;
   if (ativa) som.ligar(); else if (fim.hidden) som.pausar();
 });
+await carregarEsculturas();
 const jogo = new Jogo(entrada, som);
 const prender = () => void entrada.prender().then((ok) => { if (ok) return; capa.classList.remove('oculta'); convite.textContent = 'O navegador pede um instante. Clique de novo'; });
 capa.addEventListener('click', prender);

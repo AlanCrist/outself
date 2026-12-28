@@ -8,7 +8,8 @@ Não são perguntas de design: são ações que só o autor pode fazer.
 
 | Ação | Quando |
 |---|---|
-| Jogar a noite 10 e avaliar as sugestões S-31 a S-33, na [proposta](proposta-de-prototipo.md) | Agora |
+| Jogar e avaliar o personagem e o quarto novos (etapa 7A) | Agora |
+| Comentar a noite 10, já jogada, e as sugestões S-31 a S-33, na [proposta](proposta-de-prototipo.md) | Quando quiser |
 | Rever os detalhes das noites 4 a 9 (S-24 a S-30). A história agradou, mas os cenários não foram comentados um a um | Quando quiser |
 | Comentar o resto da terceira noite (S-21): flutuar, a escolha do dia e o obstinado | Quando quiser |
 | Ver alguém que não conhece a história jogar a segunda noite | Antes de investir no visual definitivo. O protótipo foi construído até o fim sem esse teste |
@@ -38,3 +39,5 @@ Resolvida depois da entrevista 7: Q-38 (D-66).
 Resolvidas na entrevista 8: Q-33 (D-68, D-69), Q-34 (D-70, D-71), Q-35 (D-72, D-73), Q-36 (D-74), Q-37 (D-75).
 
 Resolvidas na entrevista 9: Q-44 (D-77), Q-45 (D-78), Q-46 (D-79), Q-47 (D-80), Q-48 (D-76).
+
+Resolvidas na entrevista 10: Q-49 (D-82), Q-50 (D-83), Q-51 (D-84).

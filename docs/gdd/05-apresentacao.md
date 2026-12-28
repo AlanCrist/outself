@@ -4,8 +4,14 @@
 
 - **Plataforma:** navegador (D-37).
 - **Câmera:** terceira pessoa (D-32).
-- **Estilo:** formas simples com luz trabalhada (D-33).
+- **Estilo:** formas simples com luz trabalhada (D-33), em acabamento esculpido, como em um filme de animação (D-82).
+- **Ele:** rosto discreto e cansado, sem expressões marcadas (D-83).
+- **O quarto à noite:** escuro nos cantos e quente perto do abajur (D-84).
 - **Corpo astral:** luz translúcida, cujo brilho pode enfraquecer com o medo (D-35).
+
+![O acabamento esculpido, no estudo da entrevista 10](../imagens/acabamento-quarto.jpg)
+
+A escolhida foi a A.
 
 ## O escuro que ganha cor
 

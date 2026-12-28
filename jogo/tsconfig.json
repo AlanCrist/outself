@@ -4,5 +4,5 @@
     "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "noUncheckedIndexedAccess": true,
     "skipLibCheck": true, "types": ["vite/client"], "noEmit": true
   },
-  "include": ["src", "testes/**/*.ts"]
+  "include": ["src", "ferramentas/**/*.ts", "testes/**/*.ts"]
 }

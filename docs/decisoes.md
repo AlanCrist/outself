@@ -85,3 +85,6 @@ Somente decisões do autor. Sugestões sem aprovação ficam em [do-estudo-ao-jo
 | D-79 | Quem desperta volta para o corpo e dorme de verdade. No dia seguinte, há um sinal pequeno. Nem todas mudam, e isso não é falha do jogador | Entrevista 9 |
 | D-80 | São três casas, opcionais, da noite 7 em diante. Contam para a atitude de reparar (D-68), e quem despertou aparece na cena final | Entrevista 9 |
 | D-81 | A história é contínua: não se volta a uma noite nem se refaz uma escolha, só se continua | Avaliação das noites 4 a 9 |
+| D-82 | Os personagens e os ambientes têm acabamento esculpido, como em um filme de animação: superfícies contínuas, com pelo, louça, tecido e madeira que se reconhecem. Detalha a D-33 | Entrevista 10 |
+| D-83 | O rosto dele é discreto: olhos cansados, sobrancelhas e boca, sem expressões marcadas. O corpo mostra o que ele sente. Preserva a D-26 | Entrevista 10 |
+| D-84 | À noite, o quarto fica no meio-termo: escuro nos cantos e quente perto do abajur, com os móveis visíveis | Entrevista 10 |

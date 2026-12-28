@@ -118,7 +118,18 @@ Construída a pedido do autor. Segue as D-46, D-69, D-72, D-78 e D-81. **As suge
 
 ## Depois do protótipo
 
-O autor já definiu a etapa seguinte: melhorar a qualidade dos personagens e dos ambientes. A Umbra e o menu de acessibilidade continuam por construir.
+A Umbra e o menu de acessibilidade continuam por construir.
+
+## Etapa 7: personagens e ambientes esculpidos
+
+Pedida pelo autor. Segue as D-82 a D-84. Nada muda nas regras: só o que se vê.
+
+| Parte | O que entra | Situação |
+|---|---|---|
+| 7A | Ele, com a roupa do trabalho, de pijama e de luz; o colega e os vizinhos; o quarto inteiro | Em avaliação |
+| 7B | Os seres da rua e o cachorro-macaco, e a rua | A fazer |
+| 7C | A casa, o escritório e os seres deles | A fazer |
+| 7D | A cidade, o que não existe acordado, os sábados e a noite 10 | A fazer |
 
 ## Primeiro ser importante (D-48)
 

@@ -19,7 +19,8 @@ O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **seg
 | 3. Dia, ser importante e flutuar | O trabalho às 18h02, um gesto no quarto, o cachorro-macaco, flutuar e um obstinado | Jogada pelo autor |
 | 4. A casa inteira | Sala e cozinha, acordado e no astral, o ouriço de louça, a tartaruga e o sono que fica leve | Jogada pelo autor |
 | 5. Noites 5 a 9 | Dois sábados, o escritório, a cidade, os vizinhos, voar e o que não existe acordado | Jogada pelo autor |
-| 6. Noite 10 | Sair por vontade própria, todos os lugares, a cena final e a história contínua | Em avaliação |
+| 6. Noite 10 | Sair por vontade própria, todos os lugares, a cena final e a história contínua | Jogada pelo autor |
+| 7. Personagens e ambientes | O acabamento esculpido (D-82). Por enquanto, as pessoas e o quarto | Em avaliação |
 
 ## Como o código se divide
 
@@ -33,6 +34,8 @@ O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **seg
   - `noites.ts`: o conteúdo de cada uma dessas noites.
   - `fim.ts`: a noite 10.
 - `src/visual/`: desenha o estado das regras. Em `formas.ts`, a **tinta** vai de 0 (cinza) a 1 (cor plena): é a base da D-38. Na rua, a cor vem de **manchas** que crescem a partir de cada ser entendido.
+- `ferramentas/esculturas/`: esculpe as pessoas (`corpo.ts`) e o quarto (`quarto.ts`), a partir de volumes que se fundem (`escultor.ts`). `npm run esculturas` simplifica tudo e grava `src/dados/esculturas.bin`, em um a dois minutos. **Só é preciso rodar ao mudar uma escultura.** O gato-bule do estudo está em `seres.ts`, à espera da etapa 7B.
+- `src/visual/escultura.ts` carrega esse arquivo, e `src/visual/materia.ts` dá a cada matéria o seu desenho e o seu brilho.
 - `src/entrada.ts` e `src/som.ts`: teclado, mouse e sons sintéticos.
 - `src/jogo.ts`: liga as partes e conduz as cenas de câmera.
 - `src/main.ts`: página, pausa e resolução.
@@ -160,6 +163,7 @@ npm run test:navegador rua       # só uma parte: noite, astral, manha, rua, ser
 npm run test:vozes               # mede volume e timbre das vozes dos seres
 npm run medir                    # quadros por segundo, com a placa de vídeo livre
 node testes/desenho.mjs 1        # a cena de desenhar em metade das noites (a outra metade: 2)
+node testes/quarto.mjs           # fotos do personagem e do quarto, de ângulos fixos
 node testes/entradas.mjs         # quanto a imagem para ao entrar em cada lugar
 ```
 

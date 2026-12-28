@@ -1,10 +1,11 @@
 import * as T from 'three';
-import { CABECA, JANELA, MOVEIS, PORTA, QUARTO } from '../regras/lugares';
+import { CABECA, MOVEIS, PORTA, QUARTO } from '../regras/lugares';
 import { brilho, Formas, halo, materialDoMundo, type Tinta } from './formas';
 import { Desenho, TRACOS, type NomeDoDesenho } from './desenhos';
+import { escultura } from './escultura';
+import { materiaEsculpida } from './materia';
 import { Pessoa, corpoDormindo } from './pessoa';
 
-const MADEIRA = 0x8a5a3a, ESCURA = 0x5a3826, PAREDE = 0x6f86a6, RODAPE = 0xd9d3c4;
 export type Hora = 'noite' | 'astral' | 'manha';
 
 export class Quarto {
@@ -41,90 +42,14 @@ export class Quarto {
 
   constructor() {
     const m = materialDoMundo(this.tinta);
-    const q = QUARTO, j = JANELA, L = q.x1 - q.x0, P = q.z1 - q.z0, cz = (q.z0 + q.z1) / 2;
-    const casa = new Formas();
-    // paredes, com o vão da janela. As de fora são grossas para o sol e a lua só entrarem por ela.
-    const zf = q.z0 - 0.1;
-    casa.caixa(j.x0 - q.x0 + 0.2, q.altura, 0.2, PAREDE, (q.x0 - 0.2 + j.x0) / 2, q.altura / 2, zf, { raio: 0 })
-      .caixa(q.x1 - j.x1 + 0.2, q.altura, 0.2, PAREDE, (q.x1 + 0.2 + j.x1) / 2, q.altura / 2, zf, { raio: 0 })
-      .caixa(j.x1 - j.x0, j.y0, 0.2, PAREDE, (j.x0 + j.x1) / 2, j.y0 / 2, zf, { raio: 0 })
-      .caixa(j.x1 - j.x0, q.altura - j.y1, 0.2, PAREDE, (j.x0 + j.x1) / 2, (q.altura + j.y1) / 2, zf, { raio: 0 })
-      .caixa(0.2, q.altura, P, PAREDE, q.x0 - 0.1, q.altura / 2, cz, { raio: 0 })
-      .caixa(0.2, q.altura, P, PAREDE, q.x1 + 0.1, q.altura / 2, cz, { raio: 0 })
-      .caixa(L + 0.4, q.altura, 0.2, PAREDE, 0, q.altura / 2, q.z1 + 0.1, { raio: 0 })
-      .caixa(L + 0.4, 0.2, P + 0.4, 0xb9bcc4, 0, q.altura + 0.1, cz, { raio: 0 });
-    for (let i = 0; i < 16; i++) casa.caixa(L / 16 - 0.008, 0.1, P, [0x7a5038, 0x81563c, 0x734a34][(i * 7) % 3]!, q.x0 + (i + 0.5) * (L / 16), -0.05, cz, { raio: 0.004 });
-    casa.caixa(L, 0.1, 0.025, RODAPE, 0, 0.05, q.z0 + 0.012).caixa(0.025, 0.1, P, RODAPE, q.x0 + 0.012, 0.05, cz).caixa(0.025, 0.1, P, RODAPE, q.x1 - 0.012, 0.05, cz).caixa(L, 0.1, 0.025, RODAPE, 0, 0.05, q.z1 - 0.012);
-    // janela
-    const jx = (j.x0 + j.x1) / 2, jy = (j.y0 + j.y1) / 2, jl = j.x1 - j.x0, ja = j.y1 - j.y0;
-    casa.caixa(jl + 0.16, 0.08, 0.1, RODAPE, jx, j.y1 + 0.02, q.z0 + 0.03).caixa(jl + 0.24, 0.05, 0.2, RODAPE, jx, j.y0 - 0.01, q.z0 + 0.07);
-    for (const x of [j.x0 - 0.03, j.x1 + 0.03]) casa.caixa(0.08, ja, 0.1, RODAPE, x, jy, q.z0 + 0.03);
-    casa.caixa(0.045, ja, 0.05, RODAPE, jx, jy, q.z0 - 0.06).caixa(jl, 0.04, 0.05, RODAPE, jx, jy + 0.2, q.z0 - 0.06);
-    casa.cilindro(0.016, 0.016, 2.5, ESCURA, jx, 2.56, q.z0 + 0.12, { giro: [0, 0, Math.PI / 2] });
-    for (const d of [-1, 1]) for (let i = 0; i < 5; i++) casa.capsula(0.045, 2.05, i % 2 ? 0xb8574a : 0xc4634f, jx + d * (jl / 2 + 0.08 + i * 0.062), 1.42, q.z0 + 0.12 + (i % 2) * 0.03);
-    // cama
-    const c = MOVEIS.cama;
-    casa.caixa(c.l, 0.24, c.p, MADEIRA, c.x, 0.22, c.z).caixa(0.09, 1.05, c.p + 0.08, MADEIRA, c.x - c.l / 2 + 0.03, 0.56, c.z, { raio: 0.04 }).caixa(0.07, 0.56, c.p + 0.06, MADEIRA, c.x + c.l / 2 - 0.02, 0.3, c.z, { raio: 0.03 })
-      .caixa(c.l - 0.14, 0.2, c.p - 0.05, 0xe8e3d8, c.x, 0.43, c.z, { raio: 0.07 });
-    for (const a of [-1, 1]) for (const b of [-1, 1]) casa.cilindro(0.04, 0.03, 0.12, ESCURA, c.x + a * (c.l / 2 - 0.1), 0.06, c.z + b * (c.p / 2 - 0.1));
-    casa.caixa(0.44, 0.15, 0.86, 0xf4f0e6, c.x - 0.78, 0.6, c.z, { raio: 0.07 });
-    // criado-mudo e abajur
-    const k = MOVEIS.criado;
-    casa.caixa(k.l, 0.42, k.p, MADEIRA, k.x, 0.32, k.z).caixa(k.l - 0.08, 0.15, 0.02, 0x9a6845, k.x, 0.41, k.z + k.p / 2).esfera(0.017, 0xd8b45a, k.x, 0.41, k.z + k.p / 2 + 0.02).caixa(k.l - 0.08, 0.15, 0.02, 0x9a6845, k.x, 0.24, k.z + k.p / 2).esfera(0.017, 0xd8b45a, k.x, 0.24, k.z + k.p / 2 + 0.02);
-    casa.cilindro(0.07, 0.085, 0.025, 0x2f6f7f, k.x + 0.08, 0.545, k.z - 0.06).cilindro(0.028, 0.045, 0.2, 0x2f6f7f, k.x + 0.08, 0.65, k.z - 0.06);
-    casa.caixa(0.17, 0.09, 0.08, 0x2a2a30, k.x - 0.12, 0.575, k.z + 0.08);
-    casa.caixa(0.08, 0.012, 0.15, 0x2c6fd0, k.x + 0.13, 0.54, k.z + 0.13, { giro: [0, 0.3, 0], raio: 0.004 }).caixa(0.066, 0.004, 0.13, 0xa8f0e8, k.x + 0.13, 0.548, k.z + 0.13, { giro: [0, 0.3, 0], raio: 0 });
-    // mesa, cadeira e monitor
-    const e = MOVEIS.mesa;
-    casa.caixa(e.l, 0.045, e.p, MADEIRA, e.x, 0.75, e.z).caixa(0.38, 0.58, e.p - 0.08, 0x7b4f34, e.x + 0.48, 0.42, e.z);
-    for (const z of [-0.29, 0.29]) casa.cilindro(0.025, 0.02, 0.73, ESCURA, e.x - e.l / 2 + 0.07, 0.365, e.z + z);
-    for (let i = 0; i < 3; i++) casa.caixa(0.32, 0.16, 0.02, 0x9a6845, e.x + 0.48, 0.22 + i * 0.19, e.z + 0.31).esfera(0.014, 0xd8b45a, e.x + 0.48, 0.22 + i * 0.19, e.z + 0.33);
-    casa.caixa(0.2, 0.02, 0.15, 0x35373f, e.x - 0.12, 0.785, e.z - 0.12).cilindro(0.02, 0.025, 0.14, 0x35373f, e.x - 0.12, 0.85, e.z - 0.14).caixa(0.66, 0.44, 0.04, 0x35373f, e.x - 0.12, 1.11, e.z - 0.13)
-      .caixa(0.42, 0.018, 0.14, 0xc9ccd2, e.x - 0.14, 0.783, e.z + 0.14).cilindro(0.04, 0.034, 0.09, 0xd9a13a, e.x + 0.42, 0.82, e.z + 0.05);
-    for (let i = 0; i < 5; i++) casa.caixa(0.21, 0.012, 0.29, 0xf0ebdf, e.x + 0.5 + (i % 2) * 0.012, 0.78 + i * 0.012, e.z - 0.16, { giro: [0, 0.1 * ((i % 3) - 1), 0], raio: 0 });
-    // o adesivo de macaco, na borda da tela (D-48)
-    const ax = e.x + 0.175, ay = 0.93, az = e.z - 0.105;
-    casa.esfera(0.03, 0x7a4a2c, ax, ay, az, { escala: [1, 1, 0.25] }).esfera(0.022, 0xf0c79a, ax, ay - 0.006, az + 0.004, { escala: [1, 0.85, 0.3] });
-    for (const d of [-1, 1]) casa.esfera(0.013, 0x7a4a2c, ax + d * 0.032, ay + 0.004, az, { escala: [1, 1, 0.3] }).esfera(0.004, 0x1a1010, ax + d * 0.009, ay + 0.002, az + 0.011);
-    // cadeira afastada
-    casa.caixa(0.42, 0.05, 0.42, 0x3e4c63, 1.62, 0.46, -1.95, { giro: [0, 0.5, 0] });
-    for (const a of [-1, 1]) for (const b of [-1, 1]) casa.cilindro(0.015, 0.015, 0.44, 0x2a2a30, 1.62 + a * 0.16 + b * 0.05, 0.22, -1.95 + b * 0.16 - a * 0.05);
-    // armário
-    const r = MOVEIS.armario;
-    casa.caixa(r.l, r.a, r.p, MADEIRA, r.x, r.a / 2, r.z);
-    for (const d of [-1, 1]) casa.caixa(0.03, r.a - 0.2, r.p / 2 - 0.05, 0x9a6845, r.x + r.l / 2, r.a / 2, r.z + d * r.p / 4).esfera(0.022, 0xd8b45a, r.x + r.l / 2 + 0.03, 1.02, r.z + d * 0.07);
-    // estante, livros e planta
-    const s = MOVEIS.estante;
-    casa.caixa(s.l, 0.03, s.p, MADEIRA, s.x, s.a, s.z);
-    for (const d of [-1, 1]) casa.caixa(s.l, s.a, 0.035, MADEIRA, s.x, s.a / 2, s.z + d * (s.p / 2 - 0.02));
-    const lombadas = [0xc4634f, 0x3a8293, 0xd9a13a, 0x6a4f8a, 0x5f8a5a, 0xe0d6c0, 0x31507a];
-    for (let n = 0; n < 4; n++) {
-      const y = 0.08 + n * 0.42;
-      casa.caixa(s.l, 0.028, s.p - 0.06, MADEIRA, s.x, y, s.z);
-      if (n === 2) { casa.cilindro(0.08, 0.06, 0.13, 0xc4634f, s.x, y + 0.08, s.z + 0.42); for (let i = 0; i < 9; i++) casa.capsula(0.018, 0.13, 0x4f8a55, s.x + Math.cos(i * 2.4) * 0.06, y + 0.21, s.z + 0.42 + Math.sin(i * 2.4) * 0.06, { giro: [Math.sin(i * 2.4) * 0.6, 0, -Math.cos(i * 2.4) * 0.6] }); }
-      let z = s.z - s.p / 2 + 0.07;
-      for (let i = 0; z < s.z + (n === 2 ? 0.2 : 0.62); i++) { const w = 0.03 + ((i * 13 + n * 5) % 4) * 0.009, h = 0.2 + ((i * 7 + n * 3) % 5) * 0.022; casa.caixa(0.2, h, w, lombadas[(i * 5 + n * 3) % 7]!, s.x - 0.02, y + 0.014 + h / 2, z, { raio: 0.004 }); z += w + 0.004 + ((i + n) % 6 === 5 ? 0.09 : 0); }
-    }
-    // porta, gancho vazio e casaco
-    const zp = q.z1 - 0.02;
-    casa.caixa(PORTA.l, PORTA.a, 0.05, 0x9a6845, PORTA.x, PORTA.a / 2, zp).caixa(PORTA.l - 0.24, 0.75, 0.02, 0x8a5a3a, PORTA.x, 1.55, zp - 0.03).caixa(PORTA.l - 0.24, 0.8, 0.02, 0x8a5a3a, PORTA.x, 0.58, zp - 0.03).esfera(0.035, 0xd8b45a, PORTA.x - 0.38, 1, zp - 0.07);
-    for (const d of [-1, 1]) casa.caixa(0.08, PORTA.a + 0.08, 0.07, RODAPE, PORTA.x + d * (PORTA.l / 2 + 0.04), PORTA.a / 2 + 0.04, zp);
-    casa.caixa(PORTA.l + 0.16, 0.08, 0.07, RODAPE, PORTA.x, PORTA.a + 0.04, zp);
-    casa.caixa(0.62, 0.09, 0.03, MADEIRA, 2.6, 1.62, zp);
-    for (const x of [2.4, 2.6, 2.8]) casa.cilindro(0.01, 0.01, 0.09, 0xd8b45a, x, 1.6, zp - 0.05, { giro: [1.1, 0, 0] });
-    casa.capsula(0.12, 0.5, 0x4a4f66, 2.8, 1.22, zp - 0.1, { escala: [1.1, 1, 0.55] });
-    // tapete e quadros
-    casa.cilindro(1.15, 1.15, 0.014, 0xb8574a, 0.45, 0.007, 0.55).cilindro(0.95, 0.95, 0.016, 0xe3c08a, 0.45, 0.008, 0.55).cilindro(0.86, 0.86, 0.018, 0x3a7382, 0.45, 0.009, 0.55).cilindro(0.38, 0.38, 0.02, 0xe3c08a, 0.45, 0.01, 0.55);
-    casa.caixa(0.025, 0.62, 0.86, ESCURA, q.x0 + 0.015, 1.72, 0.35).caixa(0.02, 0.52, 0.76, 0x8fb0b8, q.x0 + 0.025, 1.72, 0.35).caixa(0.02, 0.2, 0.76, 0x5f8a5a, q.x0 + 0.03, 1.56, 0.35).esfera(0.07, 0xf0c25a, q.x0 + 0.03, 1.82, 0.2, { escala: [0.15, 1, 1] });
-    // sapatos largados
-    for (const [x, z, g] of [[1.12, 2.8, 0.4], [0.86, 2.92, -0.5]] as const) casa.capsula(0.045, 0.16, 0x1d1a1c, x, 0.045, z, { giro: [Math.PI / 2, 0, g], escala: [1, 1, 0.9] });
-    this.cena.add(casa.malha(m));
-    this.bolsa = new Formas().caixa(0.44, 0.32, 0.13, 0x6b4128, 2.1, 0.17, 2.95, { giro: [0, 0.3, 0], raio: 0.04 }).caixa(0.16, 0.04, 0.03, 0x4a2c1a, 2.1, 0.35, 2.95, { giro: [0, 0.3, 0] }).malha(m);
-    this.cena.add(this.bolsa);
-    this.montarOFim(m, zp);
-    // coberta arrumada: some quando o corpo está na cama
-    this.coberta = new Formas().caixa(1.5, 0.13, c.p + 0.03, 0x3a8293, c.x + 0.33, 0.53, c.z, { raio: 0.06 }).caixa(0.24, 0.14, c.p + 0.04, 0xe9e2d2, c.x - 0.36, 0.54, c.z, { raio: 0.06 }).malha(m);
-    this.cena.add(this.coberta);
+    const q = QUARTO, L = q.x1 - q.x0, P = q.z1 - q.z0;
+    const k = MOVEIS.criado, e = MOVEIS.mesa, zp = q.z1 - 0.02, ax = e.x + 0.175, ay = 0.93, az = e.z - 0.105;
+    // o quarto esculpido só recebe sombra; quem a projeta é uma versão mais grossa, que não se vê
+    const feito = materiaEsculpida(this.tinta), sala = escultura('quarto', feito), grossa = escultura('quartoSombra', new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+    sala.castShadow = false; grossa.receiveShadow = false;
+    this.bolsa = escultura('bolsa', feito); this.coberta = escultura('coberta', feito);
+    this.cena.add(sala, grossa, this.bolsa, this.coberta);
+    this.montarOFim(feito, zp);
 
     this.lampada = brilho(0xffc070, 1.4);
     const cupula = new T.Mesh(new T.CylinderGeometry(0.075, 0.14, 0.17, 24, 1, true), this.lampada);
@@ -230,8 +155,8 @@ export class Quarto {
     this.fora.position.set(manha ? 2.6 : 2.4, manha ? 4.6 : 5.2, -9);
     this.fora.target.position.set(manha ? 0 : -0.2, 0, manha ? 0.4 : 0);
     this.geral.color.set(manha ? 0xe8f0ff : astral ? 0x5f7396 : 0x5a72b8);
-    this.geral.groundColor.set(manha ? 0xc9b8a4 : astral ? 0x181a22 : 0x3a2a30);
-    this.geral.intensity = manha ? 2.7 : astral ? 1.5 : 1.25;
+    this.geral.groundColor.set(manha ? 0xc9b8a4 : astral ? 0x181a22 : 0x4c3838);
+    this.geral.intensity = manha ? 2.7 : astral ? 1.5 : 2.1;
     this.abajur.intensity = h === 'noite' ? 6 : 0;
     this.abajur.visible = h === 'noite';
     this.haloAbajur.material.opacity = h === 'noite' ? 0.6 : 0;
@@ -262,12 +187,8 @@ export class Quarto {
   naOutra(nome: NomeDoDesenho): boolean { return Math.abs(this.papeis[nome].malha.rotation.y) > 1; }
   private montarOFim(m: T.Material, zp: number): void {
     const { fim } = this, peca = (g: T.Group, monta: (f: Formas) => void, mat: T.Material = m) => { const f = new Formas(); monta(f); g.add(f.malha(mat)); };
-    for (const [g, viva] of [[fim.viva, true], [fim.seca, false]] as const) peca(g, (f) => {
-      f.cilindro(0.2, 0.14, 0.32, 0xc4623c, 2.85, 0.16, -0.75).cilindro(0.21, 0.21, 0.04, 0xd87850, 2.85, 0.32, -0.75).cilindro(0.17, 0.17, 0.02, viva ? 0x4a2e20 : 0xa08a70, 2.85, 0.34, -0.75);
-      if (viva) { for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.06 + (i % 4) * 0.045, h = 0.5 + (i % 5) * 0.11; f.capsula(0.012, h - 0.35, 0x3f8a4a, 2.85 + Math.cos(a) * r * 0.5, 0.34 + (h - 0.3) / 2, -0.75 + Math.sin(a) * r * 0.5).esfera(0.085, i % 3 ? 0x4fae5c : 0x7ac86a, 2.85 + Math.cos(a) * r, h + 0.06, -0.75 + Math.sin(a) * r, { escala: [1, 0.35, 0.7], giro: [0, -a, 0.4] }); } for (const [x, y, z] of [[-0.1, 0.98, 0.04], [0.1, 1.06, -0.05], [0, 0.9, -0.14]] as const) f.esfera(0.055, 0xf26a8a, 2.85 + x, y, -0.75 + z).esfera(0.026, 0xf2d24a, 2.85 + x - 0.04, y, -0.75 + z); }
-      else { for (let i = 0; i < 5; i++) f.capsula(0.01, 0.26, 0x9a8458, 2.85 + Math.cos(i * 1.3) * 0.07, 0.46, -0.75 + Math.sin(i * 1.3) * 0.07, { giro: [Math.sin(i * 1.3) * 0.6, 0, -Math.cos(i * 1.3) * 0.6] }); f.capsula(0.012, 0.08, 0x5fb85c, 2.85, 0.4, -0.75).esfera(0.03, 0x7ac86a, 2.87, 0.46, -0.75, { escala: [1, 0.5, 0.7] }); }
-    });
-    for (const [g, x, y, z, giro] of [[fim.malaPerto, 0.62, 0, 2.95, 0.25], [fim.malaAlta, -2.85, 2.1, 2.3, Math.PI / 2]] as const) { peca(g, (f) => { f.caixa(0.66, 0.46, 0.22, 0xa8603a, 0, 0.24, 0, { raio: 0.05 }).caixa(0.68, 0.05, 0.23, 0xd8b45a, 0, 0.32, 0).caixa(0.2, 0.035, 0.04, 0x5a3826, 0, 0.5, 0); if (g === fim.malaAlta) f.caixa(0.1, 0.15, 0.01, 0xfff4e0, 0.2, 0.36, 0.12); }); g.position.set(x, y, z); g.rotation.y = giro; }
+    fim.viva.add(escultura('plantaViva', m)); fim.seca.add(escultura('plantaSeca', m));
+    for (const [g, x, y, z, giro] of [[fim.malaPerto, 0.62, 0, 2.95, 0.25], [fim.malaAlta, -2.85, 2.1, 2.3, Math.PI / 2]] as const) { g.add(escultura('mala', m)); if (g === fim.malaAlta) g.add(new Formas().caixa(0.1, 0.15, 0.01, 0xfff4e0, 0.05, 0.36, 0.118).malha(materialDoMundo(this.tinta))); g.position.set(x, y, z); g.rotation.y = giro; }
     // a porta aberta: o lado de fora é só luz
     const luz = new T.Mesh(new T.PlaneGeometry(PORTA.l, PORTA.a), new T.MeshBasicMaterial({ color: 0xfff2d8, toneMapped: false }));
     luz.position.set(PORTA.x, PORTA.a / 2, zp - 0.05); luz.rotation.y = Math.PI;
