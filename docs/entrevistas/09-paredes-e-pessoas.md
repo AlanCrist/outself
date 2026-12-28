@@ -1,6 +1,6 @@
 # Entrevista 9: atravessar paredes e as pessoas no automático
 
-**Data:** 27/12/2026 · **Situação:** à espera das respostas.
+**Data:** 27/12/2026 · **Situação:** respondida. O autor aprovou todas as recomendações.
 
 Parte de duas ideias do autor:
 
@@ -43,3 +43,13 @@ Paredes se atravessam a partir da noite 6 (D-72).
 - **B. Todas:** mais liberdade, e o jogador cai em lugares vazios (R-04).
 
 **A travessia** seria curta: a mão entra na parede, a tela escurece com o som abafado e abre do outro lado. Se o lugar já estiver carregado, dura cerca de um segundo.
+
+## Respostas
+
+| Pergunta | Resposta | Decisão |
+|---|---|---|
+| 1 | A | D-77 |
+| 2 | A | D-78 |
+| 3 | A | D-79 |
+| 4 | A | D-80 |
+| 5 | A | D-76 |

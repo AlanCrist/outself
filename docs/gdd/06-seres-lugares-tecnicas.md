@@ -31,6 +31,20 @@ Abaixo de todos, há a Umbra (D-59, D-61, D-62, D-66).
 
 Ficar mais tempo, flutuar, atravessar paredes, voar e, bem mais tarde, induzir a saída (D-14, D-20, D-28).
 
+**Atravessar paredes** leva do quarto direto para a rua e abre algumas casas. A mão entra na parede, a tela escurece com o som abafado e abre do outro lado. Só se atravessa onde há algo atrás, marcado por uma luz fraca e um som abafado (D-76).
+
+## Pessoas no automático
+
+Não são seres: são os vizinhos, que existem de verdade (D-77). O corpo dorme, e a pessoa, em luz apagada, repete um gesto ao lado, como lavar sempre o mesmo prato.
+
+1. **Observar** o gesto.
+2. **Achar** na casa algo que ela deixou de lado, como um violão, uma foto ou um par de tênis.
+3. **Pôr** no caminho dela. Ela para, olha e escolhe (D-78).
+
+Quem desperta volta para o corpo e dorme de verdade. No dia seguinte, há um sinal pequeno: uma janela aberta, música, um bom-dia. Nem todas mudam (D-79). São três casas, opcionais, da noite 7 em diante (D-80).
+
+**Cuidado:** o jogador não salva ninguém, e o jogo não sugere que basta "acordar" para sair do esgotamento.
+
 ## Seres importantes
 
 São cinco, um por lugar (D-50), na ordem em que aparecem:

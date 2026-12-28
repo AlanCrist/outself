@@ -1,12 +1,6 @@
 # Questões em aberto
 
-Todas vêm das ideias S-22 e S-23, do autor, e têm opções na [entrevista 9](entrevistas/09-paredes-e-pessoas.md):
-
-- **Q-44** Como aparecem as pessoas no automático?
-- **Q-45** Como se ajuda alguém a despertar?
-- **Q-46** O que acontece com quem desperta?
-- **Q-47** Quantas casas se visitam, e a partir de que noite?
-- **Q-48** Dá para atravessar qualquer parede?
+**Nenhuma pergunta de design em aberto.** As próximas nascem de jogar o protótipo.
 
 ## O que depende do autor
 
@@ -40,3 +34,5 @@ Resolvidas na entrevista 7: Q-39 (D-61), Q-40 (D-62), Q-41 (D-63), Q-42 (D-64), 
 Resolvida depois da entrevista 7: Q-38 (D-66).
 
 Resolvidas na entrevista 8: Q-33 (D-68, D-69), Q-34 (D-70, D-71), Q-35 (D-72, D-73), Q-36 (D-74), Q-37 (D-75).
+
+Resolvidas na entrevista 9: Q-44 (D-77), Q-45 (D-78), Q-46 (D-79), Q-47 (D-80), Q-48 (D-76).

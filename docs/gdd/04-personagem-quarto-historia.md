@@ -23,7 +23,7 @@ O jogo conta quatro, uma por lugar (D-68), a partir do que já se faz ao jogar:
 | Atitude | O que conta | Quando é frequente | Quando é rara |
 |---|---|---|---|
 | **Cuidar** (casa) | O gesto no quarto; descansar no fim de semana | Seres de casa vêm perto, com cores quentes | Partes gastas ou quebradas, que pedem conserto |
-| **Reparar** (rua) | Observar até o fim, ajudar, retornar a ligação, ver alguém | Seres aparecem em pares e chamam por ele | Seres de costas, difíceis de alcançar |
+| **Reparar** (rua) | Observar até o fim, ajudar, retornar a ligação, ver alguém, ajudar um vizinho a despertar (D-80) | Seres aparecem em pares e chamam por ele | Seres de costas, difíceis de alcançar |
 | **Parar** (trabalho) | Ir embora na hora, ficar quieto diante de um ser | Seres lentos, e o obstinado solta cedo | Seres apressados, névoa e obstinados mais fortes |
 | **Tentar** (cidade) | Voltar ao que o assustou, sair sem rumo | Lugares mais altos e abertos | Portas entreabertas e caminhos que não se completam |
 
@@ -39,7 +39,7 @@ O jogo conta quatro, uma por lugar (D-68), a partir do que já se faz ao jogar:
 | Atitude | O que muda no quarto |
 |---|---|
 | Cuidar | A planta, a luz e a arrumação |
-| Reparar | Quem está lá, e se o telefone toca |
+| Reparar | Quem está lá, se o telefone toca e os sinais dos vizinhos que despertaram (D-80) |
 | Parar | O relógio: marca a hora, ou continua às 18h02 |
 | Tentar | A porta e a janela, abertas ou fechadas, e a mala |
 

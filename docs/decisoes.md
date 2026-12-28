@@ -79,3 +79,8 @@ Somente decisões do autor. Sugestões sem aprovação ficam em [do-estudo-ao-jo
 | D-73 | A Umbra é uma noite a mais, no máximo uma vez por jogo, entre a 6 e a 9, com três sinais antes. Mudar de atitude a afasta. Completa a D-61 | Entrevista 8 |
 | D-74 | O jogo terá um menu de acessibilidade: teclas, alternar em vez de segurar, velocidade do mouse, legendas, volumes, movimento reduzido e medo mais brando. Sem penalidade nem rótulo. Controle, toque e leitor de tela ficam para depois | Entrevista 8 |
 | D-75 | O nome Outself fica. O domínio preferido é outselfgame.com | Entrevista 8 |
+| D-76 | Depois de aprender a atravessar paredes, ele sai do quarto direto para a rua. A tela escurece durante a travessia, enquanto o lugar carrega. Só se atravessam as paredes que têm algo atrás, marcadas por uma luz fraca e um som abafado. A porta do quarto continua funcionando | S-22, ideia do autor, e entrevista 9 |
+| D-77 | Em algumas casas há pessoas no automático: o corpo dorme, e a pessoa, em luz apagada, repete um gesto da rotina ao lado. Elas existem de verdade e não são seres: a D-22 não vale para elas | S-23, ideia do autor, e entrevista 9 |
+| D-78 | Para ajudar alguém a despertar, o jogador observa o gesto, acha na casa algo que a pessoa deixou de lado e o põe no caminho dela. Ela para, olha e escolhe | Entrevista 9 |
+| D-79 | Quem desperta volta para o corpo e dorme de verdade. No dia seguinte, há um sinal pequeno. Nem todas mudam, e isso não é falha do jogador | Entrevista 9 |
+| D-80 | São três casas, opcionais, da noite 7 em diante. Contam para a atitude de reparar (D-68), e quem despertou aparece na cena final | Entrevista 9 |
