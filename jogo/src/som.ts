@@ -1,5 +1,6 @@
 import type { Fase } from './regras/noite';
 import type { NomeDoSer, Ser } from './regras/rua';
+import { ACALMA, ASSUSTA } from './vozes';
 
 type Camada = 'quarto' | 'escritorio' | 'vento' | 'manha';
 /** Quatro acordes, em hertz. Cada ser entendido toca a sua parte da mesma música (D-52). */
@@ -51,6 +52,8 @@ export class Som {
     chiado(this.camadas.manha, 900, 0.018);
     this.fase = undefined;
   }
+  /** A cada noite, o relógio das vozes recomeça. */
+  calar(): void { this.vozes = {}; }
   pausar(): void { void this.ctx?.suspend(); }
 
   /** Um sopro de ruído filtrado, com subida e descida. */
@@ -130,30 +133,28 @@ export class Som {
   sobressalto(): void { this.nota(150, 60, 0.35, 0.5, 0, 'triangle'); this.sopro(0.22, 900, 0.02, 0.35, 'bandpass', 250); }
   fechou(): void { this.sopro(0.18, 700, 0.01, 0.12, 'lowpass', 200); this.nota(130, 80, 0.16, 0.12); }
 
-  /** Um som vindo de um lugar: mais baixo e abafado de longe, no lado certo do ouvido. */
-  private deLonge(hz: number, ate: number, volume: number, dura: number, lado: number, atraso = 0, type: OscillatorType = 'triangle'): void {
-    const c = this.ctx!;
-    const antes = this.saida;
-    const pan = new StereoPannerNode(c, { pan: lado });
-    pan.connect(antes);
-    this.saida = pan;
-    this.nota(hz, ate, volume, dura, atraso, type);
-    this.saida = antes;
-  }
   /** Os sons dos vultos, que se ouvem antes de vê-los, e a música de quem já foi entendido. */
   rua(seres: readonly Ser[], o: { x: number; z: number; giro: number }, t: number): void {
     const c = this.ctx;
     if (!c || c.state !== 'running') return;
     for (const s of seres) {
-      if (s.entendido || t < (this.vozes[s.id] ?? 0)) continue;
+      // logo depois do acorde da descoberta, a voz verdadeira
+      if (s.entendido && s.desde < 1.9) { this.vozes[s.id] = 0; continue; }
+      if (t < (this.vozes[s.id] ?? 0)) continue;
       const dx = s.x - o.x, dz = s.z - o.z, d = Math.hypot(dx, dz);
-      if (d > 20) continue;
-      const v = 0.13 * (1 - d / 20) ** 1.6 + 0.0002;
-      const lado = Math.max(-0.9, Math.min(0.9, (dx * Math.cos(o.giro) - dz * Math.sin(o.giro)) / (d || 1)));
-      if (s.id === 'garca') { this.deLonge(900, 600, v, 0.05, lado); this.deLonge(680, 430, v, 0.05, lado, 0.5); this.vozes.garca = t + 1; }
-      else if (s.id === 'caracol') { this.deLonge(70, 48, v * 1.6, 0.7, lado); this.deLonge(190, 130, v * 0.35, 0.4, lado, 0.3, 'sawtooth'); this.vozes.caracol = t + 2.1; }
-      else if (s.id === 'gato') { for (let i = 0; i < 5; i++) this.deLonge(52, 46, v * 0.9, 0.07, lado, i * 0.08); if (Math.random() < 0.25) this.deLonge(1500, 1750, v * 0.25, 0.9, lado, 0.4, 'sine'); this.vozes.gato = t + 0.75; }
-      else { for (const a of [0, 0.13, 0.26]) this.deLonge(112, 104, v * 0.7, 0.11, lado, a, 'square'); this.vozes.mariposa = t + (d < 8 ? 0.75 : 1.9); }
+      const longe = s.entendido ? 16 : 22;
+      if (d > longe) continue;
+      const lado = Math.max(-0.85, Math.min(0.85, (dx * Math.cos(o.giro) - dz * Math.sin(o.giro)) / (d || 1)));
+      const pan = new StereoPannerNode(c, { pan: lado });
+      pan.connect(this.saida);
+      // de longe, abafado
+      const abafa = new BiquadFilterNode(c, { type: 'lowpass', frequency: 900 + 7000 * (1 - d / longe) ** 2 });
+      abafa.connect(pan);
+      const boca = { c, saida: abafa, ruido: this.ruido, quando: c.currentTime + 0.02, volume: (1 - d / longe) ** 1.5 };
+      if (s.entendido) boca.volume *= 0.16;
+      // cada parte entendida já tira um pouco do peso da voz
+      else boca.volume *= 0.3 * (1 - s.entendimento * 0.6) * (1 - s.fechado * 0.6);
+      this.vozes[s.id] = t + (s.entendido ? ACALMA[s.id](boca) : ASSUSTA[s.id](boca, Math.max(0, 1 - d / 9)));
     }
     const tem = (id: NomeDoSer) => seres.some((s) => s.id === id && s.entendido);
     const m = this.compasso;

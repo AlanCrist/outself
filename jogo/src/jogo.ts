@@ -95,7 +95,7 @@ export class Jogo {
     }
     if (f === 'chegada') this.quarto.preparar('noite', this.noite.numero);
     if (f === 'astral') { this.quarto.preparar('astral', this.noite.numero); this.cordao.reiniciar(); }
-    if (f === 'rua') this.cordao.reiniciar();
+    if (f === 'rua') { this.cordao.reiniciar(); this.som.calar(); }
     if (f === 'manha') { this.quarto.preparar('manha', this.noite.numero); this.som.despertador(); }
     if (f === 'lucidez') this.som.toque();
     if (f === 'susto' || f === 'puxado') {

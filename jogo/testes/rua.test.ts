@@ -127,11 +127,13 @@ describe('a rua inteira', () => {
     const r = new Robo(new Rua(todos));
     let acaso = 9;
     let destino = { x: 0, z: -20 };
+    const dentro: number[] = [];
     for (let i = 0; i < 20000; i++) {
       if (i % 120 === 0) { acaso = (acaso * 16807) % 2147483647; destino = { x: (acaso % 19) - 5, z: -(acaso % 64) }; }
       r.passo({ para: destino });
-      expect(SOLIDOS_DA_RUA.some((s) => encosta(r.corpo, RAIO - 0.001, s))).toBe(false);
+      if (SOLIDOS_DA_RUA.some((s) => encosta(r.corpo, RAIO - 0.001, s))) dentro.push(i);
     }
+    expect(dentro).toEqual([]);
   });
 });
 

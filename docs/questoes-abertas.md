@@ -2,6 +2,10 @@
 
 Em ordem de importância: as primeiras definem as seguintes.
 
+## Agora
+
+- **Q-38** Umbra, umbrados e obstinados são os nomes finais? ([S-19](entrevistas/07-proposito-e-perigos.md))
+
 ## Depois do protótipo
 
 - **Q-33** Quais atitudes o jogo conta, e o que cada uma muda nos seres e no final?
@@ -22,6 +26,8 @@ Resolvidas na entrevista 5: Q-06 (D-42), Q-22 (D-43), Q-27 (D-44), Q-28 (D-46), 
 Resolvidas na entrevista 6: Q-15 (D-49), Q-31 (D-52), Q-32 (D-47).
 
 Resolvida depois da entrevista 6: Q-08 (D-53).
+
+Resolvidas na entrevista 7: Q-39 (D-61), Q-40 (D-62), Q-41 (D-63), Q-42 (D-64), Q-43 (D-65).
 
 ## Antes de publicar
 

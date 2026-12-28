@@ -15,7 +15,7 @@ O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **seg
 | Etapa | O que entra | Situação |
 |---|---|---|
 | 1. Quarto e primeira noite | Chegar, dormir, despertar no sonho, ver o próprio corpo, susto, acordar e desenhar | Jogada pelo autor |
-| 2. Rua e seres simples | Medo, observação e cor. Decide se a ideia funciona | Em avaliação |
+| 2. Rua e seres simples | Medo, observação e cor. Decide se a ideia funciona | Aprovada (D-54) |
 | 3. Dia, ser importante e flutuar | O cachorro-macaco e a escolha do dia | Só depois das etapas 1 e 2 (D-49) |
 
 ## Como o código se divide
@@ -42,7 +42,7 @@ Todos se entendem observando de perto, e cada um pede um tipo de calma. As três
 | Gato com corpo de bule | O gato do muro e a água fervendo | Ficar parado: ele foge de quem o segue |
 | Mariposa com corpo de telefone | As chamadas não atendidas | Não dar as costas: ela persegue quem não olha |
 
-Estes seres e textos são propostas da construção (S-18), à espera da avaliação do autor.
+Aprovados pelo autor (D-54). Cada um tem duas vozes, em `src/vozes.ts`: uma de vulto e outra de entendido (D-55).
 
 ## Conferir
 
@@ -51,6 +51,7 @@ npm run build                    # tipos e versão publicável
 npm test                         # regras
 npm run test:navegador           # joga a noite no Chrome, com fotos em testes/saida/
 npm run test:navegador rua       # só uma parte: noite, astral, manha, rua, seres, cor ou medo
+npm run test:vozes               # mede volume e timbre das vozes dos seres
 npm run medir                    # quadros por segundo, com a placa de vídeo livre
 ```
 

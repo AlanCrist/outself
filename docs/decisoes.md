@@ -57,3 +57,15 @@ Somente decisões do autor. Sugestões sem aprovação ficam em [do-estudo-ao-jo
 | D-51 | ~~O nome é decidido depois do protótipo~~ **Substituída pela D-53** | Entrevista 6 |
 | D-52 | O som também ganha cor: no escuro, só respiração, vento e sons abafados. Cada ser entendido acrescenta um instrumento, e o lugar descoberto tem a música completa | Entrevista 6 |
 | D-53 | O jogo se chama Outself | [Avaliação do nome](avaliacoes/nome-do-jogo.md) |
+| D-54 | A etapa 2 do protótipo está aprovada: observar um ser com medo e ver a cor surgir funciona. Os quatro seres da rua ficam (S-18). O gato-bule foi o melhor | Avaliação da etapa 2 |
+| D-55 | Cada ser tem duas vozes: a do vulto dá medo; a de depois de entendido, não | Avaliação da etapa 2 |
+| D-56 | O jogo tem objetivos maiores, com propósito: a projeção quer mostrar algo sobre você, e você aprende com isso. Completa D-21, D-24 e D-27 | Avaliação da etapa 2 |
+| D-57 | Há espíritos obsessores. Completa a D-12. Nome e forma em aberto (Q-38, Q-41) | Avaliação da etapa 2 |
+| D-58 | O que aparece no astral varia conforme a interação no trabalho e no quarto e as escolhas. Amplia D-15 e D-25 | Avaliação da etapa 2 |
+| D-59 | Há um umbral, onde se desaprende, se volta a ter medo das coisas e se fica muito cansado no outro dia. **É a exceção à D-19**, que guarda o que se aprende. Detalhes em aberto (Q-38 a Q-40) | Avaliação da etapa 2 |
+| D-60 | O umbral e os obsessores mantêm a ideia original e ganham nomes próprios, parecidos com os termos que o autor citou, sem puxar para a religião (D-17). As palavras finais estão em aberto (Q-38, S-19) | Entrevista 7 |
+| D-61 | O que leva ao umbral é o acúmulo de escolhas: trabalhar demais, ignorar o quarto e fugir dos seres. O cordão puxa para baixo, e há sinais antes. Não é azar, nem castigo por o medo vencer (D-19) | Entrevista 7 |
+| D-62 | No umbral, os seres entendidos voltam a ser vulto, perdem a cor e assustam de novo, mas lembram: reconhecê-los leva uma fração do tempo. As técnicas não se perdem | Entrevista 7 |
+| D-63 | Um obsessor nasce de um hábito repetido do jogador e se alimenta dele. Gruda no cordão, pesa e fala com a voz das desculpas. Observar não basta: só solta quando a atitude que o alimenta muda, de dia | Entrevista 7 |
+| D-64 | Por dia, há uma escolha curta no trabalho e um gesto livre no quarto. Cada um muda um ser ou um lugar da noite | Entrevista 7 |
+| D-65 | Cada lugar e o seu ser importante devolvem uma pergunta sobre quem joga. Casa: do que você cuida? Rua: de quem você passou direto? Trabalho: por que não para? Cidade: o que queria ter feito? O que não existe: e agora? As atitudes são a resposta, e a cena final as mostra | Entrevista 7 |

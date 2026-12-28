@@ -27,4 +27,4 @@ Misturas distorcidas, como um cachorro com cara de macaco (D-39). Partes do dia 
 
 ## O som
 
-Também ganha cor (D-52). No escuro, só respiração, vento e sons abafados. Cada ser entendido acrescenta um instrumento, até a música completa.
+Também ganha cor (D-52). No escuro, só respiração, vento e sons abafados. Cada ser entendido acrescenta um instrumento, até a música completa. Cada ser tem duas vozes: a do vulto dá medo, e a verdadeira, depois de entendido, é macia e no tom da música (D-55).

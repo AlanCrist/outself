@@ -12,6 +12,7 @@
     "tipos": "tsc --noEmit",
     "test": "vitest run",
     "test:navegador": "node testes/navegador.mjs",
+    "test:vozes": "node testes/vozes.mjs",
     "medir": "node testes/medir.mjs"
   },
   "dependencies": {

@@ -28,9 +28,11 @@ Trabalho, cidade e o lugar que não existe; voar, atravessar paredes e induzir; 
 
 Você joga ao fim de cada etapa e diz o que mudar antes de seguir.
 
-**Situação das etapas:** a 1 foi jogada; a 2 está pronta para avaliação.
+**Situação das etapas:** a 1 foi jogada; a 2 foi jogada e aprovada (D-54).
 
-**S-18, sugestão da etapa 2:** quatro seres simples, cada um pedindo um tipo de calma, descritos em [como jogar](../jogo/README.md). Aceitos ou mudados depois que o autor jogar.
+**S-18, sugestão da etapa 2:** quatro seres simples, cada um pedindo um tipo de calma, descritos em [como jogar](../jogo/README.md). Aceitos (D-54).
+
+**S-20, sugestão para a etapa 3:** além do que está acima, um obsessor (D-63) e a escolha no trabalho e no quarto (D-64), para testar a ideia em pequeno. O umbral fica para depois.
 
 ## Primeiro ser importante (D-48)
 
@@ -49,6 +51,10 @@ Reconhecidas as três, ele para de rondar e passa a acompanhar o jogador. O guar
 Three.js com TypeScript, no navegador (D-37), como no Greedlock. O código fica nesta pasta, separado, e pode aproveitar soluções já testadas lá, como câmera e movimento.
 
 ## Quando considerar aprovado
+
+**Avaliação do autor em 27/12/2026:** sim às três perguntas abaixo. À primeira, "com cautela, mas também porque eu sabia da história". O medo venceu alguma vez, e foi justo.
+
+**Falta:** ver alguém que não conhece a história jogar a segunda noite, sem explicação. Só isso confirma a primeira resposta.
 
 - Você quis se aproximar de um vulto mesmo com medo.
 - Entendeu sem explicação que a cor significa descoberta.
