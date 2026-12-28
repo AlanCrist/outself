@@ -8,7 +8,8 @@ Não são perguntas de design: são ações que só o autor pode fazer.
 
 | Ação | Quando |
 |---|---|
-| Jogar e avaliar o personagem e o quarto novos (etapa 7A) | Agora |
+| Jogar e avaliar os personagens e os ambientes novos (etapa 7, inteira) e a S-34, na [proposta](proposta-de-prototipo.md) | Agora |
+| Dizer se cada vizinho deve ter uma aparência própria | Ao avaliar a etapa 7 |
 | Comentar a noite 10, já jogada, e as sugestões S-31 a S-33, na [proposta](proposta-de-prototipo.md) | Quando quiser |
 | Rever os detalhes das noites 4 a 9 (S-24 a S-30). A história agradou, mas os cenários não foram comentados um a um | Quando quiser |
 | Comentar o resto da terceira noite (S-21): flutuar, a escolha do dia e o obstinado | Quando quiser |

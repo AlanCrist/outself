@@ -258,7 +258,7 @@ try {
     await noite4({ fase: 'casa', casa: { regou: true, apagou: true, ourico: 1, partes: ['vaso', 'abajur', 'ima'] } }); await espera(1000);
     await p.evaluate(() => { const j = astral.jogo, t = j.noite.casa.tartaruga; t.inteiro = true; Object.assign(t, { x: 0, z: 4.6 }); Object.assign(j.corpo, { x: 0.3, z: 5.4 }); j.olho.giro = Math.PI; });
     await espera(400); await p.keyboard.press('KeyE'); await ate('repouso', 3000); await espera(3400); await foto('96-repouso');
-    confere('a dica de respirar aparece', (await p.$eval('#acao', (e) => e.textContent)).includes('respire'));
+    confere('a dica de respirar aparece', await p.waitForFunction(() => document.getElementById('acao').textContent.includes('respire'), { timeout: 5000 }).then(() => true, () => false));
     await p.mouse.down(); await p.waitForFunction(() => astral.jogo.noite.folego >= 1, { timeout: 25000 }); await p.mouse.up(); await foto('97-ficar');
     await p.waitForFunction(() => astral.jogo.noite.fala.startsWith('Do que'), { timeout: 12000 }); await espera(700); await foto('98-pergunta');
     await ate('manha', 15000); await espera(2300); await poe(-0.55, -0.95, 0.5); await espera(400); await p.keyboard.press('KeyE');
@@ -359,7 +359,7 @@ try {
     confere('viu as quatro horas', (await plano(() => astral.jogo.noite.plano.vistas.size)) === 4);
     await no(-16.1, 9, -7.2, -0.7, -0.1); await espera(400); await p.keyboard.press('KeyE'); await espera(500); await foto('206-leva'); confere('leva o vaso', (await plano(() => astral.jogo.noite.plano.leva)) === 'cuidar');
     await no(1.4, 8, -0.4, 0, -0.12); await espera(700); await p.keyboard.press('KeyE'); await espera(2200); await foto('207-larga'); await no(1.6, 8, 2.6, 0.35, 0.02); await espera(11500); await foto('208-todos-vieram');
-    await no(0.2, 8, -0.4, 0.9, -0.2); await espera(300); await p.keyboard.press('KeyE'); await ate('final', 25000); await espera(3200); await foto('210-final'); await poe(0.6, 0.6, -2.4); await espera(700); await foto('211-final-porta');
+    await no(0.2, 8, -0.4, 0.9, -0.2); confere('todos vieram, e a cama espera', await p.waitForFunction(() => { const j = astral.jogo; return !!j.noite.alvo(j.corpo, j.olho.giro); }, { timeout: 9000 }).then(() => true, () => false)); await espera(200); await p.keyboard.press('KeyE'); await ate('final', 25000); await espera(3200); await foto('210-final'); await poe(0.6, 0.6, -2.4); await espera(700); await foto('211-final-porta');
     await poe(-1.6, 0.5, Math.PI / 2); await espera(400); await p.keyboard.press('KeyE'); await espera(6500); await foto('212-desenho'); await p.waitForFunction(() => !astral.jogo.noite.desenhando, { timeout: 9000 }); confere('desenha e continua na manhã', (await fase()) === 'final');
     await poe(1.5, 2.3, Math.PI); await espera(1500); await p.keyboard.press('KeyE'); await ate('fim', 9000); await espera(500); await foto('213-fim'); confere('a história acaba', (await p.$eval('#fim-titulo', (e) => e.textContent)) === 'Outself');
   }

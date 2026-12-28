@@ -127,9 +127,16 @@ Pedida pelo autor. Segue as D-82 a D-84. Nada muda nas regras: só o que se vê.
 | Parte | O que entra | Situação |
 |---|---|---|
 | 7A | Ele, com a roupa do trabalho, de pijama e de luz; o colega e os vizinhos; o quarto inteiro | Em avaliação |
-| 7B | Os seres da rua e o cachorro-macaco, e a rua | A fazer |
-| 7C | A casa, o escritório e os seres deles | A fazer |
-| 7D | A cidade, o que não existe acordado, os sábados e a noite 10 | A fazer |
+| 7B | Os seres da rua, o cachorro-macaco e o obstinado, e a rua | Em avaliação |
+| 7C | A casa, o escritório acordado e no astral, o sonho e os seres deles | Em avaliação |
+| 7D | A cidade, as casas dos vizinhos, os destinos do voo, o que não existe acordado, os sábados e a noite 10, com os seres deles | Em avaliação |
+
+**S-34, o que a construção acrescentou aos lugares.** São detalhes de cenário, sem efeito nas regras, à espera da avaliação do autor:
+
+- **Rua e cidade:** casas de tábuas, com venezianas, floreiras e chaminés. As ilhas e os telhados soltos têm pedra presa embaixo.
+- **Casa:** azulejo atrás da pia, uma chaleira no fogão, manta e almofada no sofá.
+- **Vizinhos:** cada casa tem o seu papel de parede, as suas cortinas e os seus móveis. As três pessoas ainda têm o mesmo corpo.
+- **Voo:** um castelo de areia começado, uma barraca na montanha, e casas e gente que dança em volta do palco.
 
 ## Primeiro ser importante (D-48)
 

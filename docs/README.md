@@ -4,7 +4,7 @@ Jogo sobre projeção astral: alguém chega cansado do trabalho, vai dormir e, s
 
 O nome vem de *out* (fora) e *self* (si mesmo): fora de si, no corpo e no esgotamento (D-53).
 
-**Etapa atual:** o jogo está definido no essencial (D-01 a D-84). Não há perguntas de design em aberto. O [protótipo](proposta-de-prototipo.md) tem seis etapas construídas, com as dez noites, do começo ao fim: o autor jogou todas e gostou da história das noites 4 a 9 ([como jogar](../jogo/README.md)). A etapa em andamento, a 7, refaz os personagens e os ambientes no acabamento esculpido (D-82). O personagem e o quarto estão prontos para avaliação.
+**Etapa atual:** o jogo está definido no essencial (D-01 a D-84). Não há perguntas de design em aberto. O [protótipo](proposta-de-prototipo.md) tem sete etapas construídas, com as dez noites, do começo ao fim: o autor jogou todas e gostou da história das noites 4 a 9 ([como jogar](../jogo/README.md)). A etapa 7 refez os personagens e os ambientes no acabamento esculpido (D-82) e espera a avaliação do autor.
 
 **Por onde começar:** [visão geral](gdd/01-visao-geral.md), [ciclo principal](gdd/02-ciclo-principal.md), [jogos parecidos](pesquisa/jogos-parecidos.md) e [análise inicial](analise-inicial.md).
 

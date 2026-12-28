@@ -135,15 +135,30 @@ function painel(): void {
 }
 
 let cenaAnterior: T.Scene | undefined, total = 0;
+/** O que a placa de vídeo já sabe desenhar. Cada fase muda as luzes, e isso pede programas novos: eles se preparam com o jogo parado, em vez de travar o primeiro quadro. */
+const prontas = new Set<string>();
+const esperas: [string, number][] = [];
+let preparando = 0, fechado = false;
+function preparar(cena: T.Scene, chave: string): void {
+  prontas.add(chave);
+  const vez = (preparando = performance.now()), pronto = () => { if (preparando === vez) { preparando = 0; esperas.push([jogo.noite.fase, Math.round(performance.now() - vez)]); } };
+  // em um lugar novo, o véu cobre a espera; no mesmo lugar, a última imagem fica
+  fechado = cena !== cenaAnterior;
+  renderer.compileAsync(cena, jogo.olho.camera).then(pronto, pronto);
+  setTimeout(pronto, 6000);
+}
 let anterior = performance.now(), inicio = anterior, quadros = 0, lentos = 0, primeiro = true, fixa = false;
 renderer.setAnimationLoop(() => {
   const agora = performance.now();
   const dt = Math.min((agora - anterior) / 1000, 0.1);
   anterior = agora;
+  if (preparando) { if (fechado) veu.style.opacity = '1'; inicio = agora; quadros = 0; return; }
   if (entrada.tocou('medidor')) medidor.hidden = !medidor.hidden;
   if (entrada.ativa || primeiro) jogo.quadro(entrada.ativa ? dt : 0);
   primeiro = false;
   painel();
+  const chave = jogo.cena.uuid + jogo.noite.fase;
+  if (!prontas.has(chave)) { preparar(jogo.cena, chave); if (fechado) veu.style.opacity = '1'; return; }
   if (cenaAnterior !== jogo.cena || total++ % 3 === 0) renderer.shadowMap.needsUpdate = true;
   cenaAnterior = jogo.cena;
   renderer.render(jogo.cena, jogo.olho.camera);
@@ -160,4 +175,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // acesso dos testes automáticos: não entra na versão publicada
-if (import.meta.env.DEV) Object.assign(window, { astral: { jogo, entrada, renderer, fixar: () => { fixa = true; } } });
+if (import.meta.env.DEV) Object.assign(window, { astral: { jogo, entrada, renderer, esperas, fixar: () => { fixa = true; } } });

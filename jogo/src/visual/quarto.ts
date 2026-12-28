@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { COURO, GRAMA, LOUCA, MADEIRA, PEDRA, PELO } from './materias';
+import { arbusto, arvore, casa, piquete, poste } from './pecas';
 import { CABECA, MOVEIS, PORTA, QUARTO } from '../regras/lugares';
 import { brilho, Formas, halo, materialDoMundo, type Tinta } from './formas';
 import { Desenho, TRACOS, type NomeDoDesenho } from './desenhos';
@@ -99,22 +101,27 @@ export class Quarto {
     this.cena.add(this.dormindo.grupo);
 
     // rua, vista pela janela
-    const rua = new Formas().caixa(60, 0.1, 40, 0x4d6a4a, 0, -0.35, -23, { raio: 0 }).caixa(60, 0.12, 5, 0x4a4d58, 0, -0.34, -8.6, { raio: 0 }).caixa(5.4, 3.2, 4, 0xc9826a, 2.4, 1.3, -16, { raio: 0.02 }).por(new T.ConeGeometry(4.6, 1.9, 4), 0x6a3a3a, 2.4, 3.8, -16, { giro: [0, Math.PI / 4, 0] }).caixa(4.6, 2.8, 4, 0x7f9a8a, -5, 1.1, -17, { raio: 0.02 }).por(new T.ConeGeometry(4, 1.7, 4), 0x3f4a5a, -5, 3.3, -17, { giro: [0, Math.PI / 4, 0] }).cilindro(0.06, 0.08, 4, 0x35373f, -0.9, 1.7, -10.9).caixa(0.5, 0.08, 0.12, 0x35373f, -0.7, 3.7, -10.9);
-    for (let i = -8; i < 16; i++) if (i < 3 || i > 5) rua.caixa(0.1, 1, 0.05, 0xe3dccb, i * 0.42, 0.2, -11.6);
+    const rua = new Formas().de(GRAMA).caixa(60, 0.1, 40, 0x4d6a4a, 0, -0.35, -23, { raio: 0 }).de(PEDRA).caixa(60, 0.12, 5, 0x4a4d58, 0, -0.34, -8.6, { raio: 0 }).caixa(24, 0.16, 0.9, 0x8a8a92, 0, -0.34, -11.15, { raio: 0.02 });
+    rua.longe(2); for (const [x, z, l, a, parede, telhado, s] of [[2.4, -16, 5.4, 3, 0xc9826a, 0x6a3a3a, 1], [-5, -17, 4.8, 2.8, 0x7f9a8a, 0x3f4a5a, 2], [9.6, -17, 5, 3, 0xb0a078, 0x4a4a5a, 3]] as const) rua.em(x, -0.3, z, [0, 0, 0], (g) => casa(g, { l, a, p: 4, parede, telhado, semente: s })); rua.longe(1);
+    rua.em(-1.1, -0.3, -10.9, [0, 0, 0], (g) => poste(g, 4, 0x35373f, 0.6)); for (const [x, z, r2] of [[-2.2, -13.6, 0.5], [0.1, -13.4, 0.42], [4.9, -13.5, 0.5]] as const) rua.em(x, -0.3, z, [0, x, 0], (g) => arbusto(g, r2, 0x4a7a50, 1)); rua.em(-1.5, -0.3, -19.6, [0, 0, 0], (g) => arvore(g, 3, 1.7, [0x4a7a50, 0x5a8a58], 4));
+    for (let i = -8; i < 16; i++) if (i < 3 || i > 5) rua.em(i * 0.42, -0.3, -11.6, [0, 0, 0], (g) => piquete(g, 0.95, 0xe3dccb)); rua.de(MADEIRA); for (const y of [0, 0.4]) rua.caixa(4.6, 0.07, 0.03, 0xd3ccbb, -1.24, y, -11.64, { raio: 0.008 }).caixa(4.3, 0.07, 0.03, 0xd3ccbb, 4.45, y, -11.64, { raio: 0.008 });
     for (const x of [1.15, 2.4]) rua.caixa(0.14, 1.25, 0.14, 0xe3dccb, x, 0.32, -11.6);
     this.cena.add(rua.malha(m, false));
     this.poste = brilho(0xffc878, 2);
     const globo = new T.Mesh(new T.SphereGeometry(0.16, 16, 12), this.poste);
     globo.position.set(-0.5, 3.62, -10.9);
-    const acesa = new T.Mesh(new T.PlaneGeometry(0.8, 0.9), this.poste);
-    acesa.position.set(3.6, 1.4, -13.98);
+    const acesa = new T.Mesh(new T.PlaneGeometry(1.1, 1), this.poste);
+    acesa.position.set(2.4 + 5.4 * 0.32, 1.45, -13.9);
     this.haloPoste.position.copy(globo.position);
     this.cena.add(globo, acesa, this.haloPoste);
-    this.cachorro = new Formas().capsula(0.15, 0.24, 0xc98a4a, 1.78, 0.08, -11.3, { giro: [0.45, 0, 0] }).esfera(0.135, 0xc98a4a, 1.78, 0.45, -11.18).capsula(0.055, 0.08, 0xe6c79a, 1.78, 0.41, -11.03, { giro: [Math.PI / 2, 0, 0] }).esfera(0.025, 0x1a1010, 1.78, 0.43, -10.93)
-      .capsula(0.035, 0.09, 0x7a4a2c, 1.65, 0.5, -11.18, { giro: [0, 0, -0.4] }).capsula(0.035, 0.09, 0x7a4a2c, 1.91, 0.5, -11.18, { giro: [0, 0, 0.4] }).capsula(0.04, 0.24, 0xc98a4a, 1.7, -0.08, -11.08).capsula(0.04, 0.24, 0xc98a4a, 1.86, -0.08, -11.08).malha(materialDoMundo(this.tinta, { emissive: 0x3a2410, emissiveIntensity: 0.6 }), false);
+    const cao = new Formas(), DOURADO = 0xc98a4a, CLARO = 0xe6c79a;
+    cao.em(1.78, -0.28, -11.2, [0, 0, 0], (g) => { g.de(PELO, 0.05).osso([0, 0.24, -0.1], [0, 0.5, 0.06], 0.17, 0.12, DOURADO).esfera(0.1, CLARO, 0, 0.36, 0.1).esfera(0.12, DOURADO, 0, 0.72, 0.1).osso([0, 0.69, 0.16], [0, 0.67, 0.27], 0.065, 0.05, CLARO); for (const d of [-1, 1]) g.osso([d * 0.09, 0.42, 0.08], [d * 0.08, 0.04, 0.14], 0.055, 0.04, DOURADO).esfera(0.05, CLARO, d * 0.08, 0.03, 0.17, { escala: [1, 0.6, 1.3] }).esfera(0.1, DOURADO, d * 0.13, 0.12, -0.06, { escala: [0.7, 1, 1.3] }).osso([d * 0.08, 0.81, 0.08], [d * 0.16, 0.66, 0.1], 0.045, 0.035, 0x7a4a2c); g.osso([0, 0.12, -0.2], [0.18, 0.2, -0.3], 0.04, 0.025, DOURADO).de(LOUCA).esfera(0.026, 0x1a1010, 0, 0.7, 0.32); for (const d of [-1, 1]) g.esfera(0.019, 0x1a1010, d * 0.05, 0.75, 0.205); g.de(COURO).por(new T.TorusGeometry(0.1, 0.014, 6, 20), 0xb83a3a, 0, 0.57, 0.07, { giro: [Math.PI / 2 - 0.2, 0, 0] }); });
+    this.cachorro = cao.malha(materialDoMundo(this.tinta, { emissive: 0x3a2410, emissiveIntensity: 0.6 }), false);
     this.cena.add(this.cachorro);
     // o gato do muro (origem do gato-bule)
-    this.gato = new Formas().capsula(0.13, 0.34, 0xf09a3c, 1.78, 1.02, -11.6, { giro: [0, 0, Math.PI / 2] }).esfera(0.13, 0xf09a3c, 1.5, 1.08, -11.52).capsula(0.03, 0.4, 0xf09a3c, 2.1, 0.86, -11.5, { giro: [0, 0, 0.3] }).por(new T.ConeGeometry(0.05, 0.1, 8), 0xf09a3c, 1.43, 1.22, -11.52).por(new T.ConeGeometry(0.05, 0.1, 8), 0xf09a3c, 1.57, 1.22, -11.52).caixa(0.5, 0.05, 0.2, 0xe3dccb, 1.78, 0.93, -11.6).malha(materialDoMundo(this.tinta, { emissive: 0x3a2410, emissiveIntensity: 0.6 }), false);
+    const felino = new Formas(), LARANJA = 0xf09a3c, LISTRA = 0xc8702a;
+    felino.em(1.78, 0.93, -11.56, [0, 0, 0], (g) => { g.de(PELO, 0.05).osso([-0.16, 0.12, 0], [0.16, 0.13, 0], 0.1, 0.12, LARANJA).esfera(0.1, LARANJA, -0.28, 0.2, 0.07).esfera(0.045, 0xfff0d8, -0.28, 0.17, 0.155).membro([[0.24, 0.12, 0], [0.34, -0.05, 0.05], [0.33, -0.24, 0.06], [0.4, -0.32, 0.06]], (t) => 0.032 - t * 0.008, (t) => (Math.floor(t * 9) % 2 ? LISTRA : LARANJA), 9); for (const d of [-1, 1]) g.osso([-0.28 + d * 0.055, 0.27, 0.07], [-0.28 + d * 0.07, 0.34, 0.07], 0.035, 0.008, LARANJA); g.osso([-0.18, 0.06, 0.06], [-0.25, 0.03, 0.14], 0.04, 0.034, LARANJA); for (let i = 0; i < 4; i++) g.por(new T.TorusGeometry(0.11, 0.014, 6, 20), LISTRA, -0.08 + i * 0.08, 0.125, 0, { giro: [0, Math.PI / 2, 0], escala: [1, 1, 1] }); g.de(LOUCA); for (const d of [-1, 1]) g.esfera(0.016, 0x1a1a10, -0.28 + d * 0.04, 0.22, 0.155); g.esfera(0.012, 0xd86a6a, -0.28, 0.19, 0.195).de(MADEIRA).caixa(0.62, 0.05, 0.22, 0xe3dccb, 0, 0, 0, { raio: 0.01 }); });
+    this.gato = felino.malha(materialDoMundo(this.tinta, { emissive: 0x3a2410, emissiveIntensity: 0.6 }), false);
     this.cena.add(this.gato);
     // o mesmo lugar, no astral: um vulto que ainda não se conhece (D-36)
     const sombra = new T.MeshBasicMaterial({ color: 0x04050a });

@@ -1,17 +1,17 @@
 import * as T from 'three';
+export { PELE, TECIDO, PELO, LOUCA, MADEIRA, PAREDE, COURO, FOLHA, OLHO } from '../../src/visual/materias';
 
 /** Esculpe uma superfície contínua a partir de volumes que se fundem. Cada vértice leva cor, matéria e sombra de canto. */
 export type V3 = [number, number, number];
-export const PELE = 0, TECIDO = 1, PELO = 2, LOUCA = 3, MADEIRA = 4, PAREDE = 5, COURO = 6, FOLHA = 7, OLHO = 8;
 interface Op { k?: number; giro?: V3; tira?: boolean; tinge?: boolean; mexe?: (x: number, y: number, z: number) => number; mat?: number }
-interface Volume { d: (x: number, y: number, z: number) => number; cor: T.Color; mat: number; k: number; tira: boolean; tinge: boolean; min: V3; max: V3 }
+export interface Volume { d: (x: number, y: number, z: number) => number; cor: T.Color; mat: number; k: number; tira: boolean; tinge: boolean; min: V3; max: V3 }
 const { hypot, max, min, abs, sqrt } = Math;
 
 export class Peca {
   volumes: Volume[] = [];
   /** `nome` diz a que parte do corpo pertence; `alvo`, quantos triângulos sobram. */
   constructor(readonly mat: number, readonly passo = 0.008, readonly k = 0.02, readonly nome = '', readonly alvo = 2000) {}
-  private por(local: (x: number, y: number, z: number) => number, c: V3, raio: number, cor: number, o: Op): this {
+  por(local: (x: number, y: number, z: number) => number, c: V3, raio: number, cor: number, o: Op): this {
     const inv = o.giro && new T.Matrix4().makeRotationFromEuler(new T.Euler(...o.giro)).invert().elements;
     const d = (X: number, Y: number, Z: number): number => {
       let x = X - c[0], y = Y - c[1], z = Z - c[2];

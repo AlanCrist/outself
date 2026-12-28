@@ -5,12 +5,12 @@ import { escurecer, malhar, OLHO, type Peca, type V3 } from './escultor';
 import { pecas, planos, soltas } from './quarto';
 
 /** Tudo que o jogo carrega: as malhas simplificadas, com cor, matéria, sombra dos cantos e, nos corpos, os ossos. */
-interface Malha { pos: number[]; nor: number[]; cor: number[]; mat: number[]; ao: number[]; oss: number[]; pes: number[]; idx: number[] }
-const vazia = (): Malha => ({ pos: [], nor: [], cor: [], mat: [], ao: [], oss: [], pes: [], idx: [] });
-function juntar(saida: Malha, g: T.BufferGeometry, mat: ArrayLike<number>, alvo: number, erro: number, nome?: string): void {
+export interface Malha { pos: number[]; nor: number[]; cor: number[]; mat: number[]; ao: number[]; oss: number[]; pes: number[]; idx: number[] }
+export const vazia = (): Malha => ({ pos: [], nor: [], cor: [], mat: [], ao: [], oss: [], pes: [], idx: [] });
+export function juntar(saida: Malha, g: T.BufferGeometry, mat: ArrayLike<number>, alvo: number, erro: number, nome?: string, peso = 1, pesoDaCor = peso): void {
   const pos = g.getAttribute('position').array as Float32Array, nor = g.getAttribute('normal').array as Float32Array, cor = g.getAttribute('color').array as Float32Array, ao = g.getAttribute('ao').array as Float32Array, n = pos.length / 3, atr = new Float32Array(n * 7);
   for (let i = 0; i < n; i++) atr.set([nor[i * 3]!, nor[i * 3 + 1]!, nor[i * 3 + 2]!, cor[i * 3]!, cor[i * 3 + 1]!, cor[i * 3 + 2]!, ao[i]!], i * 7);
-  const [idx] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(g.index!.array), pos, 3, atr, 7, [0.02, 0.02, 0.02, 0.12, 0.12, 0.12, 0.05], null, Math.min(g.index!.count, Math.round(alvo) * 3), erro, ['ErrorAbsolute']);
+  const [idx] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(g.index!.array), pos, 3, atr, 7, [0.02, 0.02, 0.02, 0.12, 0.12, 0.12, 0.05].map((p, i) => p * (i > 2 && i < 6 ? pesoDaCor : peso)), null, Math.min(g.index!.count, Math.round(alvo) * 3), erro, ['ErrorAbsolute']);
   const novo = new Map<number, number>(), base = saida.pos.length / 3;
   for (const v of idx) {
     let k = novo.get(v);
@@ -23,7 +23,7 @@ function juntar(saida: Malha, g: T.BufferGeometry, mat: ArrayLike<number>, alvo:
     saida.idx.push(k);
   }
 }
-function esculpida(p: Peca, todas: readonly Peca[], chao: boolean, alcance: number): { g: T.BufferGeometry; mat: number[] } {
+export function esculpida(p: Peca, todas: readonly Peca[], chao: boolean, alcance: number): { g: T.BufferGeometry; mat: number[] } {
   const m = malhar(p), g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(m.pos, 3)); g.setIndex(m.idx); g.computeVertexNormals(); g.setAttribute('color', new T.Float32BufferAttribute(m.cor, 3)); escurecer(g, todas, chao, alcance);
   return { g, mat: m.mat };
@@ -58,18 +58,22 @@ export async function gravar(diz: (t: string) => void): Promise<Uint8Array> {
   const tudo: Record<string, Malha> = {};
   for (const t of ['trabalho', 'pijama', 'colega', 'luz'] as Traje[]) { const m = (tudo[t] = peca(pessoa(t), true, 0.0022)); m.pos = m.pos.map((v) => v * AMPLIA); }
   tudo.dormindo = deitado(); Object.assign(tudo, sala()); for (const [n, ps] of Object.entries(soltas())) tudo[n] = peca(ps, false);
-  const cab: object[] = [], partes: Uint8Array[] = [];
+  const itens = Object.entries(tudo).map(([nome, m]) => { diz(`${nome.padEnd(14)} ${String(m.pos.length / 3).padStart(6)} vértices ${String(m.idx.length / 3).padStart(6)} triângulos`); return bytesDe(nome, m); });
+  return empacotar({ ossos: OSSOS.map((o) => ({ ...o, em: o.em.map((v) => v * AMPLIA) })) }, itens);
+}
+export interface Item { cab: { nome: string; n: number; indices: number; escala: number; ossos: boolean; largo: boolean; bytes: number }; dados: Uint8Array }
+export function bytesDe(nome: string, m: Malha): Item {
+  const partes: Uint8Array[] = [];
   const poe = (a: ArrayBufferView) => { const b = new Uint8Array(Math.ceil(a.byteLength / 4) * 4); b.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength)); partes.push(b); };
-  for (const [nome, m] of Object.entries(tudo)) {
-    const n = m.pos.length / 3, escala = 32000 / m.pos.reduce((s, v) => Math.max(s, Math.abs(v)), 0), largo = n > 65535;
-    cab.push({ nome, n, indices: m.idx.length, escala, ossos: m.oss.length > 0, largo });
-    poe(Int16Array.from(m.pos, (v) => Math.round(v * escala))); poe(Int8Array.from(m.nor, (v) => Math.round(v * 127))); poe(Uint8Array.from(m.cor, (v) => Math.round(Math.min(1, srgb(Math.max(0, v))) * 255))); poe(Uint8Array.from(m.mat)); poe(Uint8Array.from(m.ao, (v) => Math.round(v * 255)));
-    if (m.oss.length) { poe(Uint8Array.from(m.oss)); poe(Uint8Array.from(m.pes, (v) => Math.round(v * 255))); }
-    poe(largo ? Uint32Array.from(m.idx) : Uint16Array.from(m.idx));
-    diz(`${nome.padEnd(14)} ${String(n).padStart(6)} vértices ${String(m.idx.length / 3).padStart(6)} triângulos`);
-  }
-  const t = new TextEncoder().encode(JSON.stringify({ ossos: OSSOS.map((o) => ({ ...o, em: o.em.map((v) => v * AMPLIA) })), malhas: cab })), c = new Uint8Array(Math.ceil(t.length / 4) * 4).fill(32); c.set(t);
-  const saida = new Uint8Array(4 + c.length + partes.reduce((s, p) => s + p.length, 0)); new DataView(saida.buffer).setUint32(0, c.length, true); saida.set(c, 4);
-  let o = 4 + c.length; for (const p of partes) { saida.set(p, o); o += p.length; }
-  return saida;
+  const n = m.pos.length / 3, escala = 32000 / m.pos.reduce((s, v) => Math.max(s, Math.abs(v)), 1e-6), largo = n > 65535;
+  const difere = <A extends Int16Array | Int8Array | Uint8Array | Uint16Array | Uint32Array>(a: A, passo: number): A => { for (let i = a.length - 1; i >= passo; i--) a[i] = a[i]! - a[i - passo]!; return a; };
+  poe(difere(Int16Array.from(m.pos, (v) => Math.round(v * escala)), 3)); poe(difere(Int8Array.from(m.nor, (v) => Math.round(v * 127)), 3)); poe(difere(Uint8Array.from(m.cor, (v) => Math.round(Math.min(1, srgb(Math.max(0, v))) * 255)), 3)); poe(Uint8Array.from(m.mat)); poe(difere(Uint8Array.from(m.ao, (v) => Math.round(v * 255)), 1));
+  if (m.oss.length) { poe(Uint8Array.from(m.oss)); poe(Uint8Array.from(m.pes, (v) => Math.round(v * 255))); }
+  poe(largo ? difere(Uint32Array.from(m.idx), 1) : difere(Uint16Array.from(m.idx), 1));
+  const dados = junta(partes); return { cab: { nome, n, indices: m.idx.length, escala, ossos: m.oss.length > 0, largo, bytes: dados.length }, dados };
+}
+const junta = (partes: readonly Uint8Array[]): Uint8Array => { const s = new Uint8Array(partes.reduce((t, p) => t + p.length, 0)); let o = 0; for (const p of partes) { s.set(p, o); o += p.length; } return s; };
+export function empacotar(extra: object, itens: readonly Item[]): Uint8Array {
+  const t = new TextEncoder().encode(JSON.stringify({ ...extra, malhas: itens.map((i) => i.cab) })), c = new Uint8Array(Math.ceil(t.length / 4) * 4).fill(32), n = new Uint8Array(4); c.set(t);
+  new DataView(n.buffer).setUint32(0, c.length, true); return junta([n, c, ...itens.map((i) => i.dados)]);
 }

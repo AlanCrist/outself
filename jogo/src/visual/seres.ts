@@ -3,8 +3,9 @@ import type { NomeDoSer, Ser } from '../regras/rua';
 import type { Bicho as Regras } from '../regras/terceira';
 import type { Ourico as RegrasDoOurico, ProgressoDaCasa, Tartaruga as RegrasDaTartaruga } from '../regras/casa';
 import { Formas, halo, materialDoSer, type Tinta } from './formas';
+import { COURO, FOLHA, LOUCA, METAL, OLHO, PAREDE, PEDRA, PELE, PELO, PENA, TECIDO } from './materias';
 
-const PI = Math.PI;
+const PI = Math.PI, { sin, cos, abs } = Math;
 type Monta = (f: Formas) => void;
 
 /** Cada ser tem três partes, que ganham cor uma por vez. De frente para -z. */
@@ -14,7 +15,7 @@ export abstract class Corpo {
   protected tempo = { value: 0 };
   protected tintas: Tinta[] = [{ value: 0 }, { value: 0 }, { value: 0 }];
   private materiais = this.tintas.map((t) => materialDoSer(t, this.tempo));
-  private olhos: T.MeshBasicMaterial[] = [];
+  private olhos: { m: T.MeshBasicMaterial; cor: T.Color }[] = [];
   private brilhos: T.Sprite[] = [];
   protected cadencia = 0;
 
@@ -30,21 +31,21 @@ export abstract class Corpo {
     pai.add(g);
     return g;
   }
-  /** Na sombra, só os olhos brilham. Entendidos, viram olhos comuns. */
-  protected olho(pai: T.Object3D, x: number, y: number, z: number, r: number): void {
-    const m = new T.MeshBasicMaterial({ color: 0xfff0c0 });
-    const o = new T.Mesh(new T.SphereGeometry(r, 12, 10), m);
-    o.position.set(x, y, z);
+  /** Na sombra, só os olhos brilham. Entendidos, viram olhos comuns: `iris` dá a cor em volta da pupila. */
+  protected olho(pai: T.Object3D, x: number, y: number, z: number, r: number, iris?: number): void {
+    const bola = (raio: number, cor: number, px: number, py: number, pz: number) => { const m = new T.MeshBasicMaterial({ color: 0xfff0c0 }), o = new T.Mesh(new T.SphereGeometry(raio, 16, 12), m); o.position.set(px, py, pz); pai.add(o); this.olhos.push({ m, cor: new T.Color(cor) }); };
+    if (iris !== undefined) bola(r * 1.42, iris, x, y, z + r * 0.72);
+    bola(r, 0x140e10, x, y, z);
+    bola(r * 0.27, 0xffffff, x + r * 0.34, y + r * 0.42, z - r * 0.78);
     const h = halo(0xffe2a0, r * 11, 0.4);
     h.position.set(x, y, z - r * 1.5);
-    pai.add(o, h);
-    this.olhos.push(m);
+    pai.add(h);
     this.brilhos.push(h);
   }
   protected pintar(cores: readonly number[], olhar: number, dt: number): void {
     this.tempo.value += dt;
     cores.forEach((c, i) => { this.tintas[i]!.value += (c - this.tintas[i]!.value) * (1 - Math.exp(-dt * 6)); });
-    this.olhos.forEach((m) => m.color.set(0xfff0c0).lerp(new T.Color(0x140e10), olhar));
+    this.olhos.forEach(({ m, cor }) => m.color.set(0xfff0c0).lerp(cor, olhar));
     this.brilhos.forEach((h) => { h.material.opacity = 0.4 * (1 - olhar); });
   }
   atualizar(s: Ser, dt: number): void {
@@ -64,28 +65,40 @@ class Garca extends Corpo {
   private ponteiro: T.Group;
   constructor() {
     super();
-    const y = 1.75;
+    const y = 1.75, f0 = { giro: [PI / 2, 0, 0] as [number, number, number] };
     this.parte(0, this.dentro, 0, y, 0, (f) => {
-      f.cilindro(0.55, 0.55, 0.26, 0x7a3fb0, 0, 0, 0, { giro: [PI / 2, 0, 0] }).cilindro(0.47, 0.47, 0.03, 0xf8efd8, 0, 0, -0.14, { giro: [PI / 2, 0, 0] })
-        .por(new T.TorusGeometry(0.51, 0.05, 10, 40), 0xb06ae0, 0, 0, -0.12);
-      for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2; f.caixa(0.03, i % 3 ? 0.05 : 0.1, 0.02, 0x3a2350, Math.sin(a) * 0.4, Math.cos(a) * 0.4, -0.16, { giro: [0, 0, -a] }); }
+      f.de(LOUCA).cilindro(0.53, 0.55, 0.24, 0x7a3fb0, 0, 0, 0.01, f0).cilindro(0.42, 0.5, 0.07, 0x5f2f92, 0, 0, 0.15, f0).por(new T.TorusGeometry(0.505, 0.055, 14, 48), 0xb06ae0, 0, 0, -0.12).por(new T.TorusGeometry(0.455, 0.014, 8, 48), 0xf0c850, 0, 0, -0.15);
+      f.de(PAREDE).cilindro(0.47, 0.47, 0.03, 0xf8efd8, 0, 0, -0.14, f0);
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2; f.caixa(0.03, i % 3 ? 0.05 : 0.1, 0.02, 0x3a2350, sin(a) * 0.4, cos(a) * 0.4, -0.16, { giro: [0, 0, -a] }); }
+      for (let i = 0; i < 60; i++) if (i % 5) { const a = (i / 60) * PI * 2; f.caixa(0.007, 0.022, 0.012, 0x7a6a8a, sin(a) * 0.425, cos(a) * 0.425, -0.154, { giro: [0, 0, -a], raio: 0 }); }
       // 18h02: de frente para -z, a direita de quem olha é -x
-      f.caixa(0.045, 0.27, 0.02, 0x2a1838, 0, -0.12, -0.17).cilindro(0.04, 0.04, 0.05, 0xd8423a, 0, 0, -0.17, { giro: [PI / 2, 0, 0] });
+      f.de(METAL).caixa(0.045, 0.27, 0.02, 0x2a1838, 0, -0.12, -0.17).cilindro(0.04, 0.04, 0.05, 0xd8423a, 0, 0, -0.17, f0);
+      // as campainhas do despertador, e o martelo
+      for (const d of [-1, 1]) f.esfera(0.13, 0xe0b040, d * 0.3, 0.52, 0.03, { escala: [1, 0.72, 1], giro: [0, 0, -d * 0.5] }).cilindro(0.016, 0.016, 0.14, 0x8a6a2a, d * 0.27, 0.46, 0.03, { giro: [0, 0, -d * 0.5] });
       // penas da cauda, em leque
-      for (let i = 0; i < 7; i++) f.capsula(0.055, 0.5, [0xe8584f, 0xf0a63c, 0xf2d24a, 0x58b86a, 0x3aa0c8, 0x5a62d0, 0xa35ac8][i]!, Math.sin((i - 3) * 0.36) * 0.62, 0.1 + Math.cos((i - 3) * 0.36) * 0.62, 0.2, { giro: [0.35, 0, -(i - 3) * 0.36], escala: [1, 1, 0.4] });
+      for (let i = 0; i < 7; i++) {
+        const c = [0xe8584f, 0xf0a63c, 0xf2d24a, 0x58b86a, 0x3aa0c8, 0x5a62d0, 0xa35ac8][i]!, a = (i - 3) * 0.36, giro: [number, number, number] = [0.35, 0, -a], em = (r: number, z = 0): [number, number, number] => [sin(a) * r, 0.1 + cos(a) * r, 0.2 + z];
+        f.de(PENA, 0.02).esfera(0.105, c, ...em(0.78, 0.06), { giro, escala: [0.85, 2.3, 0.22] }).osso(em(0.42), em(0.7, 0.04), 0.03, 0.045, c);
+        f.de(PENA).esfera(0.045, 0xf8efd8, ...em(0.86, 0.045), { giro, escala: [1, 1.5, 0.45] }).esfera(0.026, 0x2a1838, ...em(0.87, 0.03), { giro, escala: [1, 1.4, 0.5] });
+      }
+      // uma gola de penas onde o pescoço nasce
+      f.de(PENA, 0.03); for (let i = 0; i < 9; i++) { const a = (i / 9) * PI * 2; f.esfera(0.07, i % 2 ? 0xe86a5a : 0xf08a70, sin(a) * 0.1, 0.5, 0.02 + cos(a) * 0.1, { escala: [1, 0.9, 1] }); }
     });
-    this.ponteiro = this.parte(0, this.dentro, 0, y, -0.175, (f) => { f.caixa(0.028, 0.38, 0.015, 0x2a1838, 0, 0.17, 0); });
+    this.ponteiro = this.parte(0, this.dentro, 0, y, -0.175, (f) => { f.de(METAL).caixa(0.028, 0.38, 0.015, 0x2a1838, 0, 0.17, 0).esfera(0.026, 0x2a1838, 0, 0.27, 0, { escala: [1.2, 1.2, 0.4] }); });
     this.ponteiro.rotation.z = 0.2;
     for (const d of [-1, 1]) this.pernas.push(this.parte(1, this.dentro, d * 0.2, 1.3, 0, (f) => {
-      for (let i = 0; i < 8; i++) f.cilindro(0.045, 0.045, 0.152, LISTRA[i % 2]!, 0, -0.07 - i * 0.15, 0);
-      for (const a of [-0.5, 0, 0.5]) f.capsula(0.025, 0.2, 0xd8423a, Math.sin(a) * 0.12, -1.27, -Math.cos(a) * 0.12, { giro: [PI / 2, 0, a] });
+      f.de(TECIDO, 0.012); for (let i = 0; i < 16; i++) { const g = 0.047 - i * 0.0008 + (i === 8 || i === 7 ? 0.014 : 0); f.osso([0, 0.01 - i * 0.075, 0], [0, -0.065 - i * 0.075, 0], g, g, LISTRA[(i >> 1) % 2]!); }
+      f.esfera(0.085, 0x7a3fb0, 0, 0.0, 0);
+      f.de(PELE, 0.02).esfera(0.055, 0xd8423a, 0, -1.235, 0); for (const a of [-0.55, 0, 0.55, PI]) { const l = a === PI ? 0.13 : 0.25; f.osso([0, -1.24, 0], [sin(a) * l * 0.5, -1.225, -cos(a) * l * 0.5], 0.03, 0.026, 0xd8423a).osso([sin(a) * l * 0.5, -1.225, -cos(a) * l * 0.5], [sin(a) * l, -1.268, -cos(a) * l], 0.028, 0.012, 0xb8302a); }
     }));
     this.pescoco = this.parte(2, this.dentro, 0, y + 0.48, 0.02, (f) => {
-      f.por(new T.TubeGeometry(new T.CatmullRomCurve3([[0, 0, 0], [0, 0.25, 0.16], [0, 0.5, 0.06], [0, 0.72, -0.12]].map((p) => new T.Vector3(...p as [number, number, number]))), 20, 0.075, 12), 0xe86a5a, 0, 0, 0)
-        .esfera(0.17, 0x35a5a8, 0, 0.82, -0.18, { escala: [0.9, 0.95, 1.15] }).por(new T.ConeGeometry(0.06, 0.6, 14), 0xf0a63c, 0, 0.79, -0.62, { giro: [-PI / 2, 0, 0] });
-      for (let i = 0; i < 3; i++) f.capsula(0.018, 0.26, 0x2a5a9a, 0, 0.95 - i * 0.05, 0.08 + i * 0.03, { giro: [1 + i * 0.25, 0, 0] });
+      f.de(PENA, 0.03).membro([[0, -0.03, 0], [0, 0.25, 0.17], [0, 0.5, 0.07], [0, 0.72, -0.12]], (t) => 0.095 - t * 0.028, (t) => [0xe86a5a, 0xec7a64][Math.floor(t * 9) % 2]!, 18)
+        .esfera(0.165, 0x35a5a8, 0, 0.82, -0.17, { escala: [0.9, 0.92, 1.12] }).esfera(0.09, 0x35a5a8, 0, 0.78, -0.3, { escala: [0.8, 0.7, 1] });
+      for (const d of [-1, 1]) f.esfera(0.055, 0xf8efd8, d * 0.105, 0.85, -0.235, { escala: [0.7, 1.15, 1.1], k: 0.012 }).osso([d * 0.06, 0.935, -0.29], [d * 0.13, 0.925, -0.2], 0.02, 0.016, 0x2a7a88, { k: 0.01 });
+      f.de(COURO, 0.012).osso([0, 0.8, -0.33], [0, 0.775, -0.92], 0.062, 0.008, 0xf0a63c).osso([0, 0.755, -0.33], [0, 0.755, -0.84], 0.045, 0.006, 0xd8802a).esfera(0.012, 0x7a3a1a, 0.035, 0.825, -0.42, { tinge: true }).esfera(0.012, 0x7a3a1a, -0.035, 0.825, -0.42, { tinge: true });
+      f.de(PENA, 0.012); for (let i = 0; i < 4; i++) f.membro([[0, 0.93 - i * 0.04, -0.1 + i * 0.03], [0, 1.0 - i * 0.05, 0.08 + i * 0.02], [0, 0.96 - i * 0.075, 0.27 + i * 0.01]], (t) => 0.024 - t * 0.014, i % 2 ? 0x2a7ab0 : 0x2a5a9a, 6);
     });
-    for (const d of [-1, 1]) this.olho(this.pescoco, d * 0.125, 0.86, -0.27, 0.038);
+    for (const d of [-1, 1]) this.olho(this.pescoco, d * 0.128, 0.86, -0.27, 0.032);
   }
   protected mexer(s: Ser, t: number): void {
     const a = Math.min(1, s.andando);
@@ -105,24 +118,36 @@ class Caracol extends Corpo {
   constructor() {
     super();
     this.frente = this.parte(1, this.dentro, 0, 0, 0, (f) => {
-      f.capsula(0.24, 1.3, 0xe58ab0, 0, 0.2, 0.05, { giro: [PI / 2, 0, 0], escala: [1.15, 1, 0.8] }).capsula(0.2, 0.42, 0xf0a2c0, 0, 0.5, -0.78, { giro: [0.35, 0, 0] }).esfera(0.23, 0xf0a2c0, 0, 0.8, -0.86);
-      for (let i = 0; i < 9; i++) f.esfera(0.05, 0xf8d0a0, (i % 2 ? 1 : -1) * 0.25, 0.22, -0.55 + i * 0.16);
-      f.capsula(0.012, 0.1, 0x8a3a5a, 0, 0.72, -1.075, { giro: [0, 0, PI / 2] });
+      f.de(PELE, 0.09).membro([[0, 0.19, 0.02], [0, 0.17, 0.45], [0, 0.1, 0.8], [0, 0.05, 1.02]], (t) => 0.25 - t * 0.2, 0xe58ab0, 10).osso([-0.1, 0.17, -0.55], [-0.1, 0.17, 0.2], 0.19, 0.2, 0xe58ab0).osso([0.1, 0.17, -0.55], [0.1, 0.17, 0.2], 0.19, 0.2, 0xe58ab0)
+        .membro([[0, 0.22, -0.5], [0, 0.42, -0.74], [0, 0.66, -0.84], [0, 0.82, -0.86]], (t) => 0.22 - sin(t * PI) * 0.035, 0xf0a2c0, 8).esfera(0.235, 0xf0a2c0, 0, 0.82, -0.88, { escala: [1.05, 0.95, 1] });
+      for (const d of [-1, 1]) f.esfera(0.1, 0xf4aac6, d * 0.12, 0.75, -0.99, { k: 0.04 }).esfera(0.06, 0xf07aa0, d * 0.165, 0.775, -1.015, { tinge: true });
+      // a boca, em sorriso cansado
+      for (let i = 0; i < 6; i++) { const a = (i - 2.5) * 0.34; f.osso([sin(a) * 0.12, 0.7 - cos(a) * 0.03, -1.08 + abs(a) * 0.05], [sin(a + 0.34) * 0.12, 0.7 - cos(a + 0.34) * 0.03, -1.08 + abs(a + 0.34) * 0.05], 0.013, 0.013, 0x8a3a5a, { tira: true, k: 0.008 }); }
+      // a saia ondulada, em volta do pé
+      for (let i = 0; i < 26; i++) { const t = i / 25, z = -0.72 + t * 1.55; for (const d of [-1, 1]) f.esfera(0.058, 0xd8709c, d * (0.29 - Math.max(0, t - 0.6) * 0.5), 0.045 + sin(i * 1.9) * 0.012, z, { escala: [1.1, 0.7, 0.9], k: 0.03 }); }
+      f.k0(0.012); for (let i = 0; i < 16; i++) f.esfera(0.028 + (i % 3) * 0.008, 0xf8c0d4, (i % 2 ? 1 : -1) * (0.24 + (i % 4) * 0.012), 0.24 - (i % 5) * 0.022, -0.6 + i * 0.075);
     });
     for (const d of [-1, 1]) {
-      const a = this.parte(0, this.dentro, d * 0.12, 0.95, -0.86, (f) => { f.capsula(0.035, 0.36, 0xf2c84a, 0, 0.2, 0).esfera(0.085, 0xfff4e0, 0, 0.46, 0); });
+      const a = this.parte(0, this.dentro, d * 0.12, 0.95, -0.86, (f) => {
+        // a pálpebra pesada, cortada em cima do olho
+        f.de(PELE, 0.006).esfera(0.1, 0xf0a2c0, 0, 0.47, 0.004).caixa(0.3, 0.2, 0.3, 0xe58ab0, 0, 0.375, -0.02, { giro: [0.42, 0, 0], tira: true, raio: 0.01 }).esfera(0.086, 0xfff4e0, 0, 0.46, 0);
+        f.de(PELE, 0.02).membro([[0, -0.03, 0], [d * 0.012, 0.16, 0.012], [0, 0.385, 0]], (t) => 0.046 - t * 0.014, (t) => (Math.floor(t * 8) % 2 ? 0xf2c84a : 0xe8b030), 8);
+      });
       a.rotation.z = -d * 0.28;
-      this.olho(a, 0, 0.46, -0.07, 0.042);
+      this.olho(a, 0, 0.45, -0.075, 0.036);
       this.antenas.push(a);
     }
     this.concha = this.parte(2, this.dentro, 0, 0.88, 0.22, (f) => {
-      f.caixa(1.05, 0.95, 1, 0xa8602f, 0, 0, 0, { raio: 0.2 }).caixa(1.09, 0.42, 1.05, 0xc87a3c, 0, 0.27, -0.02, { raio: 0.17 });
-      for (const d of [-1, 1]) f.caixa(0.12, 0.72, 0.04, 0x5a3018, d * 0.27, 0.02, -0.54).caixa(0.17, 0.13, 0.05, 0xf0c850, d * 0.27, -0.03, -0.57);
-      f.por(new T.TorusGeometry(0.16, 0.035, 8, 20, PI), 0x5a3018, 0, 0.5, 0);
-      // a espiral da concha, nos lados da bolsa
-      for (const d of [-1, 1]) for (let i = 0; i < 26; i++) { const a = i * 0.42, r = 0.04 + i * 0.0125; f.esfera(0.038, 0xf0c890, d * 0.535, Math.sin(a) * r - 0.02, Math.cos(a) * r); }
+      f.de(COURO, 0.05).caixa(1.02, 0.86, 0.96, 0xa8602f, 0, -0.03, 0, { raio: 0.2 }).esfera(0.4, 0xa8602f, 0, -0.12, 0.2, { escala: [1.32, 0.95, 0.85] }).caixa(1.02, 0.16, 0.94, 0x9a5628, 0, -0.42, 0, { raio: 0.07 });
+      f.de(COURO, 0.03).caixa(1.09, 0.2, 1.06, 0xc87a3c, 0, 0.36, -0.01, { raio: 0.09 }).caixa(1.07, 0.5, 0.1, 0xc87a3c, 0, 0.18, -0.52, { raio: 0.045 }).osso([-0.46, -0.06, -0.53], [0.46, -0.06, -0.53], 0.05, 0.05, 0xc87a3c);
+      // a costura da aba
+      f.de(TECIDO); for (let i = 0; i < 17; i++) f.caixa(0.034, 0.012, 0.012, 0xf6d8a0, -0.44 + i * 0.055, -0.055, -0.582).caixa(0.012, 0.012, 0.034, 0xf6d8a0, 0.548, 0.275, -0.44 + i * 0.055).caixa(0.012, 0.012, 0.034, 0xf6d8a0, -0.548, 0.275, -0.44 + i * 0.055);
+      for (const d of [-1, 1]) f.de(COURO).caixa(0.12, 0.76, 0.035, 0x5a3018, d * 0.27, 0.04, -0.578, { raio: 0.014 }).de(METAL).caixa(0.17, 0.13, 0.03, 0xf0c850, d * 0.27, -0.05, -0.602, { raio: 0.012 }).caixa(0.1, 0.06, 0.034, 0x5a3018, d * 0.27, -0.05, -0.605, { raio: 0.008 }).cilindro(0.011, 0.011, 0.1, 0xffe08a, d * 0.27, -0.05, -0.625, { giro: [0, 0, PI / 2] });
+      f.de(COURO, 0.02).por(new T.TorusGeometry(0.17, 0.04, 8, 20, PI), 0x5a3018, 0, 0.47, 0); for (const d of [-1, 1]) f.esfera(0.055, 0x5a3018, d * 0.17, 0.46, 0);
+      // a espiral da concha, em relevo nos lados da bolsa
+      f.de(COURO, 0.02); for (const d of [-1, 1]) for (let i = 0; i < 46; i++) { const em = (j: number): [number, number, number] => { const a = j * 0.33, r = 0.03 + j * 0.0072; return [d * (0.535 + 0.035 * (1 - j / 46)), sin(a) * r - 0.04, cos(a) * r]; }; f.osso(em(i), em(i + 1), 0.022 + i * 0.0006, 0.0226 + i * 0.0006, i % 6 < 3 ? 0xf0c890 : 0xe0a860); }
       // papéis que não couberam
-      for (let i = 0; i < 9; i++) f.caixa(0.42, 0.56, 0.012, i % 3 ? 0xf6f0de : 0xbfe0e8, (i % 4) * 0.17 - 0.27, 0.6 + (i % 3) * 0.07, 0.2 - i * 0.045, { giro: [0.12 * (i % 3 - 1), 0.2 * (i % 2), 0.22 * ((i * 5) % 4 - 1.5)], raio: 0 });
+      f.de(PAREDE); for (let i = 0; i < 11; i++) { const giro: [number, number, number] = [0.12 * (i % 3 - 1), 0.2 * (i % 2), 0.22 * ((i * 5) % 4 - 1.5)], x = (i % 4) * 0.17 - 0.27, y = 0.62 + (i % 3) * 0.07, z = 0.26 - i * 0.045; f.caixa(0.42, 0.56, 0.01, i % 3 ? 0xf6f0de : 0xbfe0e8, x, y, z, { giro, raio: 0.004 }); const v = new T.Vector3(); for (let k = 0; k < 5; k++) { v.set(-0.02 - (k % 2) * 0.03, 0.22 - k * 0.05, -0.008).applyEuler(new T.Euler(...giro)); f.caixa(k ? 0.32 - (k % 2) * 0.06 : 0.2, k ? 0.012 : 0.026, 0.004, k ? 0x9aa0b0 : 0xd8584a, x + v.x, y + v.y, z + v.z, { giro, raio: 0 }); } }
     });
   }
   protected mexer(s: Ser, t: number): void {
@@ -142,26 +167,36 @@ class Gato extends Corpo {
   private vapor: T.Sprite[] = [];
   constructor() {
     super();
+    const VERDE = 0x2f9c8c, OURO = 0xf0c445, RUBRO = 0xd8423a, LARANJA = 0xf0953a, ESCURO = 0xc05c22, CREME = 0xfff0da;
+    // o bule: louça pintada, com bico, alça e tampa (estudo da D-82)
     this.parte(0, this.dentro, 0, 0.62, 0, (f) => {
-      f.esfera(0.38, 0x2f9c8c, 0, 0, 0, { escala: [1, 0.86, 1.12] }).cilindro(0.24, 0.28, 0.06, 0xf2d24a, 0, 0.29, 0.04).esfera(0.24, 0x2f9c8c, 0, 0.29, 0.04, { escala: [1, 0.4, 1] }).esfera(0.055, 0xd8423a, 0, 0.42, 0.04)
-        .por(new T.TubeGeometry(new T.CatmullRomCurve3([[0.3, -0.05, 0], [0.52, 0.04, 0], [0.6, 0.26, 0], [0.7, 0.34, 0]].map((p) => new T.Vector3(...p as [number, number, number]))), 16, 0.06, 12), 0xf2d24a, 0, 0, 0)
-        .por(new T.TorusGeometry(0.26, 0.035, 10, 24, PI), 0xd8423a, 0, 0.3, 0.04, { giro: [0, PI / 2, 0], escala: [1, 1.1, 1] });
-      for (let i = 0; i < 10; i++) f.esfera(0.045, 0xf6f0de, Math.sin(i * 0.63) * 0.37, -0.03, Math.cos(i * 0.63) * 0.415, { escala: [1, 1, 1] });
+      f.de(LOUCA, 0.028).esfera(0.38, VERDE, 0, 0, 0, { escala: [0.97, 0.82, 1.06] }).cilindro(0.2, 0.22, 0.06, VERDE, 0, -0.27, 0.02).cilindro(0.2, 0.21, 0.05, OURO, 0, 0.275, 0.03, { k: 0.016 }).esfera(0.175, VERDE, 0, 0.295, 0.03, { escala: [1, 0.44, 1], k: 0.008 }).cilindro(0.03, 0.034, 0.03, OURO, 0, 0.36, 0.03, { k: 0.01 }).esfera(0.05, RUBRO, 0, 0.395, 0.03, { k: 0.01 })
+        .membro([[0.27, -0.07, 0], [0.45, -0.04, 0], [0.55, 0.12, 0], [0.62, 0.28, 0], [0.7, 0.33, 0]], (t) => 0.092 - t * 0.052, OURO, 16).esfera(0.034, 0x5a2a12, 0.725, 0.345, 0, { escala: [1, 0.8, 0.8], tira: true, k: 0.008 })
+        .membro([[-0.29, 0.17, 0], [-0.45, 0.23, 0], [-0.56, 0.1, 0], [-0.5, -0.09, 0], [-0.33, -0.13, 0]], (t) => 0.034 + sin(t * PI) * 0.006, RUBRO, 16);
+      f.k0(0.003); for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2; if (abs(cos(a)) < 0.25) continue; f.esfera(0.03, i % 2 ? CREME : OURO, sin(a) * 0.36, -0.02, cos(a) * 0.392); }
+      // flores pintadas na louça
+      for (const [a, y] of [[0.7, 0.13], [-0.7, 0.13], [2.4, 0.13], [-2.4, 0.13]] as const) for (let i = 0; i < 6; i++) { const w = i * 1.257, r = i < 5 ? 0.036 : 0, R = cos(y / 0.33) * 0.375; f.esfera(i < 5 ? 0.026 : 0.022, i < 5 ? RUBRO : OURO, sin(a + (cos(w) * r) / R) * R * 0.98, y + sin(w) * r, cos(a + (cos(w) * r) / R) * R * 1.07, { tinge: true }); }
     });
-    for (const [x, z] of [[-0.2, -0.24], [0.2, -0.24], [-0.2, 0.26], [0.2, 0.26]] as const) this.patas.push(this.parte(1, this.dentro, x, 0.42, z, (f) => { f.capsula(0.065, 0.26, 0xf09a3c, 0, -0.17, 0).esfera(0.08, 0xfff0dc, 0, -0.35, -0.03, { escala: [1, 0.7, 1.25] }); }));
-    this.rabo = this.parte(1, this.dentro, 0, 0.68, 0.4, (f) => {
-      const curva = new T.CatmullRomCurve3([[0, 0, 0], [0, 0.1, 0.28], [0, 0.42, 0.36], [0, 0.72, 0.22]].map((p) => new T.Vector3(...p as [number, number, number])));
-      for (let i = 0; i <= 22; i++) { const p = curva.getPoint(i / 22); f.esfera(0.062, i > 18 ? 0xfff0dc : Math.floor(i / 3) % 2 ? 0xc8662a : 0xf09a3c, p.x, p.y, p.z); }
-    });
+    for (const [x, z] of [[-0.2, -0.24], [0.2, -0.24], [-0.2, 0.26], [0.2, 0.26]] as const) this.patas.push(this.parte(1, this.dentro, x, 0.42, z, (f) => {
+      f.de(PELO, 0.03).osso([0, 0.05, 0], [0, -0.32, 0], 0.1, 0.064, LARANJA).esfera(0.08, CREME, 0, -0.365, -0.035, { escala: [1, 0.68, 1.28] });
+      for (const t of [-1, 0, 1]) f.esfera(0.031, CREME, t * 0.043, -0.372, -0.115 + abs(t) * 0.016, { k: 0.008 });
+      for (const y of [-0.1, -0.19]) f.caixa(0.3, 0.034, 0.3, ESCURO, 0, y, 0, { tinge: true, raio: 0.01 });
+    }));
+    this.rabo = this.parte(1, this.dentro, 0, 0.68, 0.4, (f) => { f.de(PELO, 0.012).membro([[0, -0.03, -0.05], [0, 0.03, 0.18], [0.03, 0.24, 0.34], [0.02, 0.5, 0.36], [-0.04, 0.68, 0.24], [-0.05, 0.66, 0.12]], (t) => 0.062 + t * 0.02 - Math.max(0, t - 0.86) * 0.2, (t) => (t > 0.82 ? CREME : Math.floor(t * 13) % 3 === 1 ? ESCURO : LARANJA), 36); });
     this.cabeca = this.parte(2, this.dentro, 0, 0.98, -0.42, (f) => {
-      f.esfera(0.25, 0xf09a3c, 0, 0, 0, { escala: [1.12, 0.94, 0.95] }).esfera(0.12, 0xfff0dc, 0, -0.08, -0.17, { escala: [1.25, 0.8, 0.8] }).esfera(0.028, 0xe5709a, 0, -0.035, -0.275);
+      f.de(PELO, 0.035).osso([0, -0.2, 0.15], [0, -0.06, 0.06], 0.14, 0.13, LARANJA).esfera(0.255, LARANJA, 0, 0.02, -0.02, { escala: [1, 0.87, 0.84] });
       for (const d of [-1, 1]) {
-        f.por(new T.ConeGeometry(0.105, 0.22, 14), 0xf09a3c, d * 0.165, 0.25, 0, { giro: [0, 0, -d * 0.28], escala: [1, 1, 0.55] }).por(new T.ConeGeometry(0.06, 0.14, 12), 0xf0a2c0, d * 0.165, 0.24, -0.035, { giro: [0, 0, -d * 0.28], escala: [1, 1, 0.5] });
-        for (const a of [-1, 0, 1]) f.cilindro(0.005, 0.005, 0.26, 0xfff8ec, d * 0.27, -0.08 + a * 0.035, -0.2, { giro: [0, 0, PI / 2 + a * d * 0.16] });
+        f.esfera(0.11, LARANJA, d * 0.15, -0.05, -0.09, { escala: [1.04, 0.82, 0.95], k: 0.04 }).esfera(0.06, CREME, d * 0.052, -0.055, -0.205, { escala: [1.12, 0.87, 0.87], k: 0.018 })
+          .osso([d * 0.15, 0.15, -0.01], [d * 0.215, 0.34, -0.005], 0.088, 0.016, LARANJA, { k: 0.03 }).osso([d * 0.155, 0.17, -0.082], [d * 0.205, 0.295, -0.055], 0.046, 0.01, 0xf0a0b8, { tira: true, k: 0.012 })
+          .esfera(0.052, LARANJA, d * 0.098, 0.055, -0.232, { escala: [1.1, 1.08, 0.6], tira: true, k: 0.014 }).osso([d * 0.05, 0.145, -0.19], [d * 0.14, 0.135, -0.168], 0.018, 0.012, LARANJA, { k: 0.016 });
+        for (let i = 0; i < 3; i++) f.osso([d * 0.215, -i * 0.042, -0.11], [d * 0.268, -0.015 - i * 0.05, -0.07], 0.028, 0.008, i % 2 ? LARANJA : ESCURO, { k: 0.01 });
       }
-      for (let i = -1; i < 2; i++) f.capsula(0.016, 0.08, 0xc8662a, i * 0.06, 0.2, -0.13, { giro: [-0.75, 0, 0] });
+      for (let i = -1; i < 2; i++) f.osso([i * 0.05, 0.15, -0.18], [i * 0.062, 0.23, -0.095], 0.015, 0.012, ESCURO, { k: 0.006 });
+      f.esfera(0.036, CREME, 0, -0.11, -0.185, { escala: [1.25, 0.78, 1], k: 0.015 }).osso([0, -0.055, -0.256], [0, -0.085, -0.25], 0.007, 0.007, 0x7a3a24, { tira: true, k: 0.004 });
+      f.de(OLHO).esfera(0.022, 0xe06a90, 0, -0.022, -0.252, { escala: [1.2, 0.85, 0.8] });
+      f.de(PELE); for (const d of [-1, 1]) for (const a of [-1, 0, 1]) f.osso([d * 0.09, -0.05 + a * 0.016, -0.24], [d * 0.3, -0.04 + a * 0.055, -0.23], 0.0036, 0.0018, 0xfff8ec);
     });
-    for (const d of [-1, 1]) this.olho(this.cabeca, d * 0.1, 0.04, -0.215, 0.036);
+    for (const d of [-1, 1]) this.olho(this.cabeca, d * 0.098, 0.055, -0.222, 0.03, 0xf2d95a);
     for (let i = 0; i < 5; i++) { const v = halo(0xcfe4ea, 0.3, 0.2); this.dentro.add(v); this.vapor.push(v); }
   }
   protected mexer(s: Ser, t: number): void {
@@ -182,12 +217,17 @@ class Mariposa extends Corpo {
     const alto = new T.Group();
     this.dentro.add(alto);
     this.parte(0, alto, 0, 0, 0, (f) => {
-      f.caixa(0.5, 0.98, 0.13, 0x2c6fd0, 0, 0, 0, { raio: 0.06 }).caixa(0.43, 0.83, 0.02, 0xa8f0e8, 0, 0.01, -0.066, { raio: 0.008 }).caixa(0.14, 0.025, 0.02, 0x16305a, 0, 0.455, -0.068, { raio: 0.004 });
-      for (let i = 0; i < 3; i++) f.caixa(0.34, 0.1, 0.012, i ? 0xf7f4ea : 0xf26a5a, 0, -0.12 - i * 0.13, -0.08, { raio: 0.005 });
-      f.cilindro(0.055, 0.055, 0.02, 0x101a30, 0.15, 0.35, 0.07, { giro: [PI / 2, 0, 0] });
+      f.de(LOUCA).caixa(0.5, 0.98, 0.11, 0x2c6fd0, 0, 0, 0, { raio: 0.05 }).de(METAL).caixa(0.515, 0.995, 0.05, 0x8ab4f0, 0, 0, 0, { raio: 0.024 }).de(LOUCA).caixa(0.44, 0.84, 0.02, 0xa8f0e8, 0, 0.01, -0.052, { raio: 0.008 }).caixa(0.14, 0.022, 0.02, 0x16305a, 0, 0.455, -0.05, { raio: 0.004 });
+      f.de(PAREDE); for (let i = 0; i < 3; i++) f.caixa(0.35, 0.105, 0.014, i ? 0xf7f4ea : 0xf26a5a, 0, -0.12 - i * 0.13, -0.066, { raio: 0.006 }).cilindro(0.028, 0.028, 0.01, [0xffd9a0, 0x58b86a, 0xb06ae0][i]!, -0.13, -0.12 - i * 0.13, -0.075, { giro: [PI / 2, 0, 0] }).caixa(0.2, 0.014, 0.008, i ? 0x6a7a9a : 0xffe8e0, 0.035, -0.1 - i * 0.13, -0.075, { raio: 0 }).caixa(0.14, 0.012, 0.008, i ? 0xa8b0c0 : 0xffc0b0, 0.005, -0.135 - i * 0.13, -0.075, { raio: 0 });
+      // boca de quem não descansa
+      for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.03; f.caixa(0.034, 0.014, 0.012, 0x16305a, x, 0.085 - abs(i - 2) * 0.008, -0.064, { raio: 0, giro: [0, 0, -(i - 2) * 0.22] }); }
+      f.de(LOUCA).caixa(0.2, 0.2, 0.025, 0x23579f, 0.12, 0.33, 0.06, { raio: 0.012 }); for (const [x, y] of [[0.08, 0.37], [0.16, 0.37], [0.08, 0.29]] as const) f.cilindro(0.035, 0.035, 0.03, 0x101a30, x, y, 0.07, { giro: [PI / 2, 0, 0] });
+      // o pelo da mariposa, em volta do aparelho
+      f.de(PELO, 0.03); for (let i = 0; i < 11; i++) { const a = (i / 10 - 0.5) * 2.2; f.esfera(0.085, i % 2 ? 0xf8efd8 : 0xf0d8b8, sin(a) * 0.27, 0.5 - (1 - cos(a)) * 0.16, 0.035, { escala: [0.85, 1.1, 0.9] }); }
+      for (const d of [-1, 1]) for (let i = 0; i < 5; i++) f.esfera(0.05, i % 2 ? 0xf8efd8 : 0xf0d8b8, d * 0.27, 0.27 - i * 0.075, 0.045);
     });
     for (const d of [-1, 1]) {
-      this.olho(alto, d * 0.1, 0.2, -0.085, 0.045);
+      this.olho(alto, d * 0.1, 0.21, -0.085, 0.042);
       for (const baixo of [false, true]) {
         const forma = new T.Shape();
         const e = baixo ? 0.72 : 1;
@@ -195,9 +235,12 @@ class Mariposa extends Corpo {
         forma.bezierCurveTo(0.25 * e, 0.7 * e, 1 * e, 1 * e, 1.25 * e, 0.72 * e);
         forma.bezierCurveTo(1.35 * e, 0.35 * e, 0.9 * e, -0.1, 0, -0.12);
         const g = this.parte(1, alto, d * 0.22, baixo ? -0.12 : 0.16, 0.05, (f) => {
-          const lado = (cor: number, k: number, z: number) => f.por(new T.ExtrudeGeometry(forma, { depth: 0.012, bevelEnabled: false, curveSegments: 14 }), cor, 0.03 * (1 - k), 0.05 * (1 - k), z, { escala: [k, k, 1] });
-          lado(baixo ? 0xf0a63c : 0xe0508a, 1, 0); lado(baixo ? 0xf6d27a : 0x8a4fd0, 0.8, -0.008); lado(baixo ? 0xe0508a : 0xf2a0c8, 0.5, -0.016);
-          for (const z of [-0.03, 0.02]) f.cilindro(0.14 * e, 0.14 * e, 0.012, 0xf8efd8, 0.78 * e, 0.5 * e, z, { giro: [PI / 2, 0, 0] }).cilindro(0.075 * e, 0.075 * e, 0.016, 0x1c2a5a, 0.78 * e, 0.5 * e, z, { giro: [PI / 2, 0, 0] });
+          const lado = (cor: number, k: number, z: number) => f.por(new T.ExtrudeGeometry(forma, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.012, bevelSegments: 1, curveSegments: 14 }), cor, 0.03 * (1 - k), 0.05 * (1 - k), z, { escala: [k, k, 1] });
+          f.de(PENA); lado(baixo ? 0xf0a63c : 0xe0508a, 1, 0); for (const z of [-0.009, 0.009]) { lado(baixo ? 0xf6d27a : 0x8a4fd0, 0.8, z); lado(baixo ? 0xe0508a : 0xf2a0c8, 0.5, z * 1.8); }
+          for (const z of [-0.024, 0.034]) f.cilindro(0.14 * e, 0.14 * e, 0.012, 0xf8efd8, 0.78 * e, 0.5 * e, z, { giro: [PI / 2, 0, 0] }).cilindro(0.075 * e, 0.075 * e, 0.02, 0x1c2a5a, 0.78 * e, 0.5 * e, z, { giro: [PI / 2, 0, 0] }).cilindro(0.022 * e, 0.022 * e, 0.026, 0xa8f0e8, 0.81 * e, 0.53 * e, z, { giro: [PI / 2, 0, 0] });
+          // as nervuras, da raiz até a borda
+          f.de(PELE); for (const [x, y] of [[1.16, 0.82], [1.24, 0.6], [1.05, 0.28], [0.62, 0.02], [0.72, 0.86]] as const) f.osso([0, -0.01, 0.003], [x * e, y * e, 0.003], 0.017, 0.006, baixo ? 0xc8702a : 0x6a2f9a);
+          f.de(PELO, 0.02); for (let i = 0; i < 4; i++) f.esfera(0.055 - i * 0.007, 0xf8efd8, i * 0.05, 0.01 + i * 0.035, 0.003, { escala: [1.2, 1, 0.75] });
         });
         // a asa da esquerda é a da direita, virada
         if (baixo) g.rotation.z = d > 0 ? -1.15 : 0;
@@ -207,10 +250,15 @@ class Mariposa extends Corpo {
     for (let i = 0; i < 6; i++) {
       const d = i % 2 ? 1 : -1;
       this.fios.push(this.parte(2, alto, d * (0.08 + Math.floor(i / 2) * 0.07), -0.46, 0, (f) => {
-        f.por(new T.TubeGeometry(new T.CatmullRomCurve3([[0, 0, 0], [d * 0.1, -0.2, -0.04], [d * 0.03, -0.42, 0.04], [d * 0.09, -0.62, 0]].map((p) => new T.Vector3(...p as [number, number, number]))), 14, 0.014, 6), 0xf4f4ee, 0, 0, 0).caixa(0.05, 0.09, 0.03, 0x4fd08a, d * 0.09, -0.66, 0).caixa(0.026, 0.05, 0.014, 0xd8dce2, d * 0.09, -0.72, 0);
+        f.de(COURO, 0.006).membro([[0, 0.03, 0], [d * 0.1, -0.2, -0.04], [d * 0.03, -0.42, 0.04], [d * 0.09, -0.62, 0]], () => 0.017, 0xf4f4ee, 16);
+        f.de(COURO); for (let k = 0; k < 4; k++) f.cilindro(0.021, 0.021, 0.008, 0xc8ccd4, d * 0.085, -0.575 - k * 0.013, 0); f.de(LOUCA).caixa(0.052, 0.09, 0.032, 0x4fd08a, d * 0.09, -0.665, 0, { raio: 0.01 }).de(METAL).caixa(0.026, 0.05, 0.014, 0xd8dce2, d * 0.09, -0.725, 0);
       }));
     }
-    for (const d of [-1, 1]) this.parte(2, alto, d * 0.12, 0.48, 0, (f) => { f.por(new T.TubeGeometry(new T.CatmullRomCurve3([[0, 0, 0], [d * 0.06, 0.22, -0.04], [d * 0.26, 0.38, -0.1]].map((p) => new T.Vector3(...p as [number, number, number]))), 12, 0.014, 6), 0xf4f4ee, 0, 0, 0).esfera(0.04, 0x4fd08a, d * 0.26, 0.38, -0.1); });
+    for (const d of [-1, 1]) this.parte(2, alto, d * 0.12, 0.48, 0, (f) => {
+      const p: [number, number, number][] = [[0, 0, 0], [d * 0.06, 0.22, -0.04], [d * 0.26, 0.38, -0.1]], c = new T.CatmullRomCurve3(p.map((q) => new T.Vector3(...q)));
+      f.de(PELO, 0.006).membro(p, (t) => 0.018 - t * 0.006, 0xf4f4ee, 10); for (let i = 3; i < 11; i++) { const q = c.getPoint(i / 11); for (const l of [-1, 1]) f.osso([q.x, q.y, q.z], [q.x + l * 0.05 * (1 - i / 16), q.y + 0.035, q.z], 0.007, 0.003, 0xf0d8b8); }
+      f.de(LOUCA).esfera(0.04, 0x4fd08a, d * 0.26, 0.38, -0.1);
+    });
   }
   protected mexer(s: Ser, t: number): void {
     this.dentro.position.y = 1.75 + Math.sin(t * 1.7) * 0.14;
@@ -230,20 +278,43 @@ export class Bicho extends Corpo {
   private cabeca: T.Group;
   constructor() {
     super();
+    const L = 0xe08a3c, C = 0xfff0dc, E = 0xb8622a;
     this.parte(0, this.dentro, 0, 0, 0, (f) => {
-      f.capsula(0.3, 0.62, 0xe08a3c, 0, 0.92, 0, { giro: [PI / 2, 0, 0] });
-      for (const [x, z] of [[-0.17, -0.34], [0.17, -0.34], [-0.17, 0.36], [0.17, 0.36]] as const) f.capsula(0.075, 0.55, 0xe08a3c, x, 0.4, z).esfera(0.1, 0xfff0dc, x, 0.08, z - 0.03, { escala: [1, 0.7, 1.2] });
+      f.de(PELO, 0.06).esfera(0.31, L, 0, 0.95, -0.27, { escala: [0.95, 1.05, 1] }).esfera(0.27, L, 0, 0.92, 0.3, { escala: [1, 1, 1.1] }).osso([0, 0.92, -0.2], [0, 0.93, 0.3], 0.27, 0.24, L).esfera(0.2, C, 0, 0.85, -0.42, { k: 0.05 }).osso([0, 0.74, -0.2], [0, 0.78, 0.2], 0.12, 0.1, C, { k: 0.03 });
+      for (const [x, z] of [[-0.17, -0.34], [0.17, -0.34], [-0.17, 0.36], [0.17, 0.36]] as const) {
+        const t = z > 0 ? 0.07 : 0;
+        f.esfera(0.13, L, x, 0.76, z, { escala: [0.85, 1.25, 1 + t * 3], k: 0.05 }).osso([x, 0.7, z + t * 0.4], [x, 0.38, z + t], 0.095, 0.07, L, { k: 0.04 }).osso([x, 0.38, z + t], [x, 0.12, z], 0.07, 0.062, L, { k: 0.03 }).esfera(0.095, C, x, 0.07, z - 0.04, { escala: [1, 0.72, 1.25], k: 0.02 });
+        for (const d of [-1, 0, 1]) f.esfera(0.034, C, x + d * 0.045, 0.06, z - 0.135 + abs(d) * 0.018, { k: 0.008 });
+      }
+      for (const [x, y, z, r] of [[-0.27, 1.02, 0.12, 0.13], [0.26, 0.96, 0.32, 0.12], [0.24, 1.08, -0.22, 0.1], [-0.12, 1.2, 0.34, 0.11]] as const) f.esfera(r, E, x, y, z, { tinge: true });
+      // coleira
+      f.de(COURO).por(new T.TorusGeometry(0.205, 0.028, 10, 30), 0xd8423a, 0, 1.13, -0.42, { giro: [PI / 2 - 0.6, 0, 0] }).de(METAL).cilindro(0.05, 0.05, 0.014, 0xf2d24a, 0, 0.97, -0.61, { giro: [PI / 2 - 0.2, 0, 0] });
     });
     this.cabeca = this.parte(1, this.dentro, 0, 1.42, -0.52, (f) => {
-      f.capsula(0.13, 0.2, 0xe08a3c, 0, -0.27, 0.12, { giro: [0.6, 0, 0] }).esfera(0.29, 0x7a4fc0, 0, 0, 0).esfera(0.2, 0xf6e2cc, 0, 0.04, -0.14, { escala: [1.1, 0.85, 0.8] }).esfera(0.17, 0xf6e2cc, 0, -0.12, -0.2, { escala: [1.2, 0.75, 0.9] });
-      for (const d of [-1, 1]) f.esfera(0.12, 0xf0a2c0, d * 0.31, 0.02, 0, { escala: [0.5, 1, 1] }).esfera(0.014, 0x3a2020, d * 0.03, -0.09, -0.35);
+      const R = 0x7a4fc0, P = 0xf6e2cc;
+      f.de(PELO, 0.05).osso([0, -0.34, 0.16], [0, -0.14, 0.05], 0.15, 0.13, L).esfera(0.285, R, 0, 0.01, 0.01, { escala: [1.02, 1, 0.96] }).osso([0, 0.24, 0.06], [0, 0.4, 0.1], 0.07, 0.012, R, { k: 0.04 }).osso([0.05, 0.24, 0.05], [0.12, 0.36, 0.07], 0.05, 0.01, R, { k: 0.03 }).osso([-0.05, 0.24, 0.05], [-0.11, 0.35, 0.07], 0.05, 0.01, R, { k: 0.03 });
+      for (const d of [-1, 1]) f.esfera(0.12, R, d * 0.3, 0.03, 0.02, { escala: [0.5, 1, 0.95], k: 0.03 });
+      // a cara lisa, em coração, com o focinho para a frente
+      f.de(PELE, 0.03); for (const d of [-1, 1]) f.esfera(0.13, P, d * 0.085, 0.07, -0.19, { escala: [1, 1.05, 0.62] }).esfera(0.085, 0xf0a2c0, d * 0.315, 0.03, -0.035, { escala: [0.45, 0.95, 0.75], k: 0.01 }).esfera(0.07, 0xf0b8a0, d * 0.15, -0.09, -0.25, { escala: [1, 0.8, 0.5], tinge: true });
+      f.esfera(0.17, P, 0, -0.11, -0.2, { escala: [1.1, 0.72, 0.88], k: 0.05 });
+      for (const d of [-1, 1]) f.esfera(0.018, 0x3a2020, d * 0.032, -0.065, -0.345, { tira: true, k: 0.006 }).osso([d * 0.04, 0.17, -0.26], [d * 0.14, 0.165, -0.22], 0.026, 0.018, P, { k: 0.014 }).osso([0, -0.155, -0.345], [d * 0.1, -0.135, -0.312], 0.011, 0.009, 0x7a3a34, { tira: true, k: 0.006 });
     });
-    for (const d of [-1, 1]) this.olho(this.cabeca, d * 0.085, 0.07, -0.28, 0.04);
+    for (const d of [-1, 1]) this.olho(this.cabeca, d * 0.087, 0.075, -0.275, 0.034, 0xffffff);
     this.guardaChuva = new T.Group();
     this.guardaChuva.position.set(0, 1.05, 0.5);
     this.dentro.add(this.guardaChuva);
-    this.parte(2, this.guardaChuva, 0, 0, 0, (f) => { f.cilindro(0.022, 0.022, 1.5, 0x2f5fd0, 0, 0.75, 0); });
-    this.lona = this.parte(2, this.guardaChuva, 0, 1.5, 0, (f) => { f.por(new T.SphereGeometry(0.95, 16, 8, 0, PI * 2, 0, PI * 0.36), 0xd8326a, 0, -0.95, 0); });
+    this.parte(2, this.guardaChuva, 0, 0, 0, (f) => {
+      f.de(METAL).cilindro(0.02, 0.022, 1.5, 0x2f5fd0, 0, 0.75, 0).cilindro(0.034, 0.034, 0.09, 0x1f3f90, 0, 1.18, 0).cilindro(0.006, 0.022, 0.12, 0xf2d24a, 0, 1.58, 0);
+      f.de(PELO, 0.02).membro([[0, -0.16, -0.22], [0, -0.05, -0.08], [0, 0.12, 0], [0, 0.34, 0]], (t) => 0.085 - t * 0.048, (t) => (t > 0.8 ? C : L), 10);
+    });
+    this.lona = this.parte(2, this.guardaChuva, 0, 1.5, 0, (f) => {
+      // oito gomos entre as varetas, com a borda em arcos
+      const n = 8, gomo = new T.SphereGeometry(0.95, 64, 14, 0, PI * 2, 0, PI * 0.36), p = gomo.getAttribute('position');
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), t = Math.hypot(x, z) / 0.86, c = abs(cos((a * n) / 2)); p.setXYZ(i, x * (1 - (1 - c) * 0.03 * t), y + (1 - c) * 0.075 * t * t * t, z * (1 - (1 - c) * 0.03 * t)); }
+      gomo.computeVertexNormals();
+      f.de(TECIDO).por(gomo, 0xd8326a, 0, -0.95, 0); const dentro = gomo.clone(); dentro.scale(-0.985, 0.985, 0.985); f.por(dentro, 0x9a1f4c, 0, -0.945, 0);
+      f.de(METAL); for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2; let q: [number, number, number] = [0, 0.004, 0]; for (let k = 1; k < 7; k++) { const b = (k / 6) * PI * 0.36, w: [number, number, number] = [cos(a) * sin(b) * 0.945, cos(b) * 0.945 - 0.95, sin(a) * sin(b) * 0.945]; f.osso(q, w, 0.009, 0.009, 0xf2d24a); q = w; } f.esfera(0.02, 0xf2d24a, ...q); }
+    });
   }
   private lona: T.Group;
   mover(b: Regras, jogador: { x: number; z: number }, dt: number): void {
@@ -274,21 +345,21 @@ export class Teimoso extends Corpo {
   private bracos: T.Group[] = [];
   constructor() {
     super();
-    this.parte(0, this.dentro, 0, 0, 0, (f) => { f.caixa(0.2, 0.07, 0.74, 0x3a3f52, 0, -0.09, -0.02, { raio: 0.03 }).caixa(0.13, 0.025, 0.2, 0xd8dce2, 0, -0.045, -0.28); });
+    this.parte(0, this.dentro, 0, 0, 0, (f) => { f.de(METAL).caixa(0.2, 0.05, 0.76, 0x3a3f52, 0, -0.1, -0.02, { raio: 0.022 }).de(COURO).caixa(0.21, 0.03, 0.78, 0x23252e, 0, -0.13, -0.02, { raio: 0.012 }).de(METAL).caixa(0.13, 0.02, 0.2, 0xd8dce2, 0, -0.07, -0.28, { raio: 0.008 }).caixa(0.05, 0.012, 0.03, 0x8a94a2, 0, -0.056, -0.33).caixa(0.17, 0.13, 0.08, 0x3a3f52, 0, -0.03, 0.31, { raio: 0.02 }).cilindro(0.022, 0.022, 0.23, 0xd8dce2, 0, 0, 0.3, { giro: [0, 0, PI / 2] }); });
     this.boca = this.parte(0, this.dentro, 0, -0.03, 0.3, (f) => {
-      f.caixa(0.19, 0.15, 0.7, 0xd8423a, 0, 0.09, -0.32, { raio: 0.06 }).caixa(0.12, 0.03, 0.66, 0xd8dce2, 0, 0.005, -0.32);
-      for (let i = 0; i < 4; i++) f.caixa(0.1 - (i % 2) * 0.02, 0.05, 0.012, 0xf4f4ee, 0, -0.025, -0.6 + i * 0.05);
+      f.de(LOUCA, 0.03).osso([0, 0.08, -0.02], [0, 0.085, -0.57], 0.09, 0.075, 0xd8423a).esfera(0.1, 0xd8423a, 0, 0.12, -0.12, { escala: [0.95, 0.75, 1.5] }).esfera(0.085, 0xd8423a, 0, 0.115, -0.5, { escala: [1.05, 0.8, 1.1] }).osso([-0.08, 0.215, -0.43], [-0.02, 0.18, -0.55], 0.024, 0.018, 0xa82a28, { k: 0.012 }).osso([0.08, 0.215, -0.43], [0.02, 0.18, -0.55], 0.024, 0.018, 0xa82a28, { k: 0.012 });
+      f.de(METAL).caixa(0.12, 0.05, 0.66, 0xc8ced6, 0, 0.0, -0.32, { raio: 0.01 }).caixa(0.09, 0.02, 0.5, 0x8a94a2, 0, -0.022, -0.3, { raio: 0.004 });
+      for (let i = 0; i < 5; i++) for (const d of [-1, 1]) f.caixa(0.01, 0.055, 0.012, 0xf4f4ee, d * (0.045 - (i % 2) * 0.008), -0.045, -0.62 + i * 0.045, { raio: 0.003 });
     });
     for (const d of [-1, 1]) {
       this.bracos.push(this.parte(1, this.dentro, d * 0.1, 0.02, 0.02, (f) => {
-        const pts = [[0, 0, 0], [d * 0.24, 0.13, 0.05], [d * 0.2, 0.36, 0.02], [d * 0.03, 0.4, 0]].map((p) => new T.Vector3(...p as [number, number, number]));
-        const c = new T.CatmullRomCurve3(pts);
-        for (let i = 0; i <= 16; i++) { const p = c.getPoint(i / 16); f.esfera(0.042, Math.floor(i / 2) % 2 ? 0xf2d24a : 0x5a3fa0, p.x, p.y, p.z, { escala: [1, 1, 0.55] }); }
-        f.por(new T.ConeGeometry(0.075, 0.17, 4), 0x5a3fa0, 0, 0.41, -0.02, { giro: [0, 0, d * PI / 2], escala: [1, 1, 0.4] });
+        const pts: [number, number, number][] = [[0, 0, 0], [d * 0.24, 0.13, 0.05], [d * 0.2, 0.36, 0.02], [d * 0.03, 0.4, 0]];
+        f.de(TECIDO, 0.012).membro(pts, (t) => 0.03 + t * 0.016, (t) => (Math.floor(t * 14) % 3 === 0 ? 0xf2d24a : 0x5a3fa0), 28, { escala: [1, 1, 1] });
+        f.esfera(0.05, 0x4a2f8a, d * 0.03, 0.4, 0, { escala: [0.9, 1, 0.9] }); for (const a of [-0.35, 0.05, 0.4]) f.osso([0, 0.41, -0.01], [-d * 0.1, 0.41 + a * 0.12, -0.03 - a * 0.03], 0.026, 0.012, 0x5a3fa0);
       }));
-      this.olho(this.boca, d * 0.07, 0.19, -0.53, 0.032);
+      this.olho(this.boca, d * 0.062, 0.175, -0.555, 0.03, 0xffffff);
     }
-    this.parte(2, this.dentro, 0, -0.1, 0.3, (f) => { for (const d of [-1, 1]) f.capsula(0.02, 0.2, 0xf2d24a, d * 0.09, -0.14, 0, { giro: [0.5, 0, d * 0.3] }); });
+    this.parte(2, this.dentro, 0, -0.1, 0.3, (f) => { f.de(TECIDO, 0.014); for (const d of [-1, 1]) f.osso([d * 0.06, -0.02, 0], [d * 0.12, -0.23, 0.06], 0.022, 0.018, 0xf2d24a).esfera(0.036, 0x5a3fa0, d * 0.125, -0.245, 0.035, { escala: [0.9, 0.7, 1.5] }); });
   }
   /** `ponto` é o lugar do cordão em que ele se agarra. */
   agarrar(o: { existe: boolean; preso: boolean; solto: number; tempo: number; visto: number }, firme: boolean, ponto: T.Vector3, jogador: { x: number; z: number }, falando: boolean, dt: number): void {
@@ -320,26 +391,35 @@ export class Ourico extends Corpo {
   private patas: T.Group[] = [];
   constructor() {
     super();
+    const B = 0xc98a5a, K = 0xe8bc8c;
     this.louca = this.parte(0, this.dentro, 0, 0.36, 0.05, (f) => {
-      // pratos em fila, como um casco
-      for (let i = 0; i < 9; i++) { const a = -1.15 + i * 0.29, r = 0.3 - Math.abs(i - 4) * 0.022; f.cilindro(r, r * 0.72, 0.045, [0xf6f1e4, 0x3aa0a8, 0xf0c850, 0xe8584f][i % 4]!, 0, Math.cos(a) * 0.13, Math.sin(a) * 0.33, { giro: [a + PI / 2, 0, 0] }).cilindro(r * 0.6, r * 0.6, 0.05, 0xffffff, 0, Math.cos(a) * 0.13, Math.sin(a) * 0.33, { giro: [a + PI / 2, 0, 0] }); }
-      f.cilindro(0.09, 0.07, 0.15, 0x5a62d0, 0.05, 0.42, 0.1, { giro: [0.25, 0, -0.2] }).por(new T.TorusGeometry(0.05, 0.015, 8, 16), 0x5a62d0, 0.15, 0.44, 0.1);
+      // pratos em fila, como um casco: cada um com beira, fundo e pintura
+      f.de(LOUCA); for (let i = 0; i < 9; i++) {
+        const a = -1.15 + i * 0.29, r = 0.3 - abs(i - 4) * 0.022, giro: [number, number, number] = [a + PI / 2, 0, 0], c = [0xf6f1e4, 0x3aa0a8, 0xf0c850, 0xe8584f][i % 4]!, em = (h: number): [number, number, number] => [0, cos(a) * (0.13 + h), sin(a) * (0.33 + h * 0.4)];
+        f.cilindro(r, r * 0.66, 0.04, c, ...em(0), { giro }).por(new T.TorusGeometry(r * 0.985, 0.011, 8, 40), i % 4 ? 0xfff6e4 : 0x3a6ad8, 0, cos(a) * 0.13 + 0.02 * cos(a + PI / 2) * -0, sin(a) * 0.33, { giro: [a, 0, 0] });
+        f.por(new T.TorusGeometry(r * 0.6, 0.008, 6, 36), 0xffffff, ...em(0.012), { giro: [a, 0, 0] });
+      }
+      f.cilindro(0.09, 0.07, 0.15, 0x5a62d0, 0.05, 0.42, 0.1, { giro: [0.25, 0, -0.2] }).cilindro(0.077, 0.077, 0.02, 0x2f3478, 0.067, 0.49, 0.118, { giro: [0.25, 0, -0.2] }).por(new T.TorusGeometry(0.05, 0.015, 8, 16), 0x5a62d0, 0.15, 0.44, 0.1);
+      f.de(METAL).osso([0.02, 0.44, 0.1], [-0.09, 0.66, 0.05], 0.008, 0.008, 0xd8dfe8).esfera(0.034, 0xd8dfe8, -0.1, 0.68, 0.045, { escala: [0.8, 1.3, 0.4] });
     });
     this.garfos = this.parte(1, this.dentro, 0, 0.36, 0.08, (f) => {
-      for (let i = 0; i < 26; i++) {
-        const v = 0.25 + (i % 4) * 0.36, h = (i * 2.399) % (PI * 2), n = new T.Vector3(Math.sin(v) * Math.cos(h), Math.cos(v), Math.sin(v) * Math.sin(h));
+      f.de(METAL); for (let i = 0; i < 26; i++) {
+        const v = 0.25 + (i % 4) * 0.36, h = (i * 2.399) % (PI * 2), n = new T.Vector3(sin(v) * cos(h), cos(v), sin(v) * sin(h));
         if (n.z < -0.75) continue;
-        const q = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), n));
-        const em = (y: number, x = 0) => new T.Vector3(x, y, 0).applyEuler(q).add(n.clone().multiplyScalar(0.3));
-        const giro: [number, number, number] = [q.x, q.y, q.z], cor = i % 3 ? 0xd8dfe8 : 0xf0cf70;
-        const c = em(0.12); f.cilindro(0.01, 0.014, 0.24, cor, c.x, c.y, c.z, { giro });
-        const p = em(0.25); f.caixa(0.062, 0.03, 0.014, cor, p.x, p.y, p.z, { giro, raio: 0 });
-        for (const x of [-0.024, 0, 0.024]) { const w = em(0.3, x); f.cilindro(0.004, 0.006, 0.09, cor, w.x, w.y, w.z, { giro }); }
+        const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), n), cor = i % 3 ? 0xd8dfe8 : 0xf0cf70, em = (y: number, x = 0): [number, number, number] => new T.Vector3(x, y, 0).applyQuaternion(q).add(n.clone().multiplyScalar(0.3)).toArray() as [number, number, number];
+        f.osso(em(0), em(0.21), 0.013, 0.008, cor).osso(em(0.2), em(0.245), 0.009, 0.02, cor).osso(em(0.25, -0.027), em(0.25, 0.027), 0.01, 0.01, cor);
+        for (const x of [-0.027, 0, 0.027]) f.osso(em(0.25, x), em(0.345, x * 0.92), 0.0065, 0.0028, cor);
       }
     });
-    this.frente = this.parte(2, this.dentro, 0, 0.27, -0.3, (f) => { f.esfera(0.21, 0xc98a5a, 0, 0, 0.05, { escala: [1, 0.95, 1.05] }).por(new T.ConeGeometry(0.12, 0.28, 16), 0xe0ab78, 0, -0.03, -0.24, { giro: [-PI / 2, 0, 0] }).esfera(0.042, 0x3a2430, 0, -0.02, -0.39); for (const d of [-1, 1]) f.esfera(0.065, 0xe58ab0, d * 0.15, 0.14, 0.02, { escala: [1, 1, 0.5] }); });
-    for (const d of [-1, 1]) this.olho(this.frente, d * 0.085, 0.055, -0.15, 0.03);
-    for (const [x, z] of [[-0.15, -0.2], [0.15, -0.2], [-0.15, 0.24], [0.15, 0.24]] as const) this.patas.push(this.parte(2, this.dentro, x, 0.14, z, (f) => { f.capsula(0.045, 0.08, 0xc98a5a, 0, -0.05, 0).esfera(0.055, 0xe0ab78, 0, -0.1, -0.03, { escala: [1, 0.6, 1.3] }); }));
+    this.frente = this.parte(2, this.dentro, 0, 0.27, -0.3, (f) => {
+      f.de(PELO, 0.04).esfera(0.2, B, 0, 0, 0.06, { escala: [1.02, 0.95, 1.05] }).osso([0, -0.02, -0.08], [0, -0.035, -0.34], 0.12, 0.03, K).esfera(0.09, K, 0.085, -0.055, -0.08, { k: 0.03 }).esfera(0.09, K, -0.085, -0.055, -0.08, { k: 0.03 });
+      for (const d of [-1, 1]) f.esfera(0.068, B, d * 0.15, 0.13, 0.03, { escala: [1, 1.05, 0.55], k: 0.02 }).esfera(0.046, 0xe58ab0, d * 0.152, 0.13, -0.008, { escala: [1, 1.05, 0.6], tira: true, k: 0.01 }).osso([d * 0.05, 0.125, -0.115], [d * 0.12, 0.12, -0.075], 0.02, 0.012, 0xa86a40, { k: 0.014 }).osso([0, -0.075, -0.33], [d * 0.05, -0.07, -0.24], 0.007, 0.006, 0x5a2a20, { tira: true, k: 0.005 });
+      // o topete, onde os garfos não chegam
+      for (let i = 0; i < 5; i++) f.osso([(i - 2) * 0.045, 0.16, 0.0], [(i - 2) * 0.06, 0.235, 0.06], 0.026, 0.006, 0x9a5f38, { k: 0.012 });
+      f.de(OLHO).esfera(0.04, 0x2a1820, 0, -0.022, -0.375, { escala: [1.1, 0.9, 0.9] });
+    });
+    for (const d of [-1, 1]) this.olho(this.frente, d * 0.085, 0.065, -0.135, 0.027);
+    for (const [x, z] of [[-0.15, -0.2], [0.15, -0.2], [-0.15, 0.24], [0.15, 0.24]] as const) this.patas.push(this.parte(2, this.dentro, x, 0.14, z, (f) => { f.de(PELO, 0.02).osso([0, 0.05, 0], [0, -0.08, 0], 0.06, 0.042, B).esfera(0.055, K, 0, -0.105, -0.025, { escala: [1, 0.6, 1.3] }); for (const t of [-1, 0, 1]) f.esfera(0.02, K, t * 0.028, -0.112, -0.085 + abs(t) * 0.012, { k: 0.006 }); }));
     this.grupo.scale.setScalar(1.35);
   }
   mover(o: RegrasDoOurico, dt: number): void {
@@ -370,24 +450,37 @@ export class Tartaruga extends Corpo {
   constructor() {
     super();
     const casco = this.parte(0, this.dentro, 0, 0.3, 0, (f) => {
-      f.cilindro(0.4, 0.56, 0.5, 0xc4623c, 0, 0.25, 0).cilindro(0.62, 0.62, 0.13, 0xd8764a, 0, 0.02, 0).cilindro(0.36, 0.36, 0.05, 0x5a3a28, 0, 0.5, 0);
-      // rachaduras, que lembram as placas de um casco
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * PI * 2; f.capsula(0.012, 0.36, 0x7a3520, Math.sin(a) * 0.49, 0.26, Math.cos(a) * 0.49, { giro: [-0.31 * Math.cos(a), 0, 0.31 * Math.sin(a)] }); }
-      for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2 + 0.26; f.esfera(0.035, 0xf0c890, Math.sin(a) * 0.625, 0.02, Math.cos(a) * 0.625); }
+      f.de(PEDRA).cilindro(0.4, 0.55, 0.48, 0xc4623c, 0, 0.26, 0).cilindro(0.43, 0.41, 0.075, 0xd8764a, 0, 0.485, 0).cilindro(0.61, 0.63, 0.12, 0xd8764a, 0, 0.02, 0);
+      // as placas de um casco, em relevo no barro
+      f.de(COURO, 0.014); for (let n = 0; n < 2; n++) for (let i = 0; i < 8; i++) { const a = ((i + n * 0.5) / 8) * PI * 2, y = 0.16 + n * 0.2, r = 0.515 - (y - 0.02) * 0.31; f.esfera(0.13 - n * 0.02, n ? 0xd8764a : 0xb8532f, sin(a) * r, y, cos(a) * r, { escala: [1.15, 0.78, 0.28], giro: [-0.3, a, 0] }); }
+      f.k0(0.006); for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2 + 0.17; f.esfera(0.032, i % 2 ? 0xf0c890 : 0xfff0d0, sin(a) * 0.625, 0.025, cos(a) * 0.625); }
+      f.de(PEDRA, 0.03).cilindro(0.37, 0.37, 0.05, 0x4a2e20, 0, 0.49, 0); for (let i = 0; i < 16; i++) f.esfera(0.045 + (i % 3) * 0.012, i % 4 ? 0x5a3a28 : 0x7a5a44, cos(i * 2.4) * 0.09 * Math.sqrt(i), 0.51, sin(i * 2.4) * 0.09 * Math.sqrt(i));
     });
-    const folhas = (viva: boolean) => this.parte(0, casco, 0, 0.52, 0, (f) => { for (let i = 0; i < (viva ? 15 : 5); i++) { const a = i * 2.4, abre = viva ? 0.25 + (i % 3) * 0.3 : 1; f.capsula(viva ? 0.055 : 0.016, viva ? 0.3 : 0.2, viva ? [0x4fae5c, 0x7ac86a, 0x3a9068][i % 3]! : 0x8a6a42, Math.cos(a) * 0.17, viva ? 0.17 : 0.07, Math.sin(a) * 0.17, { giro: [Math.sin(a) * abre, 0, -Math.cos(a) * abre], escala: [1, 1, 0.4] }); } if (viva) for (let i = 0; i < 3; i++) f.esfera(0.06, 0xf2708a, Math.cos(i * 2.1) * 0.16, 0.42, Math.sin(i * 2.1) * 0.16); });
+    const folhas = (viva: boolean) => this.parte(0, casco, 0, 0.52, 0, (f) => {
+      f.de(FOLHA, 0.008); for (let i = 0; i < (viva ? 17 : 6); i++) {
+        const a = i * 2.4, r = viva ? 0.16 + (i % 3) * 0.1 : 0.24, h = viva ? 0.42 - (i % 3) * 0.08 : 0.1, cor = viva ? [0x4fae5c, 0x7ac86a, 0x3a9068][i % 3]! : 0x8a6a42, em = (t: number): [number, number, number] => [cos(a) * (0.05 + r * t), Math.max(-0.01, h * sin(t * 2.2) / 0.9), sin(a) * (0.05 + r * t)];
+        for (let k = 0; k < 5; k++) f.osso(em(k / 5), em((k + 1) / 5), viva ? 0.014 + sin((k / 5) * PI) * 0.034 : 0.012, viva ? 0.014 + sin(((k + 1) / 5) * PI) * 0.034 : 0.01, cor);
+      }
+      // cada flor, com cinco pétalas
+      if (viva) for (let i = 0; i < 3; i++) { const x = cos(i * 2.1) * 0.16, z = sin(i * 2.1) * 0.16, y = 0.5 + i * 0.03; f.de(FOLHA).osso([x * 0.4, 0, z * 0.4], [x, y, z], 0.012, 0.009, 0x3a9068); f.de(PELE, 0.01); for (let k = 0; k < 5; k++) f.esfera(0.042, i % 2 ? 0xffa0b0 : 0xf2708a, x + cos(k * 1.257) * 0.045, y, z + sin(k * 1.257) * 0.045, { escala: [1, 0.5, 1] }); f.esfera(0.026, 0xf2d24a, x, y + 0.018, z); }
+    });
     this.seca = folhas(false); this.broto = folhas(true);
     this.cabeca = this.parte(1, this.dentro, 0, 0.42, -0.56, (f) => {
-      const p = [[0, -0.06, 0.12], [0, 0.02, -0.12], [0, 0.2, -0.22], [0, 0.36, -0.22]].map((v) => new T.Vector3(...v as [number, number, number]));
-      f.por(new T.TubeGeometry(new T.CatmullRomCurve3(p), 16, 0.05, 10), 0xc8973a, 0, 0, 0).esfera(0.13, 0xfff0c8, 0, 0.42, -0.24);
-      f.por(new T.CylinderGeometry(0.15, 0.27, 0.24, 24, 1, true), 0xf2b04a, 0, 0.55, -0.24).por(new T.CylinderGeometry(0.146, 0.266, 0.24, 24, 1, true).scale(-1, 1, 1), 0xfff0c8, 0, 0.55, -0.24).por(new T.TorusGeometry(0.27, 0.014, 8, 28), 0xd8584a, 0, 0.43, -0.24, { giro: [PI / 2, 0, 0] }).cilindro(0.15, 0.15, 0.012, 0xf2b04a, 0, 0.67, -0.24);
-      f.capsula(0.006, 0.12, 0xf4f0e6, 0.15, 0.36, -0.3).esfera(0.018, 0xd8584a, 0.15, 0.28, -0.3);
+      f.de(METAL, 0.012).membro([[0, -0.06, 0.16], [0, 0.02, -0.12], [0, 0.2, -0.22], [0, 0.34, -0.22]], (t) => 0.062 - t * 0.016, (t) => (Math.floor(t * 16) % 2 ? 0xc8973a : 0xe0b45a), 24);
+      f.de(PELE, 0.03).esfera(0.125, 0xfff0c8, 0, 0.42, -0.24, { escala: [1.02, 0.95, 1] }).esfera(0.06, 0xfff0c8, 0, 0.375, -0.335, { escala: [1.25, 0.72, 0.8] }); for (const d of [-1, 1]) f.esfera(0.035, 0xf0b088, d * 0.09, 0.375, -0.33, { tinge: true }).osso([0, 0.362, -0.385], [d * 0.05, 0.372, -0.36], 0.006, 0.005, 0x7a4a2a, { tira: true, k: 0.004 });
+      f.de(TECIDO).por(new T.CylinderGeometry(0.15, 0.27, 0.24, 40, 4, true), 0xf2b04a, 0, 0.55, -0.24).por(new T.CylinderGeometry(0.146, 0.266, 0.24, 40, 4, true).scale(-1, 1, 1), 0xfff0c8, 0, 0.55, -0.24).cilindro(0.15, 0.15, 0.012, 0xf2b04a, 0, 0.67, -0.24);
+      for (let i = 0; i < 20; i++) { const a = (i / 20) * PI * 2; f.osso([sin(a) * 0.152, 0.668, -0.24 + cos(a) * 0.152], [sin(a) * 0.272, 0.43, -0.24 + cos(a) * 0.272], 0.006, 0.006, 0xd8923a).esfera(0.017, 0xd8584a, sin(a) * 0.272, 0.41, -0.24 + cos(a) * 0.272, { escala: [1, 1.6, 1] }); }
+      f.por(new T.TorusGeometry(0.272, 0.013, 8, 40), 0xd8584a, 0, 0.43, -0.24, { giro: [PI / 2, 0, 0] }).por(new T.TorusGeometry(0.151, 0.01, 8, 32), 0xd8584a, 0, 0.67, -0.24, { giro: [PI / 2, 0, 0] });
+      f.de(METAL).capsula(0.006, 0.12, 0xf4f0e6, 0.15, 0.36, -0.3).esfera(0.018, 0xd8584a, 0.15, 0.28, -0.3).esfera(0.03, 0xe0b45a, 0, 0.695, -0.24);
     });
-    for (const d of [-1, 1]) this.olho(this.cabeca, d * 0.055, 0.4, -0.355, 0.026);
+    for (const d of [-1, 1]) this.olho(this.cabeca, d * 0.055, 0.405, -0.35, 0.024);
     this.clarao.position.set(0, 0.45, -0.26); this.brilho.position.set(0, 0.5, -0.4);
     this.cabeca.add(this.clarao, this.brilho);
-    this.parte(2, this.dentro, 0, 0.2, 0, (f) => { f.cilindro(0.5, 0.46, 0.14, 0x58b86a, 0, 0, 0).cilindro(0.3, 0.3, 0.04, 0x2a2a34, 0, -0.09, 0).por(new T.ConeGeometry(0.06, 0.22, 10), 0x86d88a, 0, 0, 0.6, { giro: [PI / 2, 0, 0] }); });
-    for (const [x, z] of [[-0.42, -0.34], [0.42, -0.34], [-0.42, 0.34], [0.42, 0.34]] as const) this.patas.push(this.parte(2, this.dentro, x, 0.2, z, (f) => { f.capsula(0.1, 0.1, 0x86d88a, x * 0.12, -0.08, 0, { giro: [0, 0, x * 0.6] }).cilindro(0.085, 0.085, 0.03, 0x2a2a34, x * 0.2, -0.18, 0); }));
+    this.parte(2, this.dentro, 0, 0.2, 0, (f) => { f.de(COURO, 0.03).cilindro(0.5, 0.44, 0.13, 0x58b86a, 0, 0, 0).osso([0, 0, 0.45], [0, -0.03, 0.72], 0.075, 0.012, 0x86d88a).esfera(0.13, 0x58b86a, 0, 0.0, -0.44, { escala: [1.1, 0.7, 1] }); f.de(METAL).cilindro(0.3, 0.3, 0.04, 0x2a2a34, 0, -0.085, 0); });
+    for (const [x, z] of [[-0.42, -0.34], [0.42, -0.34], [-0.42, 0.34], [0.42, 0.34]] as const) this.patas.push(this.parte(2, this.dentro, x, 0.2, z, (f) => {
+      const d = Math.sign(x); f.de(COURO, 0.025).osso([-d * 0.04, 0.03, 0], [d * 0.05, -0.1, 0], 0.095, 0.095, 0x86d88a).esfera(0.105, 0x86d88a, d * 0.07, -0.135, -0.02, { escala: [1, 0.55, 1.1] }); for (const t of [-1, 0, 1]) f.esfera(0.022, 0xf6f0de, d * 0.075 + t * 0.045, -0.15, -0.125 + abs(t) * 0.014, { k: 0.006 }); f.k0(0.006); for (let i = 0; i < 5; i++) f.esfera(0.026, 0x4fa060, d * (0.06 + (i % 2) * 0.05), 0.02 - i * 0.032, -0.07 + (i % 3) * 0.05, { escala: [1, 1, 1] });
+      f.de(METAL).cilindro(0.085, 0.085, 0.025, 0x2a2a34, x * 0.2, -0.185, 0);
+    }));
   }
   /** `respira`, de 0 a 1, é a luz que acende e apaga no ritmo de quem dorme. */
   mover(o: RegrasDaTartaruga, cuidado: ProgressoDaCasa, respira: number, dt: number, lugar?: { x: number; z: number; giro: number }): void {
