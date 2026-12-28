@@ -17,28 +17,17 @@
   <pre id="medidor" hidden></pre>
   <button id="capa" type="button">
     <span class="titulo">Outself</span>
-    <span class="sub">Protótipo, etapa 5</span>
+    <span class="sub">Protótipo, etapa 6</span>
     <span id="convite">Clique para começar</span>
     <span class="teclas"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar &emsp; <b>mouse</b> olhar &emsp; <kbd>E</kbd> interagir &emsp; <b>segurar o clique</b> observar &emsp; <kbd>Espaço</kbd> flutuar ou voar, quando aprender &emsp; <kbd>Esc</kbd> pausar</span>
     <span class="nota">Use fones. Há sustos leves, sem imagem repentina, perseguição e uma cena de sono em que o personagem perde o controle do corpo.</span>
   </button>
-  <nav id="noites" aria-label="Ir direto a uma noite">
-    <span>Ir direto à noite</span>
-    <button data-noite="primeira" type="button">1</button>
-    <button data-noite="segunda" type="button">2</button>
-    <button data-noite="terceira" type="button">3</button>
-    <button data-noite="quarta" type="button">4</button>
-    <button data-noite="quinta" type="button">5</button>
-    <button data-noite="sexta" type="button">6</button>
-    <button data-noite="setima" type="button">7</button>
-    <button data-noite="oitava" type="button">8</button>
-    <button data-noite="nona" type="button">9</button>
-  </nav>
+  <p id="dias" hidden></p>
+  <button id="recomecar" type="button" hidden>Começar uma nova história</button>
   <section id="fim" hidden>
     <h1 id="fim-titulo"></h1>
     <p id="fim-texto"></p>
     <button id="proxima" type="button"></button>
-    <button id="denovo" data-noite="primeira" type="button">Voltar à primeira noite</button>
   </section>
   <script type="module" src="/src/main.ts"></script>
 </body>

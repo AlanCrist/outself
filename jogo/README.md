@@ -8,7 +8,7 @@ Em Three.js com TypeScript, no navegador (D-37). O que ele testa está na [propo
 ./jogar.sh
 ```
 
-O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **segurar o botão do mouse** (ou Shift) observa, **Espaço** flutua e, mais tarde, voa (depois de aprender), **Esc** pausa e **F3** mostra a velocidade. Cada noite leva poucos minutos. O progresso fica gravado no navegador ao fim de cada noite, e a capa permite ir direto a qualquer noite.
+O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **segurar o botão do mouse** (ou Shift) observa, **Espaço** flutua e, mais tarde, voa (depois de aprender), **Esc** pausa e **F3** mostra a velocidade. Cada noite leva poucos minutos. O progresso fica gravado no navegador a cada escolha e ao acordar. A história só segue em frente (D-81): a capa oferece continuar ou começar uma nova.
 
 ## Etapas
 
@@ -17,8 +17,9 @@ O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **seg
 | 1. Quarto e primeira noite | Chegar, dormir, despertar no sonho, ver o próprio corpo, susto, acordar e desenhar | Jogada pelo autor |
 | 2. Rua e seres simples | Medo, observação e cor. Decide se a ideia funciona | Aprovada (D-54) |
 | 3. Dia, ser importante e flutuar | O trabalho às 18h02, um gesto no quarto, o cachorro-macaco, flutuar e um obstinado | Jogada pelo autor |
-| 4. A casa inteira | Sala e cozinha, acordado e no astral, o ouriço de louça, a tartaruga e o sono que fica leve | Em avaliação |
-| 5. Noites 5 a 9 | Dois sábados, o escritório, a cidade, os vizinhos, voar e o que não existe acordado | Em avaliação |
+| 4. A casa inteira | Sala e cozinha, acordado e no astral, o ouriço de louça, a tartaruga e o sono que fica leve | Jogada pelo autor |
+| 5. Noites 5 a 9 | Dois sábados, o escritório, a cidade, os vizinhos, voar e o que não existe acordado | Jogada pelo autor |
+| 6. Noite 10 | Sair por vontade própria, todos os lugares, a cena final e a história contínua | Em avaliação |
 
 ## Como o código se divide
 
@@ -30,6 +31,7 @@ O navegador abre sozinho. **WASD** anda, o **mouse** olha, **E** interage, **seg
   - `casa.ts`: a quarta noite. O ouriço, a tartaruga e o sono.
   - `plano.ts`: o que as noites 5 a 9 têm em comum: seres simples, seres importantes, passagens e medo.
   - `noites.ts`: o conteúdo de cada uma dessas noites.
+  - `fim.ts`: a noite 10.
 - `src/visual/`: desenha o estado das regras. Em `formas.ts`, a **tinta** vai de 0 (cinza) a 1 (cor plena): é a base da D-38. Na rua, a cor vem de **manchas** que crescem a partir de cada ser entendido.
 - `src/entrada.ts` e `src/som.ts`: teclado, mouse e sons sintéticos.
 - `src/jogo.ts`: liga as partes e conduz as cenas de câmera.
@@ -67,7 +69,7 @@ O cachorro-macaco dá pistas a quem o observa sem chegar perto demais: primeiro 
 
 ## A quarta noite
 
-**Contém tudo o que há para descobrir.** O que a construção definiu está na S-24, à espera da avaliação do autor.
+**Contém tudo o que há para descobrir.** O que a construção definiu está na S-24.
 
 Do trabalho, ele entra pela sala. Acordado, dá para olhar tudo, apagar o abajur e fazer um gesto: regar a planta ou um dos três do quarto.
 
@@ -86,7 +88,7 @@ O que foi reconhecido e cuidado fica para a noite seguinte. Se faltou cuidar de 
 
 ## As noites 5 a 9
 
-**Contém tudo o que há para descobrir.** O que a construção definiu está nas S-25 a S-30, à espera da avaliação do autor.
+**Contém tudo o que há para descobrir.** O que a construção definiu está nas S-25 a S-30.
 
 ### Quinta: o primeiro sábado
 
@@ -135,7 +137,18 @@ A mala e o mapa podem ser achados no sábado, acordado. Quem não os achou encon
 4. Lá, **não** segurar o botão: ele se esconde de quem o encara. Parado, a menos de nove metros, ele olha quatro vezes. O que vê muda com as atitudes do jogo inteiro.
 5. Atrás dele está a cama da primeira noite.
 
-O protótipo termina aqui.
+## A décima noite
+
+**Contém o final.** O que a construção definiu está na S-31, à espera da avaliação do autor.
+
+1. De dia, ir embora do trabalho e não abrir o computador em casa. Quem chega cansado tem uma noite comum e tenta de novo.
+2. Na cama, parado, segurar o botão e respirar até a luz sair do corpo.
+3. Reparar em quem está de pé ao lado da cama.
+4. Voar até os quatro pedaços e olhar cada hora daquela quinta-feira.
+5. Pegar uma das quatro coisas, o casaco, a mala, o telefone ou o vaso, e pô-la no caminho das mãos dele. Só se leva uma.
+6. Quando todos vierem, voltar à cama.
+
+Na última manhã, o quarto mostra as atitudes mais frequentes e a coisa escolhida. A história termina ao sair pela porta.
 
 ## Conferir
 
@@ -143,9 +156,13 @@ O protótipo termina aqui.
 npm run build                    # tipos e versão publicável
 npm test                         # regras
 npm run test:navegador           # joga a noite no Chrome, com fotos em testes/saida/
-npm run test:navegador rua       # só uma parte: noite, astral, manha, rua, seres, cor, medo, dia, bicho, mira, alto, obstinado, casa, ourico, tartaruga, repouso, sabado, sabados, escritorio, arquivo, cidade, vizinhos, andorinha, voo ou sem
+npm run test:navegador rua       # só uma parte: noite, astral, manha, rua, seres, cor, medo, dia, bicho, mira, alto, obstinado, casa, ourico, tartaruga, repouso, sabado, sabados, escritorio, arquivo, cidade, vizinhos, andorinha, voo, sem, induzir, ultima, manhas ou historia
 npm run test:vozes               # mede volume e timbre das vozes dos seres
 npm run medir                    # quadros por segundo, com a placa de vídeo livre
+node testes/desenho.mjs 1        # a cena de desenhar em metade das noites (a outra metade: 2)
+node testes/entradas.mjs         # quanto a imagem para ao entrar em cada lugar
 ```
 
 É preciso o Node 24 (`nvm use`).
+
+Para rever uma noite sem mexer no progresso gravado, abra o endereço com `?noite=10` no fim (ou outro número). Só funciona na versão de desenvolvimento.

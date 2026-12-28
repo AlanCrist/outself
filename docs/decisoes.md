@@ -84,3 +84,4 @@ Somente decisões do autor. Sugestões sem aprovação ficam em [do-estudo-ao-jo
 | D-78 | Para ajudar alguém a despertar, o jogador observa o gesto, acha na casa algo que a pessoa deixou de lado e o põe no caminho dela. Ela para, olha e escolhe | Entrevista 9 |
 | D-79 | Quem desperta volta para o corpo e dorme de verdade. No dia seguinte, há um sinal pequeno. Nem todas mudam, e isso não é falha do jogador | Entrevista 9 |
 | D-80 | São três casas, opcionais, da noite 7 em diante. Contam para a atitude de reparar (D-68), e quem despertou aparece na cena final | Entrevista 9 |
+| D-81 | A história é contínua: não se volta a uma noite nem se refaz uma escolha, só se continua | Avaliação das noites 4 a 9 |

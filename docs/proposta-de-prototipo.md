@@ -18,7 +18,7 @@ O cordão, o acordar por medo e os desenhos na parede do quarto entram desde a n
 
 ## O que fica de fora
 
-Final e induzir a saída; seres hostis elaborados; música definitiva. O trabalho, a cidade, o lugar que não existe, os fins de semana, voar e atravessar paredes estavam fora no início e entraram na etapa 5.
+Seres hostis elaborados; música definitiva. O trabalho, a cidade, o lugar que não existe, os fins de semana, voar e atravessar paredes estavam fora no início e entraram na etapa 5; induzir a saída e o final, na etapa 6.
 
 ## Etapas
 
@@ -86,6 +86,39 @@ As sugestões abaixo são o que as decisões não diziam. **Todas esperam a aval
 **S-30, regras comuns:** nestas noites, os seres simples continuam a assustar, mas quem mostra uma lembrança ao ser importante sente menos medo dos outros. Se ele acorda antes do fim, a noite recomeça no mesmo lugar, com o que já foi entendido.
 
 **Ainda sem resposta:** o que se verificou foi que as noites podem ser concluídas. Se as pistas bastam para quem não as conhece, só jogando se sabe.
+
+## Avaliação das noites 4 a 9
+
+**Autor, em 28/12/2026:** jogou todas, e a história está legal. Pediu a noite 10 e estes ajustes:
+
+| O que o autor notou | Causa | O que mudou |
+|---|---|---|
+| Algumas noites travam na hora de desenhar | Da noite 5 em diante, a parede da cama não respondia. Sem nada novo a desenhar, a cena ficava vazia | As duas paredes respondem, sempre há um desenho, e a cena sempre termina |
+| Na cidade, as casas visitadas não se iluminam em volta | A cor só vinha dos seres, e os vizinhos não são seres | A sala acende, e a fachada, a calçada e as casas ao lado ganham cor |
+| Às vezes, pula alguns dias | Os nomes dos dias eram fixos e não formavam um calendário | S-32 |
+| Dava para voltar entre as decisões | A capa deixava escolher a noite | D-81 e S-33 |
+| A girafa foi vista, mas não ficou registrada | Acordar antes do fim apagava o que estava pela metade, contra a D-19 | O que foi entendido em parte fica, a girafa assusta menos e ganha um desenho |
+
+## Etapa 6: a noite 10 e a história contínua
+
+Construída a pedido do autor. Segue as D-46, D-69, D-72, D-78 e D-81. **As sugestões abaixo esperam a avaliação do autor.**
+
+**S-31, noite 10, todos os lugares:**
+
+- Sair por vontade própria pede chegar descansado: quem fica no trabalho até tarde, ou abre o computador em casa, tem uma noite comum e tenta de novo no dia seguinte.
+- Na cama, induz-se a saída parado, com a respiração. Nada persegue, e não há medo.
+- Lá fora está o quarto, solto, e quatro horas da primeira quinta-feira: 18h02, 22h10, 22h50 e 23h20. Ao lado da cama, ele mesmo repete o gesto no automático.
+- Vistas as quatro horas, leva-se a ele uma coisa que ficou de lado: o casaco, a mala, o telefone ou o vaso. Cada uma é uma atitude (D-68), e nenhuma é a certa.
+- Todos os seres entendidos vêm para perto da cama. Volta-se ao corpo quando se quiser.
+- A cena final é a mesma manhã para todos. A planta, o relógio, a mala, a janela e quem está à porta mudam com as atitudes. O jogo termina ao sair pela porta.
+
+**S-32, calendário:** as noites seguem uma semana de verdade, da primeira quinta-feira em diante. Quando há dias sem projeção (D-20), uma tela curta os mostra, um a um.
+
+**S-33, gravação:** cada escolha do dia é gravada na hora, sem opção de desfazer. A capa só oferece continuar, ou começar uma nova história, com confirmação, porque isso apaga a atual.
+
+## Depois do protótipo
+
+O autor já definiu a etapa seguinte: melhorar a qualidade dos personagens e dos ambientes. A Umbra e o menu de acessibilidade continuam por construir.
 
 ## Primeiro ser importante (D-48)
 

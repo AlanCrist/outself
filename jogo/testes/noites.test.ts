@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { encosta, type Ponto } from '../src/regras/geometria';
 import { flutuar, mover, novoCorpo, RAIO, rapidez, voar } from '../src/regras/movimento';
-import { capitulo, giroPara, Noite, type Progresso } from '../src/regras/noite';
+import { CENTRO, HORAS, UltimaNoite } from '../src/regras/fim';
+import { capitulo, FOLEGO, giroPara, Noite, nomeDoDia, proximoDia, type Progresso } from '../src/regras/noite';
 import { ANEIS, CAMA_DO_FIM, CHAO_DO_DESTINO, Cidade, criarPlano, DESTINOS, Escritorio, NoiteDoSabado, PEDACOS, POLVO, SemLugar, TELHADOS, VIZINHOS } from '../src/regras/noites';
 import { MEIO, type Atitudes, type Contexto, type Plano, type Sabado } from '../src/regras/plano';
 import { SEM_DIA } from '../src/regras/terceira';
@@ -186,6 +187,57 @@ describe('noite 9: o que não existe acordado', () => {
   });
 });
 
+describe('noite 10: a última', () => {
+  const voa = (r: Robo<UltimaNoite>, p: { x: number; y: number; z: number }, perto = 1.2) => r.ate(() => Math.abs(r.corpo.y - p.y) < 0.06 && r.longe(p) < perto, () => { const d = r.longe(p); const alto = p.y + (d > 6 ? 3 : 1); if (d > 1) r.passo(undefined, { x: p.x, y: alto, z: p.z }, false, true); else { r.corpo.vx *= 0.8; r.corpo.vz *= 0.8; r.passo(undefined, p); } }, 60);
+  it.each(HORAS.map((h) => h.id))('ver as quatro horas, levar uma coisa e voltar: %s', (id) => {
+    const r = new Robo(new UltimaNoite(ctx({ seres: ['urso', 'peixe', 'girafa', 'coruja', 'baleia'] })));
+    r.ir({ x: 1.4, z: -0.6 }, 0.4); r.usar('gesto');
+    for (const h of HORAS) { expect(voa(r, { x: h.x, y: h.y, z: h.z + 0.6 }), h.id).toBe(true); r.usar(`ver:${h.id}`); expect(r.plano.acoes(r.corpo).some((a) => a.id === 'por')).toBe(false); }
+    const h = HORAS.find((x) => x.id === id)!;
+    expect(voa(r, { x: h.x, y: h.y, z: h.z + 0.6 })).toBe(true); r.ir({ x: h.x + 1.1, z: h.z + 0.6 }, 0.3); r.usar(`pegar:${id}`);
+    expect(voa(r, { x: 1.4, y: CENTRO.y, z: 0.2 })).toBe(true); r.ir({ x: 1.4, z: -0.5 }, 0.3); r.usar('por');
+    expect(r.plano.escolha).toBe(id);
+    r.ate(() => false, () => r.passo(), 12); r.ir({ x: 0.2, z: -0.5 }, 0.3); r.usar('voltar'); r.acabar();
+    expect(r.falas.at(-1)).toBe('E agora?'); expect(r.medoMaximo).toBeLessThan(0.1); tempo(id, r);
+  });
+  it('quem cai volta para a cama', () => { const r = new Robo(new UltimaNoite(ctx())); r.corpo.x = 8; r.corpo.z = 12; r.ate(() => false, () => r.passo(), 8); expect(r.corpo.y).toBe(CENTRO.y); });
+});
+
+describe('uma história só, para a frente', () => {
+  const todos = { garca: 1, caracol: 1, gato: 1, mariposa: 1 };
+  const base: Progresso = { noite: 5, seres: todos, atendeu: true, feitas: 4, habito: 0, partes: ['cachorro', 'macaco', 'guardachuva'], casa: { regou: true, apagou: true } };
+  const passar = (n: Noite, s: number, respira = false) => { const c = novoCorpo({ x: 0, z: 0 }); for (let i = 0; i < s * 60; i++) n.avancar(DT, false, { corpo: c, rapidez: 0, giro: 0, camera: { x: 0, z: 2 }, observando: respira && Math.sin((n.tempo / FOLEGO) * Math.PI * 2) > 0 }); };
+  it('os dias que passam aparecem, e o calendário nunca salta calado', () => {
+    let data = 0; const dias = [nomeDoDia(0)];
+    for (const cap of [2, 3, 4, 5, 6, 7, 8, 9, 10]) { data = proximoDia(data, cap); dias.push(nomeDoDia(data)); }
+    expect(dias).toEqual(['Quinta-feira', 'Sexta-feira', 'Segunda-feira', 'Terça-feira', 'Sábado', 'Segunda-feira', 'Terça-feira', 'Sábado', 'Segunda-feira', 'Terça-feira']);
+    const n = new Noite(5, todos, { ...base, data: 5 });
+    expect(n.fase).toBe('dias'); expect(n.passaram).toEqual(['Quarta-feira', 'Quinta-feira', 'Sexta-feira']);
+    passar(n, 5.6); expect(n.fase).toBe('sabado'); expect(n.fala).toContain('Sábado');
+    // um dia repetido também anda: do sábado que não acabou, ao sábado seguinte
+    const m = new Noite(6, todos, { ...base, data: 9 }); expect(m.passaram).toHaveLength(6); expect(m.data).toBe(16);
+    // de um dia para o outro, sem passagem
+    expect(new Noite(7, todos, { ...base, feitas: 6, data: 11 }).fase).toBe('trabalho');
+  });
+  it('a escolha do dia não se desfaz ao fechar o jogo', () => {
+    const n = new Noite(6, todos, { ...base, feitas: 5, data: 9 }); passar(n, 4);
+    n.usar(n.alvo({ x: 0, z: 2.6 }, Math.PI)!); expect(n.marca).toBe(1);
+    const p = JSON.parse(JSON.stringify(n.agora)) as Progresso, m = new Noite(p.noite, p.seres, p);
+    expect([m.fase, m.trabalho, m.data, m.numero]).toEqual(['chegada', 'sair', n.data, 6]); expect(m.passaram).toHaveLength(0);
+  });
+  it('cansado, a noite é comum; descansado, a respiração leva para fora, e tudo acaba na última manhã', () => {
+    const c = new Noite(10, todos, { ...base, feitas: 9, data: 18 }); c.trabalho = 'ficar'; c.fase = 'deitando'; passar(c, 19);
+    expect([c.fase, c.comum, c.concluiu]).toEqual(['fim', true, false]); expect(capitulo(c.progresso)).toBe(10);
+    const n = new Noite(10, todos, { ...base, feitas: 9, data: 18 }); n.trabalho = 'sair'; n.fase = 'deitando'; passar(n, 5.1); expect(n.fase).toBe('induzir');
+    let s = 0; while ((n.fase as string) === 'induzir' && s < 60) { passar(n, 1, true); s++; } expect(n.fase).toBe('astral'); expect(s).toBeLessThan(30);
+    n.usar(n.alvo({ x: -2.2, z: 0.35 }, Math.PI / 2)!); passar(n, 1.6); expect(n.plano!.nome).toBe('todos');
+    (n.plano as UltimaNoite).escolha = 'cuidar'; n.plano!.terminou = true; passar(n, 3.2); expect(n.fase).toBe('final'); expect(n.forte('cuidar')).toBe(true);
+    const p = JSON.parse(JSON.stringify(n.progresso)) as Progresso; expect(p.terminou).toBe(true); expect(new Noite(p.noite, p.seres, p).fase).toBe('final');
+    n.usar(n.alvo({ x: -2.2, z: 0.35 }, Math.PI / 2)!); passar(n, 9.4); expect(n.fase).toBe('final'); expect(n.desenhando).toBe(false);
+    n.usar(n.alvo({ x: 1.5, z: 2.4 }, Math.PI)!); passar(n, 5.1); expect(n.fase).toBe('fim');
+  });
+});
+
 describe('o fluxo das noites 5 a 9', () => {
   const base: Partial<Progresso> = { atendeu: true, feitas: 4, partes: ['cachorro', 'macaco', 'guardachuva'], habito: 0, casa: { regou: true, apagou: true } };
   const todos = { garca: 1, caracol: 1, gato: 1, mariposa: 1 };
@@ -196,6 +248,7 @@ describe('o fluxo das noites 5 a 9', () => {
     for (const cap of [5, 6, 7, 8, 9]) {
       expect(capitulo(p)).toBe(cap);
       const n = new Noite(p.noite, p.seres, p);
+      if (n.fase === 'dias') passar(n, 3 + n.passaram.length);
       if (cap === 5 || cap === 8) { expect(n.fase).toBe('sabado'); expect(n.lugar).toBe('casa'); if (cap === 5) usar(n, -3.4, -1.1, Math.PI / 2, 'descansar'); else usar(n, -4, 1.4, Math.PI / 2, 'sair'); passar(n, 6.2); }
       else { expect(n.fase).toBe('trabalho'); usar(n, 0, 2.6, Math.PI, 'elevador'); passar(n, 4.4); }
       expect(n.fase).toBe('chegada');
@@ -228,5 +281,21 @@ describe('o fluxo das noites 5 a 9', () => {
     for (let i = 0; i < 2; i++) { const n = new Noite(p.noite, p.seres, p); usar(n, 0, 2.6, Math.PI, 'elevador'); passar(n, 4.4); usar(n, -0.5, -1.3, 0, 'telefone'); usar(n, -1, -0.4, Math.PI / 4, 'cama'); passar(n, 5.2); usar(n, 1.4, 2.4, Math.PI, 'porta'); passar(n, 1.6); n.plano!.medo = 1; passar(n, 0.1); p = n.progresso; }
     expect(p.atitudes!.parar).toBeGreaterThan(0.5); expect(p.atitudes!.reparar).toBeGreaterThan(0.5); expect(p.atitudes!.tentar).toBeLessThan(0.5);
   });
-  it('cada número leva à sua noite', () => { for (const c of [6, 7, 8, 9]) expect(criarPlano(c, ctx(), []).nome).toBeTruthy(); });
+  it('o que se viu pela metade fica para a noite seguinte', () => {
+    const n = new Noite(6, todos, { ...base, feitas: 5 });
+    usar(n, 0, 2.6, Math.PI, 'elevador'); passar(n, 4.4); usar(n, -1, -0.4, Math.PI / 4, 'cama'); passar(n, 5.2); usar(n, 1.4, 2.4, Math.PI, 'porta'); passar(n, 1.6);
+    const girafa = n.plano!.seres.find((x) => x.id === 'girafa')!, peixe = n.plano!.seres.find((x) => x.id === 'peixe')!;
+    girafa.entendimento = 0.7; peixe.entendimento = 1; n.usar({ id: 'acordar', x: 0, z: 0, raio: 1, acao: '', fala: '' }); passar(n, 3.4);
+    expect(n.novos).toContain('peixe');
+    const p = JSON.parse(JSON.stringify(n.progresso)) as Progresso, m = new Noite(p.noite, p.seres, p);
+    usar(m, 0, 2.6, Math.PI, 'elevador'); passar(m, 4.4); usar(m, -1, -0.4, Math.PI / 4, 'cama'); passar(m, 5.2); usar(m, 1.4, 2.4, Math.PI, 'porta'); passar(m, 1.6);
+    expect(m.plano!.seres.find((x) => x.id === 'girafa')!.entendimento).toBeCloseTo(2 / 3); expect(m.plano!.seres.find((x) => x.id === 'peixe')!.entendido).toBe(true);
+  });
+  it('desenhar sempre termina a noite', () => {
+    for (const cap of [5, 6, 7, 8, 9]) for (const [x, z, giro] of [[-2.2, 0.35, Math.PI / 2], [-0.55, -0.95, 0.5]] as const) {
+      const n = new Noite(cap, todos, { ...base, feitas: cap - 1 }); n.sabado = 'descansar'; n.trabalho = 'sair'; n.fase = 'manha'; passar(n, 3);
+      usar(n, x, z, giro, 'parede'); passar(n, 9.4); expect(n.fase).toBe('fim');
+    }
+  });
+  it('cada número leva à sua noite', () => { for (const c of [6, 7, 8, 9, 10]) expect(criarPlano(c, ctx(), []).nome).toBeTruthy(); });
 });

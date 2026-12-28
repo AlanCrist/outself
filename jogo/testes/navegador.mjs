@@ -3,7 +3,8 @@
 // `rua` (a segunda noite até o primeiro ser), `seres` (os outros três), `cor` (a rua inteira, o bicho e a parede) `medo` (o medo vence e o cordão puxa),
 // `dia` (o trabalho e o quarto da terceira noite), `bicho` (as três partes e flutuar), `mira` (o cachorro, sem corrigir a mira), `alto` (as ilhas e o telefone) `obstinado`,
 // `casa` (a quarta noite, acordado: chegar, regar e apagar), `ourico` (a cozinha no astral), `tartaruga` (as três partes) `repouso` (a última cena).
-// Noites 5 a 9: `sabado` (o dia e a parede oeste), `sabados` (os quatro lugares), `escritorio`, `arquivo`, `cidade`, `vizinhos`, `andorinha`, `voo` (os três destinos) ou `sem`. A velocidade se mede em medir.mjs.
+// Noites 5 a 9: `sabado` (o dia e a parede oeste), `sabados` (os quatro lugares), `escritorio`, `arquivo`, `cidade`, `vizinhos`, `andorinha`, `voo` (os três destinos) `sem`.
+// Noite 10: `induzir`, `ultima`, `manhas` (a cena final com outras atitudes) ou `historia` (gravar e recomeçar). A velocidade se mede em medir.mjs.
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
@@ -81,8 +82,9 @@ try {
   await ate('fim', 15000); await espera(500); await foto('15-fim');
   confere('a tela final solta o mouse', !(await p.evaluate(() => astral.entrada.ativa)));
   await espera(1500);
-  await p.click('#denovo'); await espera(700);
-  confere('dá para jogar de novo', (await fase()) === 'chegada' && (await p.evaluate(() => astral.entrada.ativa)));
+  confere('não há volta a noites passadas', !(await p.$('[data-noite]')) && !(await p.$('#denovo')));
+  await p.click('#proxima'); await espera(700);
+  confere('só dá para continuar', (await fase()) === 'chegada' && (await p.evaluate(() => astral.jogo.noite.numero)) === 2 && (await p.evaluate(() => astral.entrada.ativa)));
   }
   // a segunda noite
   const olhaPara = (id) => p.evaluate((id) => { const j = astral.jogo, s = j.noite.rua.seres.find((s) => s.id === id) ?? j.noite.rua.bicho; const c = j.olho.camera.position; if (Math.hypot(c.x - j.corpo.x, c.z - j.corpo.z) > 3) c.set(j.corpo.x, 1.6, j.corpo.z); j.olho.giro = Math.atan2(c.x - s.x, c.z - s.z); }, id);
@@ -289,8 +291,8 @@ try {
     await no(0.6, 0, -16.6, 0.1, -0.15); await espera(2500); await foto('106-deitar'); await p.keyboard.press('KeyE'); await espera(3000); await foto('107-pista');
     await ate('manha', 20000); await espera(2400); await poe(-1.9, 0.4, Math.PI / 2); await espera(500); await foto('108-parede-oeste'); await p.keyboard.press('KeyE');
     await p.waitForFunction(() => astral.jogo.noite.desenho > 0.98, { timeout: 12000 }); await espera(300); await foto('109-desenho-do-urso');
-    await ate('fim', 15000); await espera(500); await foto('110-fim'); confere('a próxima é a sexta', (await p.$eval('#proxima', (e) => e.textContent)) === 'Ir para a sexta noite');
-    await espera(1500); await p.click('#proxima'); await espera(600); confere('a sexta começa no trabalho', (await p.evaluate(() => [astral.jogo.noite.capitulo, astral.jogo.noite.fase].join())) === '6,trabalho');
+    await ate('fim', 15000); await espera(500); await foto('110-fim'); confere('o botão continua', (await p.$eval('#proxima', (e) => e.textContent)) === 'Continuar');
+    await espera(1500); await p.click('#proxima'); await espera(1600); await foto('111-dias'); confere('o domingo aparece', (await p.$eval('#dias', (e) => e.textContent)).startsWith('Domingo')); await ate('trabalho', 6000); confere('a sexta começa no trabalho', (await p.evaluate(() => [astral.jogo.noite.capitulo, astral.jogo.noite.fase].join())) === '6,trabalho');
   }
   if (roda('sabados')) for (const [i, [tipo, dist]] of [['descansar', 5], ['sair', 4], ['ver', 4], ['trabalhar', 4]].entries()) {
     await entra(5, { sabado: tipo, trabalho: tipo === 'trabalhar' ? 'ficar' : undefined, gesto: tipo === 'trabalhar' ? 'computador' : undefined }); await no(0, 0, 3, 0, -0.06); await espera(700); await foto(`11${i}-${tipo}`);
@@ -349,6 +351,34 @@ try {
     while (!chegou && Date.now() < fim) { chegou = await plano(() => { const j = astral.jogo, q = j.noite.plano, c = j.corpo, A = [[0, 14], [5.48, 16.99]], n = q.anel, a = n < 9 ? { x: Math.sin(n * 0.9) * 7, y: 14 + Math.sin(n * 0.7) * 4 + n * 0.5 - 1, z: -58 - n * 11.5 } : { x: 0, y: 17.6, z: -170 }; const d = Math.hypot(a.x - c.x, a.z - c.z); j.olho.giro = Math.atan2(c.x - a.x, c.z - a.z); j.olho.inclinacao = Math.max(-0.7, Math.min(0.6, Math.atan2(a.y - c.y, d) - 0.16)); return n >= 9 && d < 5; }); await espera(50); if (i === 0 && (await plano(() => astral.jogo.noite.plano.anel)) === 3) await foto('170-aneis'); }
     await p.keyboard.up('Space'); confere(`voa até: ${d}`, chegou); await espera(2600); await plano(() => { astral.jogo.olho.giro = 0; astral.jogo.olho.inclinacao = 0; }); await espera(500); await foto(`171-${d}`);
     confere(`pousa: ${d}`, await plano(() => Math.abs(astral.jogo.corpo.y - 16) < 0.1)); if (i === 2) { await plano(() => { astral.jogo.corpo.z = -170; }); await espera(300); await p.keyboard.press('KeyE'); await espera(11500); await foto('172-pergunta'); await ate('manha', 25000); }
+  }
+  if (roda('ultima')) {
+    await entra(10, { conhecidos: ['urso', 'peixe', 'girafa', 'polvo', 'coruja', 'baleia', 'andorinha', 'espelho'], atitudes: { cuidar: 0.7, reparar: 0.7, parar: 0.7, tentar: 0.7 } }); await foto('200-todos');
+    await no(1.4, 8, 0.4, 0, -0.1); await espera(500); await foto('201-gesto'); await p.keyboard.press('KeyE'); await espera(300); confere('repara no gesto', await plano(() => astral.jogo.noite.plano.reparou));
+    for (const [i, [id, x, y, z]] of [['parar', 17, 9, -8], ['tentar', 9.5, 12, -25], ['reparar', -9.5, 12, -25], ['cuidar', -17, 9, -8]].entries()) { await no(x, y, z + 1.4, 0, -0.08); await espera(1100); await foto(`20${2 + i}-${id}`); await p.keyboard.press('KeyE'); await espera(200); }
+    confere('viu as quatro horas', (await plano(() => astral.jogo.noite.plano.vistas.size)) === 4);
+    await no(-16.1, 9, -7.2, -0.7, -0.1); await espera(400); await p.keyboard.press('KeyE'); await espera(500); await foto('206-leva'); confere('leva o vaso', (await plano(() => astral.jogo.noite.plano.leva)) === 'cuidar');
+    await no(1.4, 8, -0.4, 0, -0.12); await espera(700); await p.keyboard.press('KeyE'); await espera(2200); await foto('207-larga'); await no(1.6, 8, 2.6, 0.35, 0.02); await espera(11500); await foto('208-todos-vieram');
+    await no(0.2, 8, -0.4, 0.9, -0.2); await espera(300); await p.keyboard.press('KeyE'); await ate('final', 25000); await espera(3200); await foto('210-final'); await poe(0.6, 0.6, -2.4); await espera(700); await foto('211-final-porta');
+    await poe(-1.6, 0.5, Math.PI / 2); await espera(400); await p.keyboard.press('KeyE'); await espera(6500); await foto('212-desenho'); await p.waitForFunction(() => !astral.jogo.noite.desenhando, { timeout: 9000 }); confere('desenha e continua na manhã', (await fase()) === 'final');
+    await poe(1.5, 2.3, Math.PI); await espera(1500); await p.keyboard.press('KeyE'); await ate('fim', 9000); await espera(500); await foto('213-fim'); confere('a história acaba', (await p.$eval('#fim-titulo', (e) => e.textContent)) === 'Outself');
+  }
+  if (roda('manhas')) for (const [i, a] of [{ cuidar: 0, reparar: 0, parar: 0, tentar: 0 }, { cuidar: 1, reparar: 0, parar: 1, tentar: 0 }].entries()) {
+    await p.evaluate((a) => astral.jogo.comecar(10, { garca: 1, caracol: 1, gato: 1, mariposa: 1 }, { feitas: 10, atendeu: true, data: 19, terminou: true, atitudes: a, despertos: ['v1'], conhecidos: ['urso', 'peixe'] }), a); await espera(3500); await foto(`22${i}-manha`); await poe(0.4, 0.2, -2.3); await espera(600); await foto(`22${i}-manha-porta`); await poe(1.6, 1.2, -0.6); await espera(600); await foto(`22${i}-manha-planta`);
+  }
+  if (roda('induzir')) {
+    for (const trabalho of ['ficar', 'sair']) {
+      await p.evaluate((TUDO, t) => { document.getElementById('fim').hidden = true; const j = astral.jogo; j.comecar(10, { garca: 1, caracol: 1, gato: 1, mariposa: 1 }, { ...TUDO, feitas: 9, data: 18 }); j.noite.trabalho = t; j.noite.fase = 'deitando'; j.noite.tempo = 4.5; }, TUDO, trabalho); await ate('induzir'); await espera(3200); await foto(`230-induzir-${trabalho}`);
+      if (trabalho === 'sair') { const fim = Date.now() + 45000; let preso = false; while (Date.now() < fim && (await fase()) === 'induzir') { const cresce = await p.evaluate(() => Math.sin((astral.jogo.noite.tempo / 5.4) * Math.PI * 2) > 0); if (cresce !== preso) { preso = cresce; await (preso ? p.mouse.down() : p.mouse.up()); } await espera(60); } await p.mouse.up(); confere('respirar leva para fora', (await fase()) === 'astral'); await espera(3200); await foto('232-fora'); }
+      else { await ate('fim', 18000); await espera(500); await foto('231-comum'); confere('cansado, a noite é comum', (await p.$eval('#fim-titulo', (e) => e.textContent)) === 'Uma noite comum'); await p.click('#proxima'); await espera(600); }
+    }
+  }
+  if (roda('historia')) {
+    const le = () => p.evaluate(() => JSON.parse(localStorage.getItem('outself')));
+    await p.evaluate((TUDO) => astral.jogo.comecar(6, { garca: 1, caracol: 1, gato: 1, mariposa: 1 }, { ...TUDO, feitas: 5, data: 9 }), TUDO); await ate('trabalho', 6000); await poe(0, 2.4, Math.PI); await espera(400); await p.keyboard.press('KeyE'); await espera(300);
+    confere('a escolha é gravada na hora', (await le())?.hoje?.trabalho === 'sair');
+    await p.reload({ waitUntil: 'load' }); await p.waitForFunction('window.astral'); await espera(500); await foto('240-capa'); confere('ao voltar, a escolha está feita', (await p.evaluate(() => [astral.jogo.noite.fase, astral.jogo.noite.trabalho].join())) === 'chegada,sair');
+    await p.click('#recomecar'); await espera(200); await foto('241-certeza'); confere('recomeçar pede confirmação', !!(await le())); await p.click('#recomecar'); await espera(500); confere('e só então apaga', !(await le()) && (await p.evaluate(() => astral.jogo.noite.numero)) === 1);
   }
   if (roda('sem')) {
     await entra(9, { atitudes: { cuidar: 1, reparar: 1, parar: 0, tentar: 0.7 } }); await foto('180-sem-lugar'); await no(0, 1, 2, 0, 0.12); await espera(600); await foto('181-pedacos');

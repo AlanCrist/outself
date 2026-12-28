@@ -1,15 +1,16 @@
 import type { Ponto } from './geometria';
 import { Casa, type ProgressoDaCasa } from './casa';
 import { ABAJUR, CABECA, CABINE, COLEGA, ELEVADOR, IMA, MESAS_DO_ESCRITORIO, NA_CASA, PORTA, PORTA_DA_RUA, PORTA_DE_ENTRADA, PORTA_DO_QUARTO, SONHO, VASO } from './lugares';
+import type { Escolha, UltimaNoite } from './fim';
 import { criarPlano } from './noites';
 import { MEIO, type Atitudes, type Plano, type Sabado } from './plano';
 import { novoCorpo, type Corpo } from './movimento';
 import { Rua, type NomeDoSer, type Olhar } from './rua';
 import { LEMBRAVEIS, type Gesto, type Origem, type Trabalho } from './terceira';
 
-export type Fase = 'trabalho' | 'saindo' | 'ligacao' | 'chegada' | 'deitando' | 'sonho' | 'lucidez' | 'astral' | 'susto' | 'rua' | 'puxado' | 'volta' | 'manha' | 'fim' | 'entrada' | 'casa' | 'repouso' | 'sabado' | 'passeio' | 'atravessa' | 'plano';
+export type Fase = 'trabalho' | 'saindo' | 'ligacao' | 'chegada' | 'deitando' | 'sonho' | 'lucidez' | 'astral' | 'susto' | 'rua' | 'puxado' | 'volta' | 'manha' | 'fim' | 'entrada' | 'casa' | 'repouso' | 'sabado' | 'passeio' | 'atravessa' | 'plano' | 'dias' | 'induzir' | 'final' | 'partida';
 /** Os desenhos das noites 5 a 9: um por noite. */
-export type DesenhoNovo = 'urso' | 'pato' | 'raposa' | 'corvo' | 'polvo' | 'coruja' | 'andorinha' | 'espelho';
+export type DesenhoNovo = 'urso' | 'pato' | 'raposa' | 'corvo' | 'polvo' | 'coruja' | 'andorinha' | 'espelho' | 'voce' | 'peixe' | 'girafa' | 'baleia';
 export type Alvo = 'computador' | 'janela' | 'gancho' | 'cama' | 'camaDoSonho' | 'parede' | 'bolsa' | 'telefone' | 'porta' | 'corpo' | 'casa' | 'mesa' | 'colega' | 'elevador' | 'cabine' | (string & {});
 
 interface Interacao extends Ponto { id: Alvo; raio: number; acao: string; fala: string; y?: number; origem?: Origem }
@@ -80,13 +81,13 @@ const NO_SABADO: readonly Interacao[] = [
   { id: 'trabalhar', x: NA_CASA.caixa.x, z: NA_CASA.caixa.z, raio: 1.5, acao: 'Abrir o computador do trabalho', fala: 'Era só uma resposta. Quando você olhou para fora, já era noite.' },
 ];
 const MALA_DO_ARMARIO: Interacao = { id: 'mala', x: -2.5, z: 2.3, raio: 1.4, acao: 'Olhar em cima do armário', fala: 'A mala. A etiqueta ainda é a da loja.' };
-/** O nome do dia e o da manhã seguinte, nas noites 5 a 9. A nona cai em uma quinta, como a primeira. */
-const SEMANA: Record<number, readonly [string, string]> = { 5: ['Sábado', 'Domingo'], 6: ['Quarta-feira', 'Quinta-feira'], 7: ['Sexta-feira', 'Sábado'], 8: ['Sábado', 'Domingo'], 9: ['Quinta-feira', 'Sexta-feira'] };
-const ANTES_DE_SAIR: Record<number, string> = { 5: 'O corpo dorme. Hoje ele não parece tão longe.', 6: 'Alguma coisa bate de minuto em minuto, do outro lado da porta.', 7: 'A parede ao lado do armário tem um brilho fraco. Dá para ouvir a rua através dela.', 8: 'A parede brilha. Do outro lado, venta.', 9: 'A parede não dá mais para a rua.' };
+const ANTES_DE_SAIR: Record<number, string> = { 5: 'O corpo dorme. Hoje ele não parece tão longe.', 6: 'Alguma coisa bate de minuto em minuto, do outro lado da porta.', 7: 'A parede ao lado do armário tem um brilho fraco. Dá para ouvir a rua através dela.', 8: 'A parede brilha. Do outro lado, venta.', 9: 'A parede não dá mais para a rua.', 10: 'A parede brilha inteira. Não dá para ver o que há atrás. Parece ser tudo.' };
 const FRASES: Record<number, string> = { 5: 'Um sábado inteiro coube em uma folha.', 6: 'Alguma coisa largou você.', 7: 'Da janela, dá para ver quem apagou a luz.', 8: 'Tem um lugar circulado a caneta. Agora dá para ler.', 9: 'Parece com todos. Parece um pouco com você.' };
-export const ULTIMA = 9;
+export const ULTIMA = 10;
 
-export const DURACAO = { passeio: 6, atravessa: 1.3, deitando: 5, lucidez: 5.5, repouso: 9, susto: 4.4, desenho: 5, puxado: 3.2, volta: 2.6, saindo: 4.2, ligacao: 15 };
+export const DURACAO = { passeio: 6, atravessa: 1.3, deitando: 5, lucidez: 5.5, repouso: 9, susto: 4.4, desenho: 5, puxado: 3.2, volta: 2.6, saindo: 4.2, ligacao: 15, cansado: 13, partida: 5 };
+/** Uma respiração, em segundos. */
+export const FOLEGO = 5.4;
 const PARA_ASSUSTAR = 1.1;
 /** Sem olhar para trás, o cordão passa a chamar. */
 const CHAMA = 28;
@@ -111,13 +112,26 @@ export interface Progresso {
   /** Vizinhos que despertaram. */
   despertos?: string[];
   /** O que já se fez na noite que ainda não terminou (D-19). */
-  meio?: { capitulo: number; seres: string[]; partes: string[] };
+  meio?: { capitulo: number; seres: string[]; partes: string[]; metades?: Record<string, number> };
+  /** O último dia vivido. */
+  data?: number;
+  /** O que já se escolheu no dia que ainda não terminou: não dá para escolher de novo. */
+  hoje?: { trabalho?: Trabalho; gesto?: Gesto; sabado?: Sabado; vistos: string[] };
+  /** A coisa que se levou às próprias mãos, na última noite. */
+  escolha?: Escolha;
+  /** A história acabou: só resta a última manhã. */
+  terminou?: boolean;
 }
 /** Em que noite da história se está. Um dia repetido não avança a história. */
 export const capitulo = (p: Pick<Progresso, 'noite' | 'atendeu' | 'feitas'>): number => (p.feitas ? Math.min(ULTIMA, p.feitas + 1) : p.atendeu ? 4 : Math.min(3, p.noite));
-/** Só noites depois do trabalho: as outras são puladas (D-20). */
-const DIAS = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
-const dia = (noite: number) => (noite + 2) % 5;
+/** O calendário corre sem saltos escondidos: o dia 0 é a quinta-feira da primeira noite. */
+const NOMES = ['Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira'];
+export const nomeDoDia = (data: number): string => NOMES[data % 7]!;
+const fimDeSemana = (data: number) => data % 7 === 2 || data % 7 === 3;
+/** O primeiro dia, depois de `de`, em que a noite pode acontecer. As outras são puladas (D-20), e o jogo as mostra. */
+export function proximoDia(de: number, cap: number): number { let d = de + 1; while (cap === 5 || cap === 8 ? d % 7 !== 2 : fimDeSemana(d)) d++; return d; }
+/** Quando cada noite cai para quem não repete nenhuma. */
+const PREVISTO = Array.from({ length: ULTIMA }).reduce<number[]>((l) => [...l, proximoDia(l.at(-1)!, l.length)], [-1]);
 
 /** A primeira noite (D-08, D-09): chegar, dormir, despertar no sonho, ver o próprio corpo, assustar-se e acordar. */
 export class Noite {
@@ -159,6 +173,18 @@ export class Noite {
   private respirou = 0;
   private onde: 'quarto' | 'rua' | 'casa' | 'plano' = 'quarto';
   private saiu = false;
+  /** O dia desta noite, e os que passaram sem que ele saísse do corpo. */
+  readonly data: number;
+  readonly passaram: readonly string[];
+  /** Muda a cada escolha do dia, para que ela seja gravada na hora. */
+  marca = 0;
+  /** Na última noite, de 0 a 1: o quanto já se saiu do corpo. */
+  saida = 0;
+  /** Tentou sair cansado: uma noite comum, sem sonho. */
+  comum = false;
+  escolha?: Escolha;
+  private resto: Partial<Progresso>;
+  private pronto = 0;
 
   constructor(readonly numero = 1, seres: Progresso['seres'] = {}, resto: Partial<Progresso> = {}) {
     this.capitulo = capitulo({ noite: numero, atendeu: resto.atendeu, feitas: resto.feitas });
@@ -172,25 +198,42 @@ export class Noite {
     // as duas primeiras noites já terminaram tarde: o hábito existe
     this.habito = resto.habito ?? 1;
     this.viuObstinado = !!resto.viuObstinado;
+    this.resto = resto;
+    this.data = resto.data === undefined ? PREVISTO[Math.min(numero, this.capitulo)]! : proximoDia(resto.data, this.capitulo);
+    this.escolha = resto.escolha;
+    this.passaram = resto.data === undefined || resto.hoje || resto.terminou ? [] : Array.from({ length: this.data - resto.data - 1 }, (_, i) => nomeDoDia(resto.data! + 1 + i));
+    if (resto.terminou) { this.data = resto.data!; this.concluiu = true; this.fase = 'final'; return; }
+    const { hoje } = resto;
+    if (hoje) {
+      Object.assign(this, { trabalho: hoje.trabalho, gesto: hoje.gesto, sabado: hoje.sabado });
+      for (const v of hoje.vistos) this.vistos.add(v);
+      if (hoje.trabalho || hoje.sabado) { this.fase = this.capitulo === 4 ? 'entrada' : 'chegada'; this.dizer(`${nomeDoDia(this.data)}, de noite. O dia já foi.`, 5); return; }
+    }
+    if (this.passaram.length) this.fase = 'dias'; else this.amanhecer();
+  }
+  /** O começo do dia desta noite. */
+  private amanhecer(): void {
+    const hoje = nomeDoDia(this.data);
+    this.tempo = 0;
     if (this.deSabado) { this.fase = 'sabado'; this.dizer(this.capitulo === 5 ? 'Sábado, 10h20. O dia inteiro é seu.' : 'Outro sábado, 9h40. O sol já está na parede da cozinha.', 6); return; }
-    if (this.capitulo > 5) { this.fase = 'trabalho'; this.dizer(`${SEMANA[this.capitulo]![0]}, 18h02. A mesma mensagem na tela: "Consegue ver isso ainda hoje?"`, 7); return; }
-    if (numero >= 3) { this.fase = 'trabalho'; this.dizer(`${DIAS[dia(numero)]}, 18h02. A mesma mensagem na tela: "Consegue ver isso ainda hoje?"`, 7); return; }
-    this.dizer(numero === 1 ? 'Quinta-feira, 23h47.' : `${DIAS[dia(numero)]}, 22h15.`, 5);
+    if (this.numero >= 3) { this.fase = 'trabalho'; this.dizer(`${hoje}, 18h02. A mesma mensagem na tela: "Consegue ver isso ainda hoje?"`, 7); return; }
+    this.fase = 'chegada';
+    this.dizer(this.numero === 1 ? `${hoje}, 23h47.` : `${hoje}, 22h15.`, 5);
   }
 
   /** Na última cena, o sono já voltou por inteiro. */
   get deSabado(): boolean { return this.capitulo === 5 || this.capitulo === 8; }
   /** O dia seguinte não tem despertador cedo. */
-  get folga(): boolean { return this.capitulo >= 5 ? SEMANA[this.capitulo]![1] === 'Sábado' || SEMANA[this.capitulo]![1] === 'Domingo' : dia(this.numero) === 4; }
+  get folga(): boolean { return fimDeSemana(this.data + 1); }
   get respirando(): boolean { return this.fase === 'repouso' && this.tempo > 3 && !this.respirou; }
-  get controla(): boolean { return !this.desenhando && !(this.fase === 'plano' && this.plano?.parado) && (['trabalho', 'chegada', 'sonho', 'astral', 'rua', 'manha', 'entrada', 'casa', 'repouso', 'sabado', 'plano'] as Fase[]).includes(this.fase); }
+  get controla(): boolean { return !this.desenhando && !(this.fase === 'plano' && this.plano?.parado) && (['trabalho', 'chegada', 'sonho', 'astral', 'rua', 'manha', 'entrada', 'casa', 'repouso', 'sabado', 'plano', 'final'] as Fase[]).includes(this.fase); }
   get lugar(): 'quarto' | 'sonho' | 'rua' | 'escritorio' | 'casa' | 'plano' { return this.fase === 'plano' ? 'plano' : this.fase === 'sabado' || this.fase === 'passeio' ? 'casa' : this.fase === 'trabalho' || this.fase === 'saindo' ? 'escritorio' : this.fase === 'entrada' || this.fase === 'casa' ? 'casa' : this.fase === 'puxado' || this.fase === 'volta' ? this.onde : ['rua', 'ligacao'].includes(this.fase) ? 'rua' : this.fase === 'sonho' || this.fase === 'lucidez' ? 'sonho' : 'quarto'; }
   /** De 0 a 1: quanto o cordão chama o olhar para o corpo. */
   get chamado(): number { return this.fase === 'astral' && this.numero === 1 ? Math.min(1, Math.max(0, (this.tempo - CHAMA) / 6)) : 0; }
 
   dizer(texto: string, segundos = 4.5): void { this.fala = texto; this.falaAte = this.relogio + segundos; }
   /** O que se diz diante do desenho pronto. */
-  private get frase(): string { return this.capitulo >= 5 ? (this.concluiu ? FRASES[this.capitulo]! : 'Ainda falta alguma coisa. Ela continua lá.') : this.capitulo === 4 ? this.fraseDaCasa : this.concluiu ? 'Desta vez, não parece que foi só um sonho.' : this.numero === 1 ? 'Foi só um sonho. Deve ter sido.' : this.novos.length ? 'Agora eles têm forma.' : Object.values(this.seres).filter((v) => v === 1).length === 4 ? 'O bicho do guarda-chuva ainda anda por lá.' : 'Um vulto. Ainda não dá para dizer o que era.'; }
+  private get frase(): string { return this.capitulo >= 5 ? (this.concluiu ? FRASES[this.capitulo]! : this.novos.length ? 'Agora tem forma. Ainda falta alguma coisa.' : 'Ainda falta alguma coisa. Ela continua lá.') : this.capitulo === 4 ? this.fraseDaCasa : this.concluiu ? 'Desta vez, não parece que foi só um sonho.' : this.numero === 1 ? 'Foi só um sonho. Deve ter sido.' : this.novos.length ? 'Agora eles têm forma.' : Object.values(this.seres).filter((v) => v === 1).length === 4 ? 'O bicho do guarda-chuva ainda anda por lá.' : 'Um vulto. Ainda não dá para dizer o que era.'; }
   private get fraseDaCasa(): string { return this.concluiu ? 'Você dormiu a noite inteira.' : this.novos.length ? 'Morava aqui o tempo todo.' : this.daCasa.partes?.length ? 'Alguma coisa anda pela casa, bem devagar.' : 'Um vulto na sala. Ainda não dá para dizer o que era.'; }
   private ir(fase: Fase): void { this.fase = fase; this.tempo = 0; }
 
@@ -222,7 +265,9 @@ export class Noite {
         { id: 'daRua', x: PORTA_DE_ENTRADA.x, z: PORTA_DE_ENTRADA.z, raio: 1.3, acao: 'Abrir a porta da rua', fala: 'O cordão não vai. Hoje, alguma coisa ficou em casa.' },
       ];
       case 'sonho': return SONHANDO;
-      case 'manha': return this.capitulo >= 5 ? [{ ...MANHA[0]!, x: -3.1, z: 0.35, raio: 2 }, ...this.manhaNova] : this.concluiu && this.capitulo === 3 ? [...MANHA, { id: 'telefone', x: -0.55, z: -2.3, raio: 1.1, acao: 'Ligar de volta', fala: 'Chama uma vez. "Oi. Eu ia ligar para você."' }] : MANHA;
+      case 'final': return this.ultimaManha;
+      // da quinta noite em diante, o papel fica na parede ao lado; a da cama também vale
+      case 'manha': return this.capitulo >= 5 ? [{ ...MANHA[0]!, x: -3.1, z: 0.35, raio: 2.4 }, { ...MANHA[0]!, raio: 2.6 }, ...this.manhaNova] : this.concluiu && this.capitulo === 3 ? [...MANHA, { id: 'telefone', x: -0.55, z: -2.3, raio: 1.1, acao: 'Ligar de volta', fala: 'Chama uma vez. "Oi. Eu ia ligar para você."' }] : MANHA;
       case 'astral': return this.numero === 1 ? [] : this.capitulo >= 7 ? [...NO_QUARTO, { id: 'paredeDoQuarto', x: -3.1, z: 0.35, raio: 1.7, acao: 'Atravessar a parede', fala: '' }] : b?.ativo && !b.partes.has('macaco') && !b.lembrancas.has('macaco') ? [...NO_QUARTO, MACACO] : NO_QUARTO;
       case 'rua': {
         const casa = b?.ativo ? { ...NA_RUA[0]!, acao: 'Entrar em casa' } : NA_RUA[0]!;
@@ -237,6 +282,21 @@ export class Noite {
   private get manhaNova(): readonly Interacao[] {
     const n = this.despertos.length, janela = n ? ['O vizinho do violão deixou a janela aberta. Dá para ouvir.', 'Alguém passa correndo, de tênis sujos. Acena.', 'Na janela em frente, há uma fotografia de pé.'][Math.min(n, 3) - 1]! : 'A rua de sempre. As mesmas luzes acesas, de manhã.';
     return [{ id: 'janela', x: 0.9, z: -2.6, raio: 1.05, acao: 'Olhar pela janela', fala: janela }, { id: 'computador', x: 2.4, z: -2.1, raio: 1.25, acao: 'Olhar o computador', fala: this.folga ? 'Nenhuma mensagem é para hoje.' : 'Onze mensagens. A primeira pode esperar.' }];
+  }
+  /** Uma atitude aparece no quarto quando foi frequente, ou quando foi a última escolha. */
+  forte(k: Escolha): boolean { return this.escolha === k || this.atitudes[k] >= 0.5; }
+  /** A cena final (D-46): a mesma para todos. O que há nela vem das quatro atitudes, sem comentário. */
+  private get ultimaManha(): readonly Interacao[] {
+    const f = (k: Escolha) => this.forte(k), n = this.despertos.length;
+    return [
+      ...(this.desenho < 1 ? [{ ...MANHA[0]!, x: -3.1, z: 0.35, raio: 2.2 }] : []),
+      { id: 'planta', x: 2.85, z: -0.75, raio: 1.4, acao: 'Olhar a planta', fala: f('cuidar') ? 'Três folhas novas. A terra está úmida.' : 'A terra está seca. O broto ainda está lá.' },
+      { id: 'telefone', x: -0.55, z: -2.3, raio: 1.3, acao: f('reparar') ? 'Atender' : 'Olhar o telefone', fala: f('reparar') ? '"Já estou aqui na porta. Trouxe pão."' : 'Três chamadas não atendidas. O número é o mesmo.' },
+      { id: 'computador', x: 2.4, z: -2.1, raio: 1.25, acao: 'Olhar o computador', fala: f('parar') ? 'Desligado. O relógio da cabeceira anda.' : 'A mensagem das 18h02 continua aberta. O relógio da cabeceira também parou nela.' },
+      { id: 'janela', x: 0.9, z: -2.6, raio: 1.05, acao: 'Olhar pela janela', fala: n ? `${f('tentar') ? 'A janela está aberta. ' : ''}${['Alguém toca violão, do outro lado da rua.', 'Alguém toca violão. Outra pessoa passa correndo, e acena.', 'Violão, passos na calçada, e uma fotografia de pé na janela em frente.'][Math.min(n, 3) - 1]}` : f('tentar') ? 'A janela está aberta. Venta, e o cachorro do vizinho late para uma andorinha.' : 'A janela está fechada. Do outro lado do vidro, uma andorinha.' },
+      f('tentar') ? { id: 'mala', x: 0.62, z: 2.95, raio: 1.2, acao: 'Olhar a mala', fala: 'A mala está perto da porta. Sem etiqueta.' } : { id: 'mala', x: -2.5, z: 2.3, raio: 1.4, acao: 'Olhar em cima do armário', fala: 'A mala continua em cima do armário. Dá para alcançar.' },
+      { id: 'sair', x: PORTA.x, z: 3.35, raio: 1.3, acao: f('tentar') ? 'Sair' : 'Abrir a porta e sair', fala: '' },
+    ];
   }
   private ultimo: Corpo = novoCorpo({ x: 0, z: 0 });
   alvo(p: Ponto & { y?: number }, giro: number): Interacao | undefined {
@@ -259,7 +319,9 @@ export class Noite {
     if (i.fala) this.dizer(i.fala);
     if (i.id === 'cama') { this.fala = ''; this.ir('deitando'); }
     if (i.id === 'camaDoSonho') this.ir('lucidez');
-    if (i.id === 'parede') this.desenhando = true;
+    if (i.id === 'parede') { this.desenhando = true; this.pronto = 0; if (this.fase === 'final') this.fala = ''; }
+    if (this.fase === 'final') { if (i.id === 'sair') { this.fala = ''; this.ir('partida'); } return; }
+    if (['trabalho', 'sabado', 'entrada', 'chegada'].includes(this.fase)) this.marca++;
     if (this.fase === 'trabalho') { this.trabalho = DO_TRABALHO[i.id]!; this.dizer(i.fala, 4); this.ir('saindo'); return; }
     if (this.fase === 'chegada' && this.numero >= 3 && GESTOS.some((g) => g.id === i.id)) this.gesto = i.id as Gesto;
     if (this.fase === 'sabado') {
@@ -295,18 +357,25 @@ export class Noite {
     if (casa.obstinado.tempo > 0) this.habito = casa.obstinado.habito;
   }
   private abrirPlano(): Plano {
-    return (this.plano ??= criarPlano(this.capitulo, { dia: { trabalho: this.trabalho, gesto: this.gesto, habito: this.habito, partes: [], flutua: true }, sabado: this.sabado, seres: [...(this.meio?.seres ?? []), ...(this.capitulo === 8 || this.capitulo === 9 ? this.conhecidos : [])], partes: this.meio?.partes ?? [], vistos: this.vistos, atitudes: this.atitudes }, this.despertos));
+    if (this.plano) return this.plano;
+    this.plano = criarPlano(this.capitulo, { dia: { trabalho: this.trabalho, gesto: this.gesto, habito: this.habito, partes: [], flutua: true }, sabado: this.sabado, seres: [...(this.meio?.seres ?? []), ...(this.capitulo >= 8 ? this.conhecidos : [])], partes: this.meio?.partes ?? [], vistos: this.vistos, atitudes: this.atitudes }, this.despertos);
+    this.plano.retomar(this.meio?.metades);
+    return this.plano;
   }
   private guardarPlano(p: Plano): void {
     const g = p.guardar();
     const entendidos = g.seres.filter((s) => !this.conhecidos.includes(s));
     this.conhecidos.push(...entendidos);
-    this.meio = { capitulo: this.capitulo, ...g };
+    this.meio = { capitulo: this.capitulo, ...g, metades: p.metades };
+    // cada ser entendido vira um desenho, mesmo quando a noite acaba antes do fim
+    for (const id of this.capitulo === 6 ? ['peixe', 'girafa'] as const : this.capitulo === 7 ? ['coruja', 'baleia'] as const : []) if (entendidos.includes(id)) this.novos.push(id);
     const novos = (p as Plano & { despertos?: ReadonlyMap<string, number> }).despertos;
     const acordou = [...(novos?.keys() ?? [])].filter((v) => !this.despertos.includes(v));
     this.despertos.push(...acordou);
+    if (this.concluiu && this.capitulo === ULTIMA) { this.escolha = (p as unknown as UltimaNoite).escolha; this.contar(true, false); if (this.escolha) this.atitudes[this.escolha] = Math.min(1, this.atitudes[this.escolha] + 0.3); return; }
     if (this.concluiu) {
-      this.novos.push(this.capitulo === 5 ? p.seres[0]!.id as DesenhoNovo : ({ 6: 'polvo', 7: 'coruja', 8: 'andorinha', 9: 'espelho' } as const)[this.capitulo as 6 | 7 | 8 | 9]);
+      const dela = this.capitulo === 5 ? p.seres[0]!.id as DesenhoNovo : ({ 6: 'polvo', 7: 'coruja', 8: 'andorinha', 9: 'espelho' } as const)[this.capitulo as 6 | 7 | 8 | 9];
+      if (!this.novos.includes(dela) && !(this.capitulo === 7 && this.novos.length)) this.novos.push(dela);
       if (this.capitulo === 6 || this.capitulo === 8) this.conhecidos.push(this.capitulo === 6 ? 'polvo' : 'andorinha');
     }
     if (p.obstinado.visto === 1 && !this.viuObstinado) { this.novos.push('obstinado'); this.viuObstinado = true; }
@@ -341,10 +410,32 @@ export class Noite {
     this.ir(como);
   }
 
-  get progresso(): Progresso { return { noite: this.numero + 1, seres: this.seres, partes: this.partes, habito: this.habito, viuObstinado: this.viuObstinado, atendeu: this.capitulo >= 4 || (this.capitulo === 3 && this.concluiu), casa: this.daCasa, feitas: this.concluiu && this.capitulo >= 4 ? this.capitulo : this.capitulo > 4 ? this.capitulo - 1 : undefined, atitudes: this.atitudes, conhecidos: this.conhecidos, despertos: this.despertos, meio: this.concluiu ? undefined : this.meio }; }
+  /** O papel de quem acorda sem ter entendido nada novo: o ser desta noite, pela metade. */
+  get rascunho(): DesenhoNovo | 'bicho' | 'tartaruga' | 'vulto' {
+    const c = this.capitulo;
+    if (c === 5) return ({ descansar: 'urso', sair: 'pato', ver: 'raposa', trabalhar: 'corvo' } as const)[this.sabado ?? 'descansar'];
+    return ({ 3: 'bicho', 4: 'tartaruga', 6: 'polvo', 7: 'coruja', 8: 'andorinha', 9: 'espelho' } as const)[c as 3] ?? 'vulto';
+  }
+  /** O cansaço não deixa sair: induzir pede descanso (D-72). */
+  get cansado(): boolean { return this.trabalho === 'ficar' || this.gesto === 'computador'; }
+  /** O dia em curso, para quem fecha o jogo antes de dormir. */
+  get agora(): Progresso { return { ...this.resto, noite: this.numero, seres: this.seres, casa: this.daCasa, hoje: { trabalho: this.trabalho, gesto: this.gesto, sabado: this.sabado, vistos: [...this.vistos] } }; }
+  get progresso(): Progresso { if (this.capitulo === ULTIMA && this.concluiu) return { ...this.resto, noite: this.numero, seres: this.seres, partes: this.partes, viuObstinado: this.viuObstinado, atendeu: true, casa: this.daCasa, feitas: ULTIMA, atitudes: this.atitudes, conhecidos: this.conhecidos, despertos: this.despertos, data: this.data, escolha: this.escolha, terminou: true, hoje: undefined, meio: undefined }; return { data: this.data, noite: this.numero + 1, seres: this.seres, partes: this.partes, habito: this.habito, viuObstinado: this.viuObstinado, atendeu: this.capitulo >= 4 || (this.capitulo === 3 && this.concluiu), casa: this.daCasa, feitas: this.concluiu && this.capitulo >= 4 ? this.capitulo : this.capitulo > 4 ? this.capitulo - 1 : undefined, atitudes: this.atitudes, conhecidos: this.conhecidos, despertos: this.despertos, meio: this.concluiu ? undefined : this.meio }; }
   /** Sabe flutuar, e está onde isso serve. */
   get flutua(): boolean { return this.fase === 'rua' ? !!this.rua?.flutua : this.fase === 'plano' ? this.plano!.flutua && !this.voa : this.fase === 'casa'; }
   get voa(): boolean { return this.fase === 'plano' && this.plano!.voa; }
+
+  /** O desenho se faz, a frase fica quatro segundos, e a noite termina: nada mais pode segurá-la. */
+  private riscar(dt: number): void {
+    this.desenho = Math.min(1, this.desenho + dt / DURACAO.desenho);
+    if (this.desenho < 1) return;
+    if (!this.pronto) this.dizer(this.fase === 'final' ? 'O primeiro desenho era você, visto de cima. Este está de pé.' : this.frase, 4);
+    this.pronto += dt;
+    if (this.pronto < 4) return;
+    this.desenhando = false;
+    this.fala = '';
+    if (this.fase === 'manha') this.ir('fim');
+  }
 
   avancar(dt: number, vendoOCorpo: boolean, olhar?: Olhar): void {
     this.relogio += dt;
@@ -353,6 +444,33 @@ export class Noite {
     const passou = (t: number) => antes < t && this.tempo >= t;
     if (this.relogio > this.falaAte) this.fala = '';
     switch (this.fase) {
+      case 'dias':
+        if (this.tempo >= 2.6 + this.passaram.length * 0.9) this.amanhecer();
+        break;
+      case 'induzir': {
+        // a respiração leva para fora: segurar enquanto a luz cresce, soltar enquanto ela diminui
+        this.medo = 0;
+        if (this.cansado) {
+          if (passou(2)) this.dizer('A luz mal cresce. O corpo pesa.', 4);
+          if (passou(7)) this.dizer('Hoje, ele só quer dormir.', 4.5);
+          if (this.tempo >= DURACAO.cansado) { this.comum = true; this.contar(false, false); this.fala = ''; this.ir('fim'); }
+          break;
+        }
+        if (passou(0.6)) this.dizer('Ninguém puxa. Ninguém chama. Só a respiração.', 5);
+        const onda = Math.sin((this.tempo / FOLEGO) * Math.PI * 2), certo = Math.abs(onda) < 0.35 || !!olhar?.observando === onda > 0, meio = this.saida < 0.5;
+        if (this.tempo > 1.5) this.saida = Math.min(1, Math.max(0, this.saida + (certo ? dt / 20 : -dt / 45)));
+        if (meio && this.saida >= 0.5) this.dizer('O colchão já não encosta em você.', 4);
+        if (this.saida === 1) { this.fala = ''; this.ir('astral'); }
+        break;
+      }
+      case 'partida':
+        if (this.tempo >= DURACAO.partida) this.ir('fim');
+        break;
+      case 'final':
+        if (passou(1.5)) this.dizer(`${nomeDoDia(this.data + 1)}, ${this.forte('parar') ? '7h10. O relógio anda.' : 'de manhã. O relógio marca 18h02.'}`, 5);
+        if (passou(9)) this.dizer(this.forte('reparar') ? 'O telefone toca.' : 'O quarto está quieto.', 4);
+        if (this.desenhando) this.riscar(dt);
+        break;
       case 'chegada':
         if (passou(40)) this.dizer('O corpo pesa. A cama está logo ali.');
         break;
@@ -360,7 +478,7 @@ export class Noite {
         if (this.tempo >= DURACAO.saindo) { this.ir(this.capitulo === 4 ? 'entrada' : 'chegada'); this.dizer(`Em casa, ${CHEGADA[this.trabalho!].replace(':', 'h')}. Dá tempo de uma coisa antes de dormir.`, 6); }
         break;
       case 'passeio':
-        if (this.tempo >= DURACAO.passeio) { this.ir('chegada'); this.dizer(`${SEMANA[this.capitulo]![0]}, 22h15.`, 5); }
+        if (this.tempo >= DURACAO.passeio) { this.ir('chegada'); this.dizer(`${nomeDoDia(this.data)}, 22h15.`, 5); }
         break;
       case 'atravessa':
         if (this.tempo >= DURACAO.atravessa) { this.abrirPlano(); this.ir('plano'); }
@@ -380,7 +498,7 @@ export class Noite {
         if (this.tempo >= DURACAO.ligacao) { this.concluiu = true; this.acordar('volta'); }
         break;
       case 'deitando':
-        if (this.tempo >= DURACAO.deitando) this.ir(this.numero === 1 ? 'sonho' : 'astral');
+        if (this.tempo >= DURACAO.deitando) this.ir(this.numero === 1 ? 'sonho' : this.capitulo === ULTIMA ? 'induzir' : 'astral');
         break;
       case 'lucidez':
         if (passou(2.4)) this.dizer('Você está sonhando. E agora sabe disso.', 3.4);
@@ -390,7 +508,7 @@ export class Noite {
         if (this.numero > 1) {
           this.medo = 0.08;
           if (this.capitulo >= 5) {
-            if (passou(1.5)) this.dizer('Fora do corpo, mais uma vez.');
+            if (passou(1.5)) this.dizer(this.capitulo === ULTIMA ? 'Fora do corpo. Desta vez, foi você que saiu.' : 'Fora do corpo, mais uma vez.');
             if (passou(6)) this.dizer(ANTES_DE_SAIR[this.capitulo]!, 6);
             break;
           }
@@ -456,16 +574,12 @@ export class Noite {
       }
       case 'puxado':
       case 'volta':
-        if (this.tempo >= DURACAO[this.fase]) { this.medo = 0; this.rua = undefined; this.casa = undefined; this.plano = undefined; this.ir('manha'); }
+        if (this.tempo >= DURACAO[this.fase]) { this.medo = 0; this.rua = undefined; this.casa = undefined; this.plano = undefined; this.ir(this.capitulo === ULTIMA && this.concluiu ? 'final' : 'manha'); }
         break;
       case 'manha':
-        if (passou(1.5)) this.dizer(this.numero === 1 ? 'Sexta-feira, 6h30.' : this.capitulo >= 5 ? `${SEMANA[this.capitulo]![1]}, ${this.folga ? '8h10' : '6h30'}.` : `${DIAS[dia(this.numero) + 1]}, ${dia(this.numero) === 4 ? '8h10' : '6h30'}.`, 4);
+        if (passou(1.5)) this.dizer(`${nomeDoDia(this.data + 1)}, ${this.folga ? '8h10' : '6h30'}.`, 4);
         if (passou(7) && !this.desenhando) this.dizer('Alguma coisa ficou na memória. Antes que suma, dá para desenhar na parede.', 6);
-        if (this.desenhando) {
-          this.desenho = Math.min(1, this.desenho + dt / DURACAO.desenho);
-          if (this.desenho === 1 && this.fala === '') this.ir('fim');
-          else if (this.desenho === 1 && this.fala !== this.frase) this.dizer(this.frase, 4);
-        }
+        if (this.desenhando) this.riscar(dt);
         break;
       case 'fim':
     }

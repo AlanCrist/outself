@@ -1,6 +1,7 @@
 import { caixa, type Caixa, type Ponto } from './geometria';
 import type { Corpo } from './movimento';
 import { dist, Importante, limitar, Plano, Simples, type Acao, type Contexto, type Origem, type Receita, type Sabado } from './plano';
+import { UltimaNoite } from './fim';
 import type { Olhar } from './rua';
 
 const muros = (x0: number, x1: number, z0: number, z1: number, a: number, teto = true): Caixa[] => {
@@ -90,7 +91,7 @@ export class Escritorio extends Plano {
     if (ctx.partes.includes('soltou')) { this.soltos = COISAS_DO_POLVO; this.ensinou = true; }
     this.seres = [
       new Simples({ id: 'peixe', x: -3, z: 0.2, calma: 'parado', assusta: 0.36, tamanho: 0.5, partes: ['Escamas de crachá. Todas têm a mesma foto.', 'A cauda é um cordão de pescoço.', 'Os olhos são de peixe. Não piscam nunca.'], inteiro: 'O nome que usam para você aqui. Ele cabe em um bolso.', dica: 'O cardume se espalhou. Só volta para quem fica parado.' }, ctx.seres.includes('peixe')),
-      new Simples({ id: 'girafa', x: 38, z: -0.4, calma: 'devagar', assusta: 0.75, tamanho: 0.8, partes: ['O corpo é uma impressora. A bandeja está vazia.', 'O pescoço é uma luminária de mesa.', 'As manchas são recados colados, e a cara é de girafa.'], inteiro: 'Tudo o que pediram "só para hoje". Já não lembram do pedido.', dica: 'Ela apitou e se dobrou. Passos rápidos a assustam.' }, ctx.seres.includes('girafa')),
+      new Simples({ id: 'girafa', x: 38, z: -0.4, calma: 'devagar', assusta: 0.5, tamanho: 0.8, partes: ['O corpo é uma impressora. A bandeja está vazia.', 'O pescoço é uma luminária de mesa.', 'As manchas são recados colados, e a cara é de girafa.'], inteiro: 'Tudo o que pediram "só para hoje". Já não lembram do pedido.', dica: 'Ela apitou e se dobrou. Passos rápidos a assustam.' }, ctx.seres.includes('girafa')),
     ];
     this.passagens = [
       { id: 'arquivo', x: a.x1 - 0.1, z: 0, normal: -Math.PI / 2, para: { x: b.x0 + 1, z: 0, giro: -Math.PI / 2 }, aberta: () => this.ensinou },
@@ -179,6 +180,8 @@ export class Cidade extends Plano {
   leva?: { vizinho: string; objeto: string };
   readonly despertos = new Map<string, number>();
   readonly observados = new Set<string>();
+  /** Casas em que já se entrou: ganham luz, por dentro e na rua. */
+  readonly visitados: Set<string>;
   destino?: Destino;
   /** Quantos anéis já foram cruzados. */
   anel = 0;
@@ -187,6 +190,7 @@ export class Cidade extends Plano {
     super(ctx);
     this.voo = voo;
     for (const v of despertos) this.despertos.set(v, 99);
+    this.visitados = new Set(despertos);
     this.chegada = { x: 0, z: 2, giro: 0 }; this.porta = { x: 0, z: 3.6 };
     this.solidos = [
       caixa(0, 5.2, 34, 3, 14), caixa(-24, -100, 1, 220, 60), caixa(24, -100, 1, 220, 60), caixa(0, -200, 50, 1, 60),
@@ -261,7 +265,7 @@ export class Cidade extends Plano {
       if (t < 5.5 && t + dt >= 5.5) this.fala = VIZINHOS.find((v) => v.id === id)!.depois;
     }
     const v = this.dentro(o.corpo);
-    if (v) { this.tensao = 0; if (this.leva && this.leva.vizinho !== v.id) this.leva = undefined; }
+    if (v) { this.visitados.add(v.id); this.tensao = 0; if (this.leva && this.leva.vizinho !== v.id) this.leva = undefined; }
     const i = this.importante;
     if (!i) return;
     if (!this.destino) { i.virar(o.corpo, dt); return; }
@@ -332,6 +336,7 @@ export class SemLugar extends Plano {
   override get saida(): Ponto { return { x: 0, z: 6.6 }; }
   private onde(c: Corpo): number { return PEDACOS.findIndex((p) => Math.abs(c.y - p.y) < 0.6 && Math.abs(c.x - p.x) < p.r + 0.4 && Math.abs(c.z - p.z) < p.r + 0.4); }
   override get voa(): boolean { return this.ultimo >= 4; }
+  override get chao(): number { return 1; }
   protected coisas(): readonly Acao[] { return this.olhar >= 4 ? [{ id: 'primeira', ...CAMA_DO_FIM, raio: 3.2, acao: 'Ver a primeira noite' }] : []; }
   protected usarCoisa(): void { this.fechar('Quinta-feira, 23h47. O corpo na cama não dormiu: parou.', 'E você ficou de pé, porque alguém precisava ver.', 'Desta vez, foi você que quis olhar. Agora sabe sair, e sabe voltar.', 'E agora?'); }
   protected override sempre(dt: number, o: Olhar): void {
@@ -374,5 +379,5 @@ export class SemLugar extends Plano {
 }
 
 export function criarPlano(capitulo: number, ctx: Contexto, despertos: readonly string[]): Plano {
-  return capitulo === 5 ? new NoiteDoSabado(ctx) : capitulo === 6 ? new Escritorio(ctx) : capitulo === 9 ? new SemLugar(ctx) : new Cidade(ctx, capitulo === 8, despertos);
+  return capitulo === 5 ? new NoiteDoSabado(ctx) : capitulo === 6 ? new Escritorio(ctx) : capitulo === 9 ? new SemLugar(ctx) : capitulo === 10 ? new UltimaNoite(ctx) : new Cidade(ctx, capitulo === 8, despertos);
 }

@@ -357,6 +357,10 @@ class MundoDaCidade extends Mundo {
   private farois: { id: string; h: T.Sprite }[] = [];
   private apagam: { m: T.Mesh; id: string }[] = [];
   private longe: T.Sprite;
+  /** A luz que fica na porta das casas em que se entrou, e a da sala em que se está. */
+  private portas: { id: string; luz: T.Sprite; k: number }[] = [];
+  private lustre = new T.PointLight(0xffd8a0, 0, 9, 1.2);
+  private dentro = 0;
   constructor(private p: Cidade) {
     super(p, p.voo ? 0x171c44 : 0x11162c, p.voo ? 0.0085 : 0.017);
     this.estrelas(1100);
@@ -403,6 +407,8 @@ class MundoDaCidade extends Mundo {
     for (const [x, z] of [[2.6, -1], [-2.6, -13], [2.6, -18]] as const) this.luz(0xffb060, 3, 0.55, x, 3.3, z);
     this.luz(0xffc070, 3, 0.35, 0, 1.4, 3.4);
     this.longe = this.luz(0xffb878, 16, 0.32, 0, -4, -54);
+    this.portas = VIZINHOS.map((v) => ({ id: v.id, k: 0, luz: this.luz(0xffc070, 5, 0, v.porta.x - v.porta.lado * 0.3, 2.5, v.porta.z) }));
+    this.cena.add(this.lustre);
     if (!p.voo) this.vizinhos();
     // nuvens embaixo, para quem voa
     this.nuvens = this.por((f) => { for (let i = 0; i < 90; i++) f.esfera(4 + acaso(i) * 5, 0x8a94c8, (acaso(i + 100) - 0.5) * 110, -3.4 - acaso(i + 7) * 3, -62 - acaso(i + 200) * 130, { escala: [1.5, 0.34, 1.1] }); }, false, new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x1c2450 }));
@@ -490,13 +496,24 @@ class MundoDaCidade extends Mundo {
     this.longe.material.opacity = 0.25 + tudo * 0.25;
     for (const { m, id } of this.apagam) { const a = p.despertos.has(id) ? 0.14 : 1; const c = (m.material as T.MeshBasicMaterial).color; c.setScalar(chega(c.r, this.fim ? a : 1, 0.9, dt)); }
     const dentro = p.dentro(corpo);
+    // a casa visitada acende, e a rua em volta dela ganha cor; quem despertou ilumina mais longe
+    this.portas.forEach((q, i) => {
+      const sim = p.visitados.has(q.id), acordou = p.despertos.has(q.id), { porta } = VIZINHOS[i]!;
+      q.k = chega(q.k, !sim ? 0 : acordou ? 1 : 0.6, 0.8, dt);
+      q.luz.material.opacity = q.k * 0.75;
+      if (!p.voo && !dentro) this.mancha([3, 5, 6][i]!, porta.x, porta.z, 0.01 + q.k * 10, sim ? 1 : 0);
+    });
+    this.dentro = dentro ? this.dentro + dt : 0;
+    const rua = dentro ? undefined : VIZINHOS.filter((v) => p.visitados.has(v.id)).sort((a, b) => Math.hypot(a.porta.x - corpo.x, a.porta.z - corpo.z) - Math.hypot(b.porta.x - corpo.x, b.porta.z - corpo.z))[0];
+    if (dentro) this.lustre.position.set(dentro.sala.x, 2.3, -0.2); else if (rua) this.lustre.position.set(rua.porta.x - rua.porta.lado * 1.2, 2.5, rua.porta.z);
+    this.lustre.intensity = chega(this.lustre.intensity, dentro ? (p.despertos.has(dentro.id) ? 9 : 5) : rua ? 9 : 0, 1.6, dt);
     this.casas.forEach((c, n) => {
       const v = VIZINHOS[n]!, d = p.despertos.get(c.id), x = v.sala.x, perto = dentro === v;
       c.pessoa.grupo.visible = c.dorme.grupo.visible = perto;
       c.luz.visible = perto;
       if (!perto) return;
       // cada casa tem a sua cor, que chega quando alguém desperta
-      this.mancha(6, x, -1.4, d === undefined ? 1.6 : 2 + Math.min(9, d * 2.2), d === undefined ? 0.55 : 1);
+      this.mancha(6, x, -1.4, d === undefined ? 2.2 + Math.min(1, this.dentro / 2.5) * (p.observados.has(c.id) ? 4.6 : 3) : 5.2 + Math.min(6, d * 2.2), d === undefined ? 0.8 : 1);
       c.dorme.respirar(t, d === undefined ? 2.4 : 1.1);
       const deitou = d !== undefined && v.muda && d > 5.5, para = d !== undefined && (v.muda || d < 5);
       c.pessoa.grupo.visible = !deitou;

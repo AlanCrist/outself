@@ -202,6 +202,8 @@ export abstract class Plano {
   get entendidos(): number { return this.seres.filter((s) => s.entendido).length; }
   get flutua(): boolean { return true; }
   get voa(): boolean { return false; }
+  /** A altura do chão de onde sai o cordão. */
+  get chao(): number { return 0; }
   get limite(): number { return Infinity; }
   get ritmo(): number { return 1.1 + (this.ctx.dia.gesto === 'bolsa' ? 0.12 : 0) - (this.obstinado.preso ? 0.15 : 0); }
   /** Está em uma cena sem controle? */
@@ -308,5 +310,8 @@ export abstract class Plano {
   }
   private mudar(c: Corpo, p: Ponto): void { if (!this.solidos.some((k) => encosta(p, RAIO, k, c.y))) { c.x = p.x; c.z = p.z; } }
   /** O que já se reconheceu, para a noite seguinte (D-19). */
+  /** O que se viu pela metade também fica: volta-se de onde parou. */
+  get metades(): Record<string, number> { return Object.fromEntries(this.seres.filter((s) => !s.entendido && s.entendimento >= 1 / 3).map((s) => [s.id, terco(s.entendimento) / 3])); }
+  retomar(m: Record<string, number> = {}): void { for (const s of this.seres) if (!s.entendido) s.entendimento = Math.max(s.entendimento, m[s.id] ?? 0); }
   guardar(): { seres: string[]; partes: string[] } { return { seres: this.seres.filter((s) => s.entendido).map((s) => s.id), partes: [...(this.importante?.partes ?? [])] }; }
 }

@@ -36,5 +36,6 @@ try {
   await lugar(7, {}); await caso('noite 7, cidade', () => {}); console.log(await info());
   await lugar(8, { sabado: 'descansar', partes: ['mala', 'mapa', 'ninho'] }); await caso('noite 8, cidade em cor, do alto', () => { Object.assign(astral.jogo.corpo, { x: 0, y: 10.6, z: -44, base: 10.6 }); }); console.log(await info());
   await lugar(9, {}); await caso('noite 9, sem lugar', () => {}); console.log(await info());
+  await lugar(10, {}); await caso('noite 10, todos os lugares', () => {}); console.log(await info());
   await caso('noite, de novo', () => { astral.jogo.quarto.cena.traverse((o) => { if (o.isLight) o.castShadow = !!o.userData.s; }); astral.jogo.comecar(1); });
 } finally { await b.close(); await servidor.close(); }

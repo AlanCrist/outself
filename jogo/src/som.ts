@@ -10,7 +10,7 @@ type Camada = 'quarto' | 'escritorio' | 'vento' | 'manha';
 const ACORDES = [[174.6, 220, 261.6, 329.6], [130.8, 196, 246.9, 329.6], [220, 261.6, 329.6, 392], [196, 246.9, 293.7, 329.6]] as const;
 const FLAUTA: Record<number, number> = { 0: 659.3, 6: 587.3, 8: 523.3, 14: 587.3, 16: 659.3, 22: 784, 24: 587.3 };
 const COLCHEIA = 60 / 76 / 2;
-const MISTURA: Record<Fase, Partial<Record<Camada, number>>> = {
+const MISTURA: Record<Fase, Partial<Record<Camada, number>>> = { dias: {}, induzir: { quarto: 0.6, vento: 0.5 }, final: { manha: 1 }, partida: { manha: 1 },
   trabalho: { escritorio: 0.75 }, saindo: { escritorio: 0.25 }, ligacao: { vento: 0.3 },
   chegada: { quarto: 1 }, deitando: { quarto: 0.5 }, sonho: { escritorio: 1 }, lucidez: { escritorio: 0.4, vento: 0.5 },
   astral: { vento: 1 }, susto: { vento: 1.8 }, rua: { vento: 0.75 }, puxado: { vento: 1.8 }, volta: { vento: 0.4 }, entrada: { quarto: 1 }, casa: { vento: 0.6, quarto: 0.35 }, repouso: { vento: 0.25, quarto: 0.4 }, sabado: { manha: 1 }, passeio: { manha: 0.4 }, atravessa: { vento: 0.5 }, plano: { vento: 0.65 }, manha: { manha: 1 }, fim: { manha: 0.6 },
@@ -99,6 +99,8 @@ export class Som {
   puxao(): void { this.sopro(0.75, 160, 1.7, 0.5, 'bandpass', 2400); this.nota(50, 200, 0.3, 2); }
   impacto(): void { this.nota(110, 28, 0.6, 0.9); this.sopro(0.3, 500, 0.01, 0.5, 'lowpass', 90); }
   despertador(): void { for (let i = 0; i < 6; i++) this.nota(880, 880, 0.035, 0.09, i * 0.17 + (i > 2 ? 0.4 : 0), 'square'); }
+  /** O telefone, na última manhã. */
+  telefone(): void { for (const a of [0, 0.4]) for (const k of [0, 0.06, 0.12, 0.18]) this.nota(1175, 1175, 0.03, 0.07, a + k, 'triangle'); }
   risco(): void { this.sopro(0.05, 2600, 0.03, 0.12, 'bandpass', 3400); }
 
   atualizar(fase: Fase, medo: number, t: number): void {
@@ -109,7 +111,7 @@ export class Som {
       this.fase = fase;
     }
     const p = this.proximo;
-    const dorme = fase === 'deitando' || fase === 'astral';
+    const dorme = fase === 'deitando' ||  fase === 'astral';
     if ((dorme || fase === 'susto') && t > p.folego) {
       const curto = fase === 'susto' ? 0.4 : 1;
       this.sopro(0.045 + medo * 0.05, 480, 1.1 * curto, 0.5 * curto, 'bandpass', 760);
@@ -124,7 +126,7 @@ export class Som {
     }
     if ((fase === 'chegada' || fase === 'deitando' || fase === 'entrada') && t > p.relogio) { this.nota(2100, 1500, 0.007, 0.025); p.relogio = t + 1; }
     if (fase === 'sonho' && t > p.tecla) { this.sopro(0.03, 2200, 0.003, 0.03, 'highpass'); p.tecla = t + 0.07 + Math.random() * (Math.random() < 0.12 ? 1.1 : 0.12); }
-    if ((fase === 'manha' || fase === 'fim' || fase === 'sabado') && t > p.passaro) {
+    if ((fase === 'manha' || fase === 'final' || fase === 'partida' || fase === 'fim' || fase === 'sabado') && t > p.passaro) {
       const base = 2300 + Math.random() * 1300;
       for (let i = 0, n = 2 + Math.floor(Math.random() * 4); i < n; i++) this.nota(base * (1 + 0.12 * Math.random()), base * (0.85 + 0.4 * Math.random()), 0.013, 0.09, i * 0.13);
       p.passaro = t + 0.8 + Math.random() * 2.6;

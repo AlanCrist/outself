@@ -3,7 +3,7 @@ import type { Entrada } from './entrada';
 import { CABECA, PEITO, CABINE, PORTA_DA_RUA, PORTA_DO_QUARTO, SOLIDOS_DA_CASA, SOLIDOS_DA_RUA, SOLIDOS_DO_ESCRITORIO, SOLIDOS_DO_QUARTO, SOLIDOS_DO_SONHO } from './regras/lugares';
 import { flutuar, mover, novoCorpo, rapidez, RITMO, voar, VOO } from './regras/movimento';
 import type { Caixa } from './regras/geometria';
-import { CHEGADA, DURACAO, giroPara, Noite, vendoOCorpo, type Fase, type Progresso } from './regras/noite';
+import { CHEGADA, DURACAO, FOLEGO, giroPara, Noite, vendoOCorpo, type Fase, type Progresso } from './regras/noite';
 import type { Falante, Som } from './som';
 import { Camera } from './visual/camera';
 import { halo } from './visual/formas';
@@ -12,7 +12,8 @@ import { Pessoa } from './visual/pessoa';
 import { Quarto } from './visual/quarto';
 import { Escritorio } from './visual/escritorio';
 import { Casa } from './visual/casa';
-import { criarMundo, type Mundo } from './visual/planos';
+import { criarMundo } from './visual/fim';
+import type { Mundo } from './visual/planos';
 import { Rua } from './visual/rua';
 import type { NomeDoDesenho } from './visual/desenhos';
 import type { NomeDoSer } from './regras/rua';
@@ -32,13 +33,12 @@ const INICIO: Partial<Record<Fase, { x: number; z: number; giro: number; inclina
   repouso: { x: 0.1, z: 0.35, giro: 0.95, inclinacao: -0.3 },
   manha: { x: -0.1, z: 0.6, giro: 0.12, inclinacao: -0.1 },
   sabado: { x: 0, z: 5.2, giro: 0, inclinacao: -0.08 },
+  final: { x: -0.1, z: 0.6, giro: 0.12, inclinacao: -0.1 },
 };
-const RITMO_DA_FASE: Partial<Record<Fase, number>> = { trabalho: RITMO.cansado, chegada: RITMO.cansado, sonho: RITMO.sonho, astral: RITMO.inseguro, repouso: 0.7, entrada: RITMO.cansado, manha: RITMO.descansado };
+const RITMO_DA_FASE: Partial<Record<Fase, number>> = { trabalho: RITMO.cansado, chegada: RITMO.cansado, sonho: RITMO.sonho, astral: RITMO.inseguro, repouso: 0.7, entrada: RITMO.cansado, manha: RITMO.descansado, final: RITMO.descansado };
 
 /** Onde a tartaruga se deita, ao lado da cama. */
 const AO_LADO = { x: -1.55, z: -0.35, giro: 1.2 };
-/** Uma respiração, em segundos. */
-const FOLEGO = 5.4;
 
 /** Liga as regras da noite ao desenho e ao som. */
 export class Jogo {
@@ -70,6 +70,8 @@ export class Jogo {
   private partida = { x: 0, z: 0, pos: new T.Vector3(), rot: new T.Quaternion() };
   /** De 0 a 1: a câmera se aproxima do desenho na parede. */
   private foco = 0;
+  /** Na saída da última manhã, a tela clareia em vez de escurecer. */
+  get branco(): boolean { return this.noite.fase === 'partida' || (this.noite.fase === 'fim' && !!this.noite.progresso.terminou); }
   /** Quanto a tela está coberta, de 0 a 1. */
   veu = 1;
 
@@ -84,6 +86,8 @@ export class Jogo {
   get acao(): { tecla: string; texto: string } | undefined {
     const a = this.noite.alvo(this.corpo, this.olho.giro);
     if (a) return { tecla: 'E', texto: a.acao };
+    if (this.noite.fase === 'manha') return !this.noite.desenhando && this.noite.tempo > 6 ? { tecla: '', texto: 'Desenhe na parede, perto da cama' } : undefined;
+    if (this.noite.fase === 'induzir') { if (this.noite.cansado || this.noite.tempo < 1.5) return undefined; const cresce = Math.sin((this.noite.tempo / FOLEGO) * Math.PI * 2) > 0; return cresce === this.entrada.observando ? undefined : { tecla: 'mouse', texto: cresce ? 'Segure enquanto a luz cresce' : 'Solte enquanto ela diminui' }; }
     if (this.noite.fase === 'casa') return this.dica();
     if (this.noite.fase === 'plano') return this.noite.plano!.parado ? undefined : this.entrada.flutuando && this.noite.medo > 0.6 ? { tecla: '', texto: 'Com medo, os pés não saem do chão' } : this.noite.plano!.dica(this.corpo, this.entrada.observando);
     if (this.noite.respirando) return this.entrada.observando && rapidez(this.corpo) < 0.25 ? undefined : { tecla: 'mouse', texto: 'Fique parado, segure o botão e respire com ela' };
@@ -115,7 +119,7 @@ export class Jogo {
     return !u.entendido && longe(u) < 5 && this.noite.casa!.aVista(this.corpo, u) ? { tecla: 'mouse', texto: 'Segure o botão para observar' } : undefined;
   }
   get progresso(): Progresso { return this.noite.progresso; }
-  private get pessoa(): Pessoa { return ['astral', 'susto', 'rua', 'ligacao', 'puxado', 'volta', 'casa', 'repouso', 'atravessa', 'plano'].includes(this.fase!) ? this.pessoas.luz : this.fase === 'manha' || this.fase === 'fim' || this.noite.deSabado ? this.pessoas.pijama : this.pessoas.trabalho; }
+  private get pessoa(): Pessoa { return ['astral', 'susto', 'rua', 'ligacao', 'puxado', 'volta', 'casa', 'repouso', 'atravessa', 'plano'].includes(this.fase!) ? this.pessoas.luz : ['manha', 'fim', 'final', 'partida', 'induzir'].includes(this.fase!) || this.noite.deSabado ? this.pessoas.pijama : this.pessoas.trabalho; }
 
   comecar(numero = 1, seres: Progresso['seres'] = {}, resto: Partial<Progresso> = {}): void {
     this.noite = new Noite(numero, seres, resto);
@@ -127,14 +131,21 @@ export class Jogo {
     const feitas = resto.feitas ?? 0, sabado = (resto.conhecidos ?? []).find((c) => ['urso', 'pato', 'raposa', 'corvo'].includes(c));
     if (feitas >= 5 && sabado) this.antes.push(sabado as NomeDoDesenho);
     (['polvo', 'coruja', 'andorinha', 'espelho'] as const).forEach((d, i) => { if (feitas >= 6 + i) this.antes.push(d); });
+    for (const c of ['peixe', 'girafa', 'coruja', 'baleia'] as const) if (resto.conhecidos?.includes(c) && !this.antes.includes(c)) this.antes.push(c);
     this.foco = 0;
     this.largarMundo();
     this.mural(0);
     this.entrarNaFase();
   }
+  /** O desenho de hoje está na parede ao lado do armário. */
+  private outra = false;
   private mural(quanto: number): void {
     const primeira = this.noite.numero === 1;
-    this.quarto.mural(primeira ? [] : ['corpo', ...this.antes], primeira ? ['corpo'] : this.noite.novos.length ? this.noite.novos : this.antes.length ? [] : ['vulto'], quanto);
+    // sem nada novo, o papel não fica em branco: o ser desta noite aparece pela metade
+    const { rascunho } = this.noite, meio = this.antes.includes(rascunho as NomeDoDesenho) ? 'vulto' : rascunho;
+    const hoje: NomeDoDesenho[] = this.noite.fase === 'final' || this.noite.fase === 'partida' || this.noite.progresso.terminou ? ['voce'] : primeira ? ['corpo'] : this.noite.novos.length ? this.noite.novos : [meio];
+    this.outra = hoje.some((n) => this.quarto.naOutra(n));
+    this.quarto.mural(primeira ? [] : (['corpo', ...this.antes] as NomeDoDesenho[]).filter((n) => !hoje.includes(n)), hoje, hoje[0] === meio && !this.noite.novos.length && meio !== 'vulto' && !primeira ? quanto * 0.45 : quanto);
   }
 
   private largarMundo(): void {
@@ -178,6 +189,8 @@ export class Jogo {
     if (f === 'repouso') { this.quarto.preparar('astral', 4); this.quarto.tinta.value = 1; this.quarto.cena.add(this.casa.tartaruga.grupo); this.cordao.reiniciar(); }
     if (f === 'rua') { this.cordao.reiniciar(); this.som.calar(); }
     if (f === 'manha') { this.largarMundo(); this.quarto.preparar('manha', this.noite.numero, undefined, this.noite.folga); if (!this.noite.folga || this.noite.capitulo < 5) this.som.despertador(); }
+    if (f === 'induzir') { this.quarto.apagar(1); this.quarto.dormindo.grupo.visible = true; this.quarto.arrumada(false); }
+    if (f === 'final') { const n = this.noite, q = { cuidar: n.forte('cuidar'), reparar: n.forte('reparar'), parar: n.forte('parar'), tentar: n.forte('tentar') }; this.largarMundo(); this.quarto.preparar('manha', n.numero, q.parar ? '07:10' : '18:02', true); this.quarto.ultimaManha(q); this.mural(0); }
     if (f === 'lucidez') this.som.toque();
     if (f === 'susto' || f === 'puxado') {
       this.olho.tranco(1);
@@ -194,7 +207,7 @@ export class Jogo {
   }
   /** O cordão sai da porta do lugar, ou da parede da casa em que se entrou. */
   private ancorar(): void {
-    const p = this.noite.plano!, y = 1.15 + (p.nome === 'sem' ? 1 : 0), h = this.haloDaCorda.position;
+    const p = this.noite.plano!, y = (p.nome === 'todos' ? 0.86 : 1.15) + p.chao, h = this.haloDaCorda.position;
     if (Math.hypot(h.x - p.porta.x, h.z - p.porta.z) > 5) this.cordao.reiniciar();
     h.set(p.porta.x, y, p.porta.z);
   }
@@ -213,7 +226,7 @@ export class Jogo {
     }
     if (noite.fase !== this.fase) this.entrarNaFase();
     const cmd = noite.controla ? this.entrada.comando() : { frente: 0, lado: 0 };
-    const observando = ['rua', 'casa', 'repouso', 'plano'].includes(noite.fase) && this.entrada.observando;
+    const observando = ['rua', 'casa', 'repouso', 'plano', 'induzir'].includes(noite.fase) && this.entrada.observando;
     this.resto += dt;
     while (this.resto >= PASSO) {
       this.resto -= PASSO;
@@ -264,7 +277,7 @@ export class Jogo {
     const perto = olho.atualizar(corpo.x, corpo.z, this.solidos, dt, corpo.y);
     p.grupo.visible = perto >= 0.75;
 
-    this.foco = noite.desenhando || noite.fase === 'fim' ? Math.min(1, this.foco + dt / 1.4) : 0;
+    this.foco = noite.desenhando || noite.fase === 'fim' ? Math.min(1, this.foco + dt / 1.4) : noite.fase === 'final' ? Math.max(0, this.foco - dt / 1.2) : 0;
     olho.ombro += ((observando ? 0.95 : 0.42) - olho.ombro) * (1 - Math.exp(-dt * 3.5));
     this.fov += ((observando ? 41 : 56) - this.fov) * (1 - Math.exp(-dt * 3.5));
     if (noite.fase === 'ligacao') this.veu = 0; else this.enquadrar();
@@ -289,10 +302,11 @@ export class Jogo {
       this.casa.tartaruga.mover(noite.casa.tartaruga, noite.daCasa, 0.5 - 0.5 * Math.cos(ciclo * Math.PI * 2), dt, AO_LADO);
       this.umaVez(`respiro${Math.floor(this.t / FOLEGO)}`, noite.tempo > 2, () => this.som.respiro());
     }
+    if (noite.fase === 'final') this.umaVez(`toca${Math.floor(this.t / 4)}`, noite.tempo > 9 && noite.forte('reparar') && !noite.vistos.has('telefone'), () => this.som.telefone());
     if (noite.lugar === 'quarto') quarto.atualizar(this.t, noite.fase === 'susto' ? 7 : 1.45 + noite.medo * 2);
     if (noite.desenhando || noite.fase === 'fim') {
       this.mural(noite.desenho);
-      if (noite.fase !== 'fim') this.umaVez(`risco${Math.floor(noite.desenho * 26)}`, noite.desenho < 1, () => this.som.risco());
+      if (noite.desenhando) this.umaVez(`risco${Math.floor(noite.desenho * 26)}`, noite.desenho < 1, () => this.som.risco());
     }
     if (this.cordao.malha.visible) {
       const costas = new T.Vector3();
@@ -347,7 +361,21 @@ export class Jogo {
     const { camera } = this.olho;
     const t = noite.tempo;
     let fov = this.fov;
-    if (noite.fase === 'deitando') {
+    if (noite.fase === 'dias') this.veu = 1;
+    else if (noite.fase === 'induzir') {
+      // a luz no peito cresce e diminui com a respiração; quanto mais dela, mais longe se está do colchão
+      const onda = 0.5 - 0.5 * Math.cos((t / FOLEGO) * Math.PI * 2), k = noite.cansado ? 0.25 : 1, h = this.haloDaCorda;
+      this.pessoa.grupo.visible = false;
+      h.visible = true; if (h.parent !== quarto.cena) quarto.cena.add(h);
+      h.position.set(PEITO.x, PEITO.y + 0.1 + noite.saida * 0.5, PEITO.z);
+      h.scale.setScalar(0.5 + onda * 1.7 * k + noite.saida * 1.2); h.material.opacity = 0.25 + onda * 0.6 * k;
+      camera.position.set(-0.8 + Math.sin(t * 0.2) * 0.02, 1.5 + noite.saida * 0.7, -0.52 + noite.saida * 0.3);
+      camera.lookAt(-2.2, 0.72, -1.75);
+      this.umaVez(`ar${Math.floor(t / FOLEGO)}`, true, () => this.som.respiro());
+      this.veu = Math.max(1 - suave(0, 1.6, t), suave(0.93, 1, noite.saida), noite.cansado ? suave(DURACAO.cansado - 3, DURACAO.cansado - 0.3, t) : 0);
+      fov = 56 - noite.saida * 8;
+    } else if (noite.fase === 'partida') this.veu = suave(0.2, 3.4, t);
+    else if (noite.fase === 'deitando') {
       const deitou = t > 0.9;
       quarto.dormindo.grupo.visible = deitou;
       if (deitou) {
@@ -379,7 +407,7 @@ export class Jogo {
       this.umaVez('guarda', true, () => { this.partida.pos.copy(camera.position); this.partida.rot.copy(camera.quaternion); });
       this.umaVez('puxao', t > 0.4, () => this.som.puxao());
       const k = suave(0.7, 2.8, t) ** 1.7;
-      const chao = noite.lugar === 'plano' && noite.plano?.nome === 'sem' ? 1 : 0;
+      const chao = noite.lugar === 'plano' ? noite.plano?.chao ?? 0 : 0;
       const de = noite.lugar === 'plano' && noite.plano ? noite.plano.porta : noite.lugar === 'casa' ? { x: PORTA_DO_QUARTO.x, z: PORTA_DO_QUARTO.z } : PORTA_DA_RUA;
       const porta = new T.Vector3(de.x, 1.4 + chao, de.z - 0.6);
       if (noite.lugar === 'plano') this.corpo.y = T.MathUtils.lerp(this.corpo.y, chao, k * 0.2); else this.corpo.y *= 1 - k * 0.2;
@@ -397,12 +425,13 @@ export class Jogo {
     else if (noite.fase === 'saindo') this.veu = suave(1.6, 3.4, t);
     else if (noite.fase === 'volta') this.veu = suave(0.4, 2.2, t);
     else if (noite.fase === 'lucidez') this.veu = suave(3.2, DURACAO.lucidez - 0.3, t);
-    else this.veu = 1 - suave(0.2, ['chegada', 'astral', 'rua', 'trabalho', 'entrada', 'casa', 'repouso', 'sabado', 'plano'].includes(noite.fase) ? 2.8 : 1.8, noite.fase === 'fim' ? 9 : t);
+    else this.veu = 1 - suave(0.2, ['chegada', 'astral', 'rua', 'trabalho', 'entrada', 'casa', 'repouso', 'sabado', 'plano', 'final'].includes(noite.fase) ? 2.8 : 1.8, noite.fase === 'fim' ? 9 : t);
+    if (noite.fase === 'fim' && (noite.comum || noite.progresso.terminou)) this.veu = 1;
     if (noite.fase === 'plano') this.veu = Math.max(this.veu, noite.plano!.veu);
     if (this.foco > 0) {
       const k = suave(0, 1, this.foco);
       // da segunda noite em diante, a parede inteira
-      const [de, para] = noite.numero === 1 ? [new T.Vector3(-1.2, 1.55, -1.3), new T.Vector3(-1.32, 1.46, -2.6)] : noite.capitulo >= 5 ? [new T.Vector3(-1.15, 1.5, 0.3), new T.Vector3(-3.2, 1.42, 0.32)] : [new T.Vector3(-1.5, 1.55, -0.75), new T.Vector3(-1.58, 1.43, -2.6)];
+      const [de, para] = noite.numero === 1 ? [new T.Vector3(-1.2, 1.55, -1.3), new T.Vector3(-1.32, 1.46, -2.6)] : this.outra ? [new T.Vector3(-0.95, 1.62, 0.36), new T.Vector3(-3.2, 1.62, 0.36)] : [new T.Vector3(-1.5, 1.55, -0.75), new T.Vector3(-1.58, 1.43, -2.6)];
       camera.position.lerp(de, k);
       const olha = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(de, para, new T.Vector3(0, 1, 0)));
       camera.quaternion.slerp(olha, k);
