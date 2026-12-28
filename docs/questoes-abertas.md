@@ -1,6 +1,12 @@
 # Questões em aberto
 
-**Nenhuma pergunta de design em aberto.** As próximas nascem de jogar o protótipo.
+Todas vêm das ideias S-22 e S-23, do autor, e têm opções na [entrevista 9](entrevistas/09-paredes-e-pessoas.md):
+
+- **Q-44** Como aparecem as pessoas no automático?
+- **Q-45** Como se ajuda alguém a despertar?
+- **Q-46** O que acontece com quem desperta?
+- **Q-47** Quantas casas se visitam, e a partir de que noite?
+- **Q-48** Dá para atravessar qualquer parede?
 
 ## O que depende do autor
 

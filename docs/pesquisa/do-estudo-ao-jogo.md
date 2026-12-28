@@ -1,6 +1,6 @@
 # Do estudo ao jogo
 
-O que o [estudo](projecao-astral.md) pode virar em mecânica. As linhas da tabela são sugestões. **Aprovadas, na essência:** S-03 (D-11), S-05 (D-15), S-09 (D-18, D-22), S-11 (D-29), S-12 (D-08, D-14, D-20, D-28), S-13 (D-25) e S-14 (D-40). A S-06 e a S-07 foram aprovadas em parte: os lugares vão do perto ao longe, começando pela casa (D-42). **Oferecidas e não escolhidas:** S-04, o despertador, e S-10, outras pessoas dormindo.
+O que o [estudo](projecao-astral.md) pode virar em mecânica. As linhas da tabela são sugestões. **Aprovadas, na essência:** S-03 (D-11), S-05 (D-15), S-09 (D-18, D-22), S-11 (D-29), S-12 (D-08, D-14, D-20, D-28), S-13 (D-25) e S-14 (D-40). A S-06 e a S-07 foram aprovadas em parte: os lugares vão do perto ao longe, começando pela casa (D-42). **Oferecidas e não escolhidas:** S-04, o despertador, e S-10, outras pessoas dormindo, que volta, em outra forma, na S-23 ([entrevista 9](../entrevistas/09-paredes-e-pessoas.md)).
 
 | # | No estudo | No jogo |
 |---|---|---|
