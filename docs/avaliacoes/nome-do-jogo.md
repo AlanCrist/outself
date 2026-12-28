@@ -6,7 +6,21 @@ De *out* (fora) e *self* (si mesmo). Serve à projeção, ao esgotamento (D-27) 
 
 **Contra:** é palavra inventada e pode ser confundida com *outsell*.
 
-**Limite:** foram buscas simples no catálogo da Steam e na web, sem jogo com esse nome. Faltam domínios, outras lojas e registro de marca (Q-37).
+## Verificação
+
+Consultas públicas de 27/12/2026. Fecham a Q-37: o nome fica (D-75).
+
+| Onde | Resultado |
+|---|---|
+| Steam, itch.io, GOG, App Store e Google Play | Nenhum jogo ou aplicativo chamado Outself |
+| INPI, busca exata e por radical | Nenhum registro, em base atualizada até 22/12/2026 |
+| Web | Nada com o nome exato. Parecidos: [Ourself](https://kotaku.com/games/ourself), jogo, e [Unself](https://trademark.justia.com/owners/unself-llc-3097918), marca nos EUA |
+| outselfgame.com e outself.net | Livres |
+| outself.game e outself.games | Parecem livres |
+| outself.com | De um revendedor (HugeDomains), à venda. Preço não consultado |
+| outself.com.br | Registrado em 2024, inativo e vencido em 27/10/2026. Pode ficar livre |
+
+**O que isto não garante:** a ausência no INPI não assegura o registro, e nomes de som parecido não foram avaliados por um profissional. As bases de marcas dos EUA e da União Europeia não foram consultadas diretamente. Nada foi registrado nem comprado.
 
 ## Considerados e não escolhidos
 

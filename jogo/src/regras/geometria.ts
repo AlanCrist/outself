@@ -16,9 +16,9 @@ export function caixa(x: number, z: number, largura: number, profundidade: numbe
   };
 }
 
-/** O círculo do personagem encosta na caixa? Ignora o que está acima da cabeça. */
-export function encosta(p: Ponto, raio: number, c: Caixa, altura = 1.8): boolean {
-  if (c.y0 >= altura) return false;
+/** O círculo do personagem encosta na caixa? Ignora o que está acima da cabeça ou abaixo dos pés. */
+export function encosta(p: Ponto, raio: number, c: Caixa, y = 0, altura = 1.8): boolean {
+  if (c.y0 >= y + altura || c.y1 <= y + 0.02) return false;
   const dx = p.x - Math.max(c.x0, Math.min(p.x, c.x1));
   const dz = p.z - Math.max(c.z0, Math.min(p.z, c.z1));
   return dx * dx + dz * dz < raio * raio;

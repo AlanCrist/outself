@@ -57,7 +57,7 @@ O segredo já decidido é o esgotamento (D-27). Falta o que se aprende até lá.
 | 5 | A | D-64 |
 | 6 | A | D-65 |
 
-## Nomes propostos depois da resposta (S-19, à espera de aprovação)
+## Nomes propostos depois da resposta (S-19, aprovados: D-66)
 
 | O que é | Nome | Por quê |
 |---|---|---|

@@ -6,7 +6,7 @@ import { Som } from './som';
 
 const el = (id: string) => document.getElementById(id)!;
 const tela = el('tela') as HTMLCanvasElement;
-const capa = el('capa'), convite = el('convite'), fala = el('fala'), acao = el('acao'), veu = el('veu'), medo = el('medo'), fim = el('fim'), medidor = el('medidor'), segunda = el('segunda'), zero = el('zero'), proxima = el('proxima');
+const capa = el('capa'), convite = el('convite'), fala = el('fala'), acao = el('acao'), veu = el('veu'), medo = el('medo'), fim = el('fim'), medidor = el('medidor'), noites = el('noites'), proxima = el('proxima');
 
 const CHAVE = 'outself';
 function ler(): Progresso | undefined {
@@ -25,32 +25,35 @@ const som = new Som();
 const entrada = new Entrada(tela, (ativa) => {
   capa.classList.toggle('oculta', ativa || !fim.hidden);
   convite.textContent = 'Pausado. Clique para continuar';
-  if (ativa) segunda.hidden = zero.hidden = true;
+  if (ativa) noites.hidden = true;
   if (ativa) som.ligar(); else if (fim.hidden) som.pausar();
 });
 const jogo = new Jogo(entrada, som);
 const prender = () => void entrada.prender().then((ok) => { if (!ok) convite.textContent = 'O navegador pede um instante. Clique de novo'; });
 capa.addEventListener('click', prender);
-const ir = (p?: Progresso) => { fim.hidden = true; jogo.comecar(p?.noite, p?.seres); prender(); };
+const SERES = { garca: 1, caracol: 1, gato: 1, mariposa: 1 };
+/** Onde cada noite começa, para quem quer ir direto a ela. */
+const NOITES: Record<string, Progresso | undefined> = { primeira: undefined, segunda: { noite: 2, seres: {} }, terceira: { noite: 3, seres: SERES } };
+const ir = (p?: Progresso) => { fim.hidden = true; jogo.comecar(p?.noite, p?.seres, p); prender(); };
 const salvo = ler();
-if (salvo) { jogo.comecar(salvo.noite, salvo.seres); convite.textContent = `Continuar: noite ${salvo.noite}`; }
-segunda.hidden = !!salvo;
-zero.hidden = !salvo;
-segunda.addEventListener('click', () => ir({ noite: 2, seres: {} }));
-zero.addEventListener('click', () => ir());
-el('denovo').addEventListener('click', () => ir());
+if (salvo) { jogo.comecar(salvo.noite, salvo.seres, salvo); convite.textContent = `Continuar: noite ${salvo.noite}`; }
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-noite]')) b.addEventListener('click', () => ir(NOITES[b.dataset.noite!]));
 proxima.addEventListener('click', () => ir(ler() ?? jogo.progresso));
 
 function encerrar(): void {
-  const { numero, seres } = jogo.noite;
+  const { numero, seres, concluiu, partes, habito, trabalho } = jogo.noite;
   const quantos = Object.values(seres).filter((v) => v === 1).length;
-  // com a rua toda entendida, a próxima partida da segunda noite começa do zero
-  guardar(quantos === 4 ? { noite: 2, seres: {} } : jogo.progresso);
-  el('fim-titulo').textContent = numero === 1 ? 'Fim da primeira noite' : quantos === 4 ? 'A rua tem cor' : 'Fim desta noite';
-  el('fim-texto').textContent = numero === 1 ? 'Na próxima, a porta do quarto estará aberta.'
-    : quantos === 4 ? 'A etapa 2 termina aqui. O bicho do guarda-chuva espera na próxima.'
-    : quantos ? `Você entendeu ${quantos} de 4. O que se aprende não se perde.` : 'O que assusta continua lá. Observar de perto, com calma, tira o medo.';
-  proxima.textContent = numero === 1 ? 'Ir para a segunda noite' : quantos === 4 ? 'Jogar de novo a segunda noite' : 'Dormir de novo';
+  guardar(concluiu ? NOITES.terceira! : jogo.progresso);
+  const [titulo, texto, botao] = numero === 1 ? ['Fim da primeira noite', 'Na próxima, a porta do quarto estará aberta.', 'Ir para a segunda noite']
+    : concluiu ? ['Alguém atendeu', 'O protótipo termina aqui. A pergunta fica com você.', 'Jogar de novo a terceira noite']
+    : trabalho && habito ? ['Fim desta noite', 'O obstinado continua no cordão. Ele se alimenta do que você faz de dia.', 'Viver mais um dia']
+    : quantos < 4 ? ['Fim desta noite', quantos ? `Você entendeu ${quantos} de 4. O que se aprende não se perde.` : 'O que assusta continua lá. Observar de perto, com calma, tira o medo.', 'Viver mais um dia']
+    : partes.length === 3 ? ['Fim desta noite', 'Você já sabe flutuar. No alto da rua, um telefone toca.', 'Viver mais um dia']
+    : numero === 2 ? ['A rua tem cor', 'O bicho do guarda-chuva é feito de coisas que você já viu.', 'Ir para a terceira noite']
+    : ['Fim desta noite', `Você reconheceu ${partes.length} de 3 partes dele. O que se aprende não se perde.`, 'Viver mais um dia'];
+  el('fim-titulo').textContent = titulo!;
+  el('fim-texto').textContent = texto!;
+  proxima.textContent = botao!;
   fim.hidden = false;
   entrada.soltarMouse();
 }

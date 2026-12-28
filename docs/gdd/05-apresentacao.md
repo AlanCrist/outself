@@ -28,3 +28,19 @@ Misturas distorcidas, como um cachorro com cara de macaco (D-39). Partes do dia 
 ## O som
 
 Também ganha cor (D-52). No escuro, só respiração, vento e sons abafados. Cada ser entendido acrescenta um instrumento, até a música completa. Cada ser tem duas vozes: a do vulto dá medo, e a verdadeira, depois de entendido, é macia e no tom da música (D-55).
+
+## Acessibilidade
+
+Nada disso reduz o que se vê do jogo, nem recebe rótulo (D-74).
+
+| Recurso | Situação |
+|---|---|
+| Forma e som além da cor; falas em texto; Shift no lugar do botão do mouse; pausa; aviso de conteúdo | No protótipo |
+| Trocar as teclas | A construir |
+| Alternar em vez de segurar, para observar e flutuar | A construir |
+| Velocidade do mouse e inversão do eixo vertical | A construir |
+| Legendas: tamanho, fundo e sons importantes, com a direção de onde vêm | A construir |
+| Volumes separados (vozes, ambiente e música) e som mono | A construir |
+| Movimento reduzido: sem tremor, com câmera mais estável | A construir |
+| Medo mais brando: cresce mais devagar, e as vozes de vulto ficam suaves | A construir |
+| Controle, toque e leitor de tela | Depois da primeira versão |

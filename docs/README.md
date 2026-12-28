@@ -4,7 +4,7 @@ Jogo sobre projeção astral: alguém chega cansado do trabalho, vai dormir e, s
 
 O nome vem de *out* (fora) e *self* (si mesmo): fora de si, no corpo e no esgotamento (D-53).
 
-**Etapa atual:** o jogo está definido no essencial (D-01 a D-65). O [protótipo](proposta-de-prototipo.md) tem as etapas 1 e 2 de 3 prontas e aprovadas ([como jogar](../jogo/README.md)).
+**Etapa atual:** o jogo está definido no essencial (D-01 a D-75), sem perguntas de design em aberto. O [protótipo](proposta-de-prototipo.md) tem as três etapas construídas: as duas primeiras estão aprovadas, e a terceira, em avaliação ([como jogar](../jogo/README.md)).
 
 **Por onde começar:** [visão geral](gdd/01-visao-geral.md), [ciclo principal](gdd/02-ciclo-principal.md), [jogos parecidos](pesquisa/jogos-parecidos.md) e [análise inicial](analise-inicial.md).
 
@@ -18,14 +18,14 @@ O nome vem de *out* (fora) e *self* (si mesmo): fora de si, no corpo e no esgota
 | [pesquisa/do-estudo-ao-jogo.md](pesquisa/do-estudo-ao-jogo.md) | O que o estudo pode virar em mecânica. |
 | [analise-inicial.md](analise-inicial.md) | Oportunidades, riscos e três direções possíveis. |
 | [decisoes.md](decisoes.md) | As decisões tomadas, numeradas. **Em caso de divergência, vale este arquivo.** |
-| [questoes-abertas.md](questoes-abertas.md) | O que falta decidir, por ordem de importância. |
+| [questoes-abertas.md](questoes-abertas.md) | O que falta decidir, e o que só o autor pode fazer. |
 | [imagens/](imagens/) | Rascunhos das alternativas visuais. |
 | [proposta-de-prototipo.md](proposta-de-prototipo.md) | O que construir primeiro, e o que isso testa. |
-| [avaliacoes/nome-do-jogo.md](avaliacoes/nome-do-jogo.md) | Os nomes considerados e o que falta verificar. |
+| [avaliacoes/nome-do-jogo.md](avaliacoes/nome-do-jogo.md) | Os nomes considerados e a verificação do escolhido. |
 | [jogo/](../jogo/) | O protótipo. |
 | [entrevistas/](entrevistas/) | Um arquivo por rodada: perguntas, opções e respostas. |
 
-**Contém o segredo do jogo:** `decisoes.md`, a entrevista 3 e o GDD contam por que a projeção acontece.
+**Contém o segredo do jogo:** `decisoes.md`, as entrevistas 3 e 8 e o GDD contam por que a projeção acontece.
 
 ## Capítulos do GDD
 
@@ -34,11 +34,12 @@ Um capítulo só é criado quando tem decisões que o sustentem.
 | # | Capítulo | Situação |
 |---|---|---|
 | 01 | [Visão geral](gdd/01-visao-geral.md) | definido |
-| 02 | [Ciclo principal](gdd/02-ciclo-principal.md) | parcial |
-| 03 | [Projeção, medo e experiência](gdd/03-projecao-medo-experiencia.md) | parcial |
-| 04 | [Personagem, quarto e história](gdd/04-personagem-quarto-historia.md) | parcial |
+| 02 | [Ciclo principal](gdd/02-ciclo-principal.md) | definido |
+| 03 | [Projeção, medo e experiência](gdd/03-projecao-medo-experiencia.md) | definido |
+| 04 | [Personagem, quarto e história](gdd/04-personagem-quarto-historia.md) | definido |
 | 05 | [Apresentação: visual e câmera](gdd/05-apresentacao.md) | definido |
-| 06 | [Seres, lugares e técnicas](gdd/06-seres-lugares-tecnicas.md) | parcial |
+| 06 | [Seres, lugares e técnicas](gdd/06-seres-lugares-tecnicas.md) | definido |
+| 07 | [As noites](gdd/07-noites.md) | definido |
 
 ## Como a documentação evolui
 

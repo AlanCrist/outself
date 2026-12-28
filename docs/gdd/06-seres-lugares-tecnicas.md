@@ -1,6 +1,6 @@
 # 6. Seres, lugares e técnicas
 
-**Situação:** parcial.
+**Situação:** definido.
 
 ## Entender um ser
 
@@ -25,7 +25,7 @@ Cada lugar devolve uma pergunta sobre quem joga (D-65):
 | Cidade | O que queria ter feito? |
 | O que não existe acordado | E agora? |
 
-Abaixo de todos, há o umbral (D-59, D-61, D-62). O nome no jogo está em aberto (Q-38).
+Abaixo de todos, há a Umbra (D-59, D-61, D-62, D-66).
 
 ## Técnicas
 
@@ -33,6 +33,21 @@ Ficar mais tempo, flutuar, atravessar paredes, voar e, bem mais tarde, induzir a
 
 ## Seres importantes
 
-São cinco, um por lugar (D-50). O primeiro é o cachorro com cara de macaco e rabo de guarda-chuva, que ensina a flutuar (D-48).
+São cinco, um por lugar (D-50), na ordem em que aparecem:
 
-**Em aberto:** quem são os outros quatro e o que ensinam (Q-34).
+| Ser | Lugar | Ensina | Por que ele |
+|---|---|---|---|
+| Cachorro com cara de macaco e rabo de guarda-chuva (D-48) | Rua | Flutuar | O guarda-chuva se abre |
+| Tartaruga com casco de vaso e cabeça de abajur (D-70) | Casa | Ficar mais tempo | Não tem pressa e leva a casa consigo |
+| Polvo com braços de cabo e cabeça de relógio de ponto (D-70) | Trabalho | Atravessar paredes | Um polvo passa por qualquer fresta |
+| Andorinha com corpo de mala e asas de mapa (D-70) | Cidade | Voar | Migra, mas nunca abriu as asas |
+| O ser feito dos outros (D-71) | O que não existe acordado | Induzir a saída | É o que o jogador entendeu até ali |
+
+Como no primeiro, é preciso achar a origem das partes e depois interagir (D-41):
+
+| Ser | Origem das partes | Interação |
+|---|---|---|
+| Tartaruga | O ímã da geladeira, o vaso seco da janela e o abajur que fica aceso | De dia, regar a planta e apagar a luz. À noite, ela se deita ao lado do corpo dele |
+| Polvo | O aquário da recepção, os cabos sob a mesa e o relógio de ponto | Ficar parado com ele, sem fazer nada, até que largue uma coisa por vez |
+| Andorinha | O ninho no telhado, a mala em cima do armário e um mapa dobrado | Escolher no mapa um entre três lugares e ir com ela. **Quem escolhe é o jogador**, não o personagem (D-26) |
+| Ser feito dos outros | Os próprios seres entendidos: muda a cada jogo | Inverte a regra: ele observa, e o jogador se deixa observar, com calma |

@@ -139,6 +139,7 @@ describe('a rua inteira', () => {
 
 describe('segunda noite', () => {
   const ateARua = (n: Noite) => {
+    if (n.fase === 'trabalho') { n.usar(n.alvo({ x: 0, z: 2.6 }, Math.PI)!); for (let i = 0; i < 60 * 4.4; i++) n.avancar(DT, false); expect(n.fase).toBe('chegada'); }
     n.usar(n.alvo({ x: -1, z: -0.4 }, Math.PI / 4)!);
     for (let i = 0; i < 60 * 5.2; i++) n.avancar(DT, false);
     expect(n.fase).toBe('astral');

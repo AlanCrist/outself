@@ -7,6 +7,8 @@ export class Cordao {
   readonly malha: T.Mesh;
   private p = Array.from({ length: NOS }, () => new T.Vector3());
   private a = Array.from({ length: NOS }, () => new T.Vector3());
+  /** A corda que se vê: a simulada, sem as quinas. */
+  private s = Array.from({ length: NOS }, () => new T.Vector3());
   private posicao: T.BufferAttribute;
   private tempo = { value: 0 };
   private forca = { value: 1 };
@@ -38,6 +40,15 @@ export class Cordao {
     this.malha.renderOrder = 7;
   }
   reiniciar(): void { this.solta = true; }
+
+  /** O ponto do cordão a uma distância de quem joga. */
+  aDistancia(d: number, alvo: T.Vector3): T.Vector3 {
+    let i = NOS - 1;
+    for (let soma = 0; i > 0 && soma < d; i--) soma += this.s[i]!.distanceTo(this.s[i - 1]!);
+    // entre dois nós, o mais perto da distância pedida
+    const a = this.s[Math.min(NOS - 1, i + 1)]!, b = this.s[i]!, ate = a.distanceTo(this.s[NOS - 1]!), passo = a.distanceTo(b) || 1;
+    return alvo.lerpVectors(a, b, Math.min(1, Math.max(0, (d - ate) / passo)));
+  }
 
   /** `tensao` de 0 (frouxo) a 1 (esticado, puxando). */
   atualizar(de: T.Vector3, ate: T.Vector3, tensao: number, dt: number): void {
@@ -77,15 +88,18 @@ export class Cordao {
     }
     p[0]!.copy(de);
     p[NOS - 1]!.copy(ate);
+    const { s } = this;
+    s.forEach((v, i) => v.copy(p[i]!));
+    for (let n = 0; n < 6; n++) for (let i = 1; i < NOS - 1; i++) { d.addVectors(s[i - 1]!, s[i + 1]!).multiplyScalar(0.5); s[i]!.lerp(d, 0.5); }
     const eixo = new T.Vector3(), l = new T.Vector3(), c = new T.Vector3(), alto = new T.Vector3(0, 1, 0.01);
     for (let i = 0; i < NOS; i++) {
-      eixo.subVectors(p[Math.min(NOS - 1, i + 1)]!, p[Math.max(0, i - 1)]!).normalize();
+      eixo.subVectors(s[Math.min(NOS - 1, i + 1)]!, s[Math.max(0, i - 1)]!).normalize();
       l.crossVectors(eixo, alto).normalize();
       c.crossVectors(l, eixo);
       const r = RAIO * (1 + 0.35 * Math.sin((i / (NOS - 1)) * 16 - t * 3.4));
       for (let k = 0; k < LADOS; k++) {
         const g = (k / LADOS) * Math.PI * 2;
-        d.copy(p[i]!).addScaledVector(l, Math.cos(g) * r).addScaledVector(c, Math.sin(g) * r);
+        d.copy(s[i]!).addScaledVector(l, Math.cos(g) * r).addScaledVector(c, Math.sin(g) * r);
         this.posicao.setXYZ(i * LADOS + k, d.x, d.y, d.z);
       }
     }

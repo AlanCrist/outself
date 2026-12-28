@@ -23,9 +23,9 @@ export class Camera {
     this.inclinacao += (inclinacao - this.inclinacao) * quanto;
   }
   /** Devolve a distância até a cabeça: perto demais, o personagem some. */
-  atualizar(x: number, z: number, caixas: readonly Caixa[], dt: number): number {
+  atualizar(x: number, z: number, caixas: readonly Caixa[], dt: number, y = 0): number {
     const e = new T.Euler(this.inclinacao, this.giro, 0, 'YXZ');
-    const cabeca = new T.Vector3(x, 1.5, z);
+    const cabeca = new T.Vector3(x, y + 1.5, z);
     const lado = new T.Vector3(1, 0, 0).applyEuler(e);
     const pivo = cabeca.clone().addScaledVector(lado, distanciaLivre(cabeca, lado, this.ombro, caixas, 0.15));
     const tras = new T.Vector3(0, 0.05, 1).normalize().applyEuler(e);

@@ -18,9 +18,10 @@ kbd { display: inline-block; min-width: 1.7em; margin-right: .3em; padding: 0 .4
 .teclas { color: #d5def0; }
 .nota { max-width: 34rem; font-size: .92rem; color: #a9b6d0; }
 #fim p { max-width: 34rem; }
-#proxima, #denovo, .outra { margin-top: .4rem; padding: .55rem 1.5rem; border: 1px solid #86c8f0; border-radius: 99px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-#proxima:hover, #denovo:hover, .outra:hover, #capa:hover #convite { background: #1c4560; }
+#proxima, #denovo, #noites button { margin-top: .4rem; padding: .55rem 1.5rem; border: 1px solid #86c8f0; border-radius: 99px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+#proxima:hover, #denovo:hover, #noites button:hover, #capa:hover #convite { background: #1c4560; }
+#noites button { margin: 0; padding: .25rem .95rem; }
 #denovo { border-color: transparent; font-size: .95rem; }
-.outra { position: fixed; left: 50%; bottom: 7%; translate: -50% 0; }
-.outra[hidden] { display: none; }
+#noites { position: fixed; left: 50%; bottom: 5%; translate: -50% 0; display: flex; align-items: center; gap: .6rem; color: #b7c4de; }
+#noites[hidden] { display: none; }
 :focus-visible { outline: 2px solid #86c8f0; outline-offset: 3px; }

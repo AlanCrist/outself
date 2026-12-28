@@ -1,11 +1,12 @@
 import * as T from 'three';
 import { Formas, materialDoMundo, type Tinta } from './formas';
 
-export type Roupa = 'trabalho' | 'pijama' | 'luz';
+export type Roupa = 'trabalho' | 'pijama' | 'luz' | 'colega';
 const PELE = 0xc48a64, CABELO = 0x2b1d18;
 const CORES = {
   trabalho: { tronco: 0xdfe4ec, perna: 0x2f3648, pe: 0x1d1a1c },
   pijama: { tronco: 0x5f7fa6, perna: 0x4d6a90, pe: PELE },
+  colega: { tronco: 0x4f9a8a, perna: 0x5a4a42, pe: 0x2a1c18 },
   luz: { tronco: 0xffffff, perna: 0xffffff, pe: 0xffffff },
 } as const;
 
@@ -39,6 +40,8 @@ export class Pessoa {
   private tempo = 0;
   private luz?: T.ShaderMaterial;
   passadas = 0;
+  /** De 0 a 1: solto no ar. */
+  private ar = 0;
 
   constructor(private roupa: Roupa, tinta: Tinta) {
     const cor = CORES[roupa];
@@ -83,28 +86,29 @@ export class Pessoa {
   /** De onde sai o cordão: entre os ombros. */
   costas(alvo: T.Vector3): T.Vector3 { return this.tronco.localToWorld(alvo.set(0, 0.36, 0.13)); }
 
-  atualizar(x: number, z: number, giro: number, rapidez: number, dt: number): void {
+  atualizar(x: number, z: number, giro: number, rapidez: number, dt: number, y = 0, noAr = false): void {
     this.tempo += dt;
     if (this.luz) this.luz.uniforms.uTempo!.value = this.tempo;
     const flutua = this.roupa === 'luz' ? 0.035 + Math.sin(this.tempo * 1.5) * 0.02 : 0;
-    this.grupo.position.set(x, flutua, z);
+    this.grupo.position.set(x, y + flutua, z);
     const falta = giro - this.grupo.rotation.y;
     this.grupo.rotation.y += Math.atan2(Math.sin(falta), Math.cos(falta)) * (1 - Math.exp(-dt * 9));
     const antes = Math.floor(this.fase / Math.PI);
-    this.fase += rapidez * dt * 3.6;
+    this.ar += ((noAr ? 1 : 0) - this.ar) * (1 - Math.exp(-dt * 6));
+    if (!noAr) this.fase += rapidez * dt * 3.6;
     if (Math.floor(this.fase / Math.PI) > antes) this.passadas++;
-    const forca = Math.min(1, rapidez / 1.7) * 0.48;
+    const forca = Math.min(1, rapidez / 1.7) * 0.48 * (1 - this.ar);
     const onda = Math.sin(this.fase);
     const respira = Math.sin(this.tempo * 1.7);
     this.pernas.forEach(({ coxa, joelho }, i) => {
       const vai = Math.max(0, i ? Math.cos(this.fase) : -Math.cos(this.fase));
-      coxa.rotation.x = (i ? onda : -onda) * forca;
-      joelho.rotation.x = -0.05 - vai * forca * 1.6;
+      coxa.rotation.x = (i ? onda : -onda) * forca - this.ar * (0.18 + Math.sin(this.tempo * 1.3 + i * 1.6) * 0.14);
+      joelho.rotation.x = -0.05 - this.ar * 0.4 - vai * forca * 1.6;
     });
     this.bracos.forEach(({ braco, ante }, i) => {
       braco.rotation.x = (i ? -onda : onda) * forca * 0.8;
       // fora do corpo, os braços procuram equilíbrio
-      braco.rotation.z = (i ? 1 : -1) * (this.roupa === 'luz' ? 0.26 + respira * 0.03 : 0.09);
+      braco.rotation.z = (i ? 1 : -1) * (this.roupa === 'luz' ? 0.26 + respira * 0.03 + this.ar * 0.75 : 0.09);
       ante.rotation.x = 0.16 + forca * 0.5;
     });
     this.corpo.position.y = Math.abs(Math.cos(this.fase)) * forca * 0.045;

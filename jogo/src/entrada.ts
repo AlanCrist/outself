@@ -1,6 +1,6 @@
 import type { Comando } from './regras/movimento';
 
-export const TECLAS = { frente: 'KeyW', tras: 'KeyS', esquerda: 'KeyA', direita: 'KeyD', usar: 'KeyE', observar: 'ShiftLeft', medidor: 'F3' } as const;
+export const TECLAS = { frente: 'KeyW', tras: 'KeyS', esquerda: 'KeyA', direita: 'KeyD', usar: 'KeyE', flutuar: 'Space', observar: 'ShiftLeft', medidor: 'F3' } as const;
 type Acao = keyof typeof TECLAS;
 
 /** Teclado e mouse. Adaptado do Greedlock. */
@@ -14,12 +14,12 @@ export class Entrada {
 
   constructor(private alvo: HTMLElement, aoMudar: (ativa: boolean) => void) {
     addEventListener('keydown', (e) => {
-      if (e.code === TECLAS.medidor) e.preventDefault();
+      if (e.code === TECLAS.medidor || (this.ativa && e.code === TECLAS.flutuar)) e.preventDefault();
       if (e.repeat || (!this.ativa && e.code !== TECLAS.medidor)) return;
       this.apertadas.add(e.code);
       this.toques.add(e.code);
     });
-    addEventListener('keyup', (e) => this.apertadas.delete(e.code));
+    addEventListener('keyup', (e) => { if (this.ativa && e.code === TECLAS.flutuar) e.preventDefault(); this.apertadas.delete(e.code); });
     addEventListener('blur', () => this.soltar());
     addEventListener('mousemove', (e) => { if (this.ativa) this.aoMoverMouse(e.movementX, e.movementY); });
     addEventListener('mousedown', () => { this.botao = this.ativa; });
@@ -40,6 +40,7 @@ export class Entrada {
   private segura(a: Acao): boolean { return this.apertadas.has(TECLAS[a]); }
   tocou(a: Acao): boolean { return this.toques.delete(TECLAS[a]); }
   get observando(): boolean { return this.botao || this.segura('observar'); }
+  get flutuando(): boolean { return this.segura('flutuar'); }
   comando(): Comando {
     return { frente: Number(this.segura('frente')) - Number(this.segura('tras')), lado: Number(this.segura('direita')) - Number(this.segura('esquerda')) };
   }

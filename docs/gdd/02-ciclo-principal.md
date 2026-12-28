@@ -1,6 +1,6 @@
 # 2. Ciclo principal
 
-**Situação:** parcial.
+**Situação:** definido.
 
 1. **Dia.** Uma escolha curta no trabalho e um gesto no quarto alteram a noite (D-15, D-64). No fim de semana, o jogador escolhe entre poucas opções fortes, e cada uma muda a noite de um jeito (D-16, D-30, D-44).
 2. **Quarto.** O personagem está na base e vai dormir (D-02, D-04).
@@ -13,11 +13,11 @@
 
 **Fim:** o ciclo termina quando o mistério se resolve (D-31).
 
-São cerca de 10 noites, de 2 a 3 horas (D-45).
+São cerca de 10 noites, de 2 a 3 horas (D-45), descritas em [as noites](07-noites.md).
 
 **O que faz avançar:** entender um ser tira o medo (D-18), traz cor (D-38) e, se ele for importante, ensina uma técnica (D-43).
 
-**Queda:** as escolhas podem levar ao umbral, onde se desaprende e de onde se acorda exausto (D-59). O que leva até lá é o acúmulo de escolhas, com sinais antes (D-61).
+**Queda:** as escolhas podem levar à Umbra, onde se desaprende e de onde se acorda exausto (D-59). O que leva até lá é o acúmulo de escolhas, com sinais antes (D-61). Acontece no máximo uma vez, como noite a mais (D-73).
 
 ## Fim de semana
 

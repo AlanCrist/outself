@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type { NomeDoSer, Ser } from '../regras/rua';
+import type { Bicho as Regras } from '../regras/terceira';
 import { Formas, halo, materialDoSer, type Tinta } from './formas';
 
 const PI = Math.PI;
@@ -222,7 +223,7 @@ class Mariposa extends Corpo {
   }
 }
 
-/** O cachorro com cara de macaco e rabo de guarda-chuva (D-48). Nesta etapa, só a sombra dele. */
+/** O cachorro com cara de macaco e rabo de guarda-chuva (D-48). */
 export class Bicho extends Corpo {
   private guardaChuva: T.Group;
   private cabeca: T.Group;
@@ -244,19 +245,68 @@ export class Bicho extends Corpo {
     this.lona = this.parte(2, this.guardaChuva, 0, 1.5, 0, (f) => { f.por(new T.SphereGeometry(0.95, 16, 8, 0, PI * 2, 0, PI * 0.36), 0xd8326a, 0, -0.95, 0); });
   }
   private lona: T.Group;
-  mover(x: number, z: number, foge: number, jogador: { x: number; z: number }, dt: number): void {
-    this.pintar([0, 0, 0], 0, dt);
-    const t = this.tempo.value;
-    const abre = Math.min(1, Math.max(0, (foge - 1.4) / 0.7));
+  mover(b: Regras, jogador: { x: number; z: number }, dt: number): void {
+    this.pintar([b.parte(0), b.parte(1), b.parte(2)], b.inteiro ? 1 : 0, dt);
+    this.cadencia += b.andando * dt;
+    const { x, z, foge } = b, t = this.tempo.value;
+    const abre = b.ativo ? b.abre : Math.min(1, Math.max(0, (foge - 1.4) / 0.7));
     const sobe = Math.max(0, foge - 2.4);
     this.lona.scale.set(0.12 + abre * 0.88, 1.9 - abre * 0.9, 0.12 + abre * 0.88);
     this.guardaChuva.rotation.x = 0.55 * (1 - abre);
     this.guardaChuva.position.z = 0.5 - abre * 0.35;
     this.grupo.position.set(x + Math.sin(sobe * 0.8) * sobe * 0.2, sobe * sobe * 0.16, z);
     this.grupo.rotation.set(0, Math.atan2(x - jogador.x, z - jogador.z) + Math.sin(t * 0.4) * 0.05, Math.sin(sobe * 1.3) * 0.12 * Math.min(1, sobe));
+    if (b.ativo) {
+      this.grupo.position.set(x, b.y + (b.inteiro ? 0.12 + Math.sin(t * 1.4) * 0.1 : Math.abs(Math.sin(this.cadencia * 4)) * 0.07), z);
+      this.grupo.rotation.set(0, b.giro, b.inteiro ? Math.sin(t * 1.1) * 0.07 : 0);
+    }
     this.cabeca.rotation.z = Math.sin(t * 0.6) * 0.13;
   }
   protected mexer(): void {}
 }
 
 export const criarSeres = (): Record<NomeDoSer, Corpo> => ({ garca: new Garca(), caracol: new Caracol(), gato: new Gato(), mariposa: new Mariposa() });
+
+/** Um obstinado: grampeador com braços de gravata, agarrado ao cordão (D-63). */
+export class Teimoso extends Corpo {
+  private boca: T.Group;
+  private bracos: T.Group[] = [];
+  constructor() {
+    super();
+    this.parte(0, this.dentro, 0, 0, 0, (f) => { f.caixa(0.2, 0.07, 0.74, 0x3a3f52, 0, -0.09, -0.02, { raio: 0.03 }).caixa(0.13, 0.025, 0.2, 0xd8dce2, 0, -0.045, -0.28); });
+    this.boca = this.parte(0, this.dentro, 0, -0.03, 0.3, (f) => {
+      f.caixa(0.19, 0.15, 0.7, 0xd8423a, 0, 0.09, -0.32, { raio: 0.06 }).caixa(0.12, 0.03, 0.66, 0xd8dce2, 0, 0.005, -0.32);
+      for (let i = 0; i < 4; i++) f.caixa(0.1 - (i % 2) * 0.02, 0.05, 0.012, 0xf4f4ee, 0, -0.025, -0.6 + i * 0.05);
+    });
+    for (const d of [-1, 1]) {
+      this.bracos.push(this.parte(1, this.dentro, d * 0.1, 0.02, 0.02, (f) => {
+        const pts = [[0, 0, 0], [d * 0.24, 0.13, 0.05], [d * 0.2, 0.36, 0.02], [d * 0.03, 0.4, 0]].map((p) => new T.Vector3(...p as [number, number, number]));
+        const c = new T.CatmullRomCurve3(pts);
+        for (let i = 0; i <= 16; i++) { const p = c.getPoint(i / 16); f.esfera(0.042, Math.floor(i / 2) % 2 ? 0xf2d24a : 0x5a3fa0, p.x, p.y, p.z, { escala: [1, 1, 0.55] }); }
+        f.por(new T.ConeGeometry(0.075, 0.17, 4), 0x5a3fa0, 0, 0.41, -0.02, { giro: [0, 0, d * PI / 2], escala: [1, 1, 0.4] });
+      }));
+      this.olho(this.boca, d * 0.07, 0.19, -0.53, 0.032);
+    }
+    this.parte(2, this.dentro, 0, -0.1, 0.3, (f) => { for (const d of [-1, 1]) f.capsula(0.02, 0.2, 0xf2d24a, d * 0.09, -0.14, 0, { giro: [0.5, 0, d * 0.3] }); });
+  }
+  /** `ponto` é o lugar do cordão em que ele se agarra. */
+  agarrar(o: { existe: boolean; preso: boolean; solto: number; tempo: number; visto: number }, firme: boolean, ponto: T.Vector3, jogador: { x: number; z: number }, falando: boolean, dt: number): void {
+    this.grupo.visible = o.existe && o.tempo > -1.2 && o.solto < 7;
+    if (!this.grupo.visible) return;
+    const cor = o.solto ? 1 : o.visto;
+    this.pintar([cor, cor, cor], Math.min(1, o.solto), dt);
+    const t = this.tempo.value, chega = Math.min(1, Math.max(0, o.tempo + 1.2) / 1.2);
+    if (!o.solto) this.grupo.position.set(ponto.x, Math.max(0.38, ponto.y - 0.38) + (1 - chega) * 3, ponto.z);
+    else {
+      // solta, cai e vai embora pela beira da rua
+      this.grupo.position.y = Math.max(0.22, this.grupo.position.y - dt * 2.2) + Math.abs(Math.sin(t * 9)) * 0.02;
+      if (this.grupo.position.y < 0.4) this.grupo.position.x += dt * (this.grupo.position.x < 0 ? -1.1 : 1.1);
+    }
+    this.grupo.rotation.y = o.solto > 1 ? (this.grupo.position.x < 0 ? PI / 2 : -PI / 2) : Math.atan2(this.grupo.position.x - jogador.x, this.grupo.position.z - jogador.z);
+    this.grupo.scale.setScalar((firme ? 1.35 : 0.85) * (1 - Math.max(0, o.solto - 5.5) / 1.6));
+    this.boca.rotation.x = falando ? Math.abs(Math.sin(t * 11)) * 0.42 : 0.06 + Math.sin(t * 1.8) * 0.04;
+    this.dentro.rotation.z = Math.sin(t * 2.1) * 0.12;
+    this.bracos.forEach((b, i) => { b.rotation.x = Math.sin(t * 3 + i) * 0.06 + (o.solto ? 1 : 0); });
+  }
+  protected mexer(): void {}
+}

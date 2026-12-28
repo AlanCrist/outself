@@ -40,7 +40,8 @@ const onda = (sobe: number, dura: number, forca = 1): Curva => [[0, 0], [sobe, f
  * A voz do vulto: grave, desafinada e fora de ritmo, para dar medo. Lembra o ser sem dizer o que ele é.
  * Devolve os segundos até ela soar de novo. `aflito` vai de 0 a 1: quanto mais perto, menos pausa.
  */
-export const ASSUSTA: Record<NomeDoSer, (b: Boca, aflito: number) => number> = {
+export type Voz = NomeDoSer | 'bicho' | 'obstinado';
+export const ASSUSTA: Record<Voz, (b: Boca, aflito: number) => number> = {
   // um mecanismo pesado que falha, e um gemido de ferro
   garca(b, aflito) {
     for (const [s, f] of [[0, 1], [0.62 + Math.random() * 0.25, 0.7]] as const) { const d = depois(b, s, f); tom(d, { hz: [[0, 120], [0.12, 45]], forca: golpe(0.35, 0.9), tipo: 'triangle' }); sopro(d, [[0, 2400], [0.06, 900]], golpe(0.09, 0.8), 6); }
@@ -66,10 +67,21 @@ export const ASSUSTA: Record<NomeDoSer, (b: Boca, aflito: number) => number> = {
     for (const hz of [1174, 1244]) tom(depois(b, 0.3), { hz: [[0, hz], [1.2, hz * 0.9]], forca: onda(0.7, 1.3, 0.1), treme: [6, 30] });
     return 2.3 - aflito * 1.2;
   },
+  // um riso baixo que não combina com o corpo, e um uivo por baixo
+  bicho(b, aflito) {
+    for (let i = 0; i < 4; i++) for (const c of [0, 100]) tom(depois(b, i * 0.17, 1 - i * 0.16), { hz: [[0, 150 - i * 9], [0.05, 205 - i * 12], [0.14, 108 - i * 6]], forca: golpe(0.16, 0.5), tipo: 'sawtooth', corte: 560, desafina: c });
+    for (const c of [0, 90]) tom(depois(b, 0.8), { hz: [[0, 82], [0.6, 123], [1.5, 78]], forca: onda(0.5, 1.6, 0.42), tipo: 'sawtooth', corte: 380, treme: [4.5, 50], desafina: c });
+    return 3.4 - aflito;
+  },
+  // o grampeador que mastiga
+  obstinado(b) {
+    for (const s of [0, 0.21, 0.42, 0.7]) { const d = depois(b, s); tom(d, { hz: [[0, 170], [0.05, 62]], forca: golpe(0.12, 0.8), tipo: 'square', corte: 480 }); sopro(depois(b, s + 0.02), [[0, 1500], [0.05, 700]], golpe(0.06, 0.55), 4); }
+    return 5;
+  },
 };
 
 /** A voz verdadeira, depois de entendido (D-55): curta, macia e no tom da música. */
-export const ACALMA: Record<NomeDoSer, (b: Boca) => number> = {
+export const ACALMA: Record<Voz, (b: Boca) => number> = {
   // relógio de cuco
   garca(b) {
     for (const [s, hz] of [[0, 659.3], [0.34, 523.3]] as const) { const d = depois(b, s); tom(d, { hz: [[0, hz], [0.3, hz * 0.995]], forca: onda(0.04, 0.42, 0.5) }); tom(d, { hz: [[0, hz * 2], [0.3, hz * 2]], forca: onda(0.03, 0.2, 0.07) }); }
@@ -90,5 +102,16 @@ export const ACALMA: Record<NomeDoSer, (b: Boca) => number> = {
   mariposa(b) {
     [784, 1046.5, 1318.5, 1046.5].forEach((hz, i) => { const d = depois(b, i * 0.15); tom(d, { hz: [[0, hz], [0.5, hz]], forca: golpe(0.75, 0.3) }); tom(d, { hz: [[0, hz * 2], [0.3, hz * 2]], forca: golpe(0.35, 0.06) }); });
     return 5.5 + Math.random() * 4;
+  },
+  // um latido curto, com riso
+  bicho(b) {
+    for (const [s, hz] of [[0, 392], [0.2, 523.3], [0.62, 659.3], [0.74, 784], [0.86, 659.3]] as const) tom(depois(b, s), { hz: [[0, hz * 0.7], [0.05, hz * 1.12], [0.16, hz]], forca: onda(0.03, 0.2, 0.42), tipo: 'triangle', corte: 2400 });
+    return 5 + Math.random() * 4;
+  },
+  // um suspiro, enfim
+  obstinado(b) {
+    sopro(b, [[0, 900], [1.1, 420]], onda(0.35, 1.2, 0.9), 1);
+    for (const hz of [329.6, 392]) tom(b, { hz: [[0, hz * 1.12], [1, hz]], forca: onda(0.3, 1.3, 0.28), tipo: 'triangle', corte: 1500 });
+    return 60;
   },
 };

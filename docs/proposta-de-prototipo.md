@@ -32,7 +32,9 @@ Você joga ao fim de cada etapa e diz o que mudar antes de seguir.
 
 **S-18, sugestão da etapa 2:** quatro seres simples, cada um pedindo um tipo de calma, descritos em [como jogar](../jogo/README.md). Aceitos (D-54).
 
-**S-20, sugestão para a etapa 3:** além do que está acima, um obsessor (D-63) e a escolha no trabalho e no quarto (D-64), para testar a ideia em pequeno. O umbral fica para depois.
+**S-20, aprovada (D-67), para a etapa 3:** além do que está acima, um obsessor (D-63) e a escolha no trabalho e no quarto (D-64), para testar a ideia em pequeno. A Umbra fica para depois.
+
+**S-21, sugestão da etapa 3:** o conteúdo da terceira noite, descrito em [como jogar](../jogo/README.md), à espera da avaliação do autor.
 
 ## Primeiro ser importante (D-48)
 

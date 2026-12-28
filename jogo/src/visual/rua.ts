@@ -1,8 +1,9 @@
 import * as T from 'three';
-import { ARVORE, BANCO, CASAS, CERCAS, PONTO_DE_ONIBUS, PORTA_DA_RUA, POSTES, RUA } from '../regras/lugares';
+import { ARVORE, BANCO, CABINE, CASAS, CERCAS, ILHAS, PONTO_DE_ONIBUS, PORTA_DA_RUA, PORTAO, POSTES, RUA } from '../regras/lugares';
 import { Rua as Regras } from '../regras/rua';
+import { PARTES } from '../regras/terceira';
 import { Formas, halo, materialDaRua, type Manchas } from './formas';
-import { Bicho, criarSeres } from './seres';
+import { Bicho, criarSeres, Teimoso } from './seres';
 
 const PI = Math.PI;
 const acaso = (i: number) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5; return x - Math.floor(x); };
@@ -18,6 +19,14 @@ export class Rua {
   private postes: { luz: T.PointLight; halo: T.Sprite; globo: T.MeshBasicMaterial; cor: number }[] = [];
   private seres = criarSeres();
   private bicho = new Bicho();
+  private teimoso = new Teimoso();
+  /** As lembranças que se leva, girando em volta do corpo, e a luz da próxima ilha. */
+  private lembrancas = [halo(0xff9a4a, 0.55, 0), halo(0xb48aff, 0.55, 0), halo(0xff5a9a, 0.55, 0)];
+  /** Os lugares de onde vieram as partes: portão, casa e ponto. */
+  private lugares = [halo(0xff9a4a, 3.6, 0), halo(0xb48aff, 3.6, 0), halo(0xff5a9a, 3.6, 0)];
+  private nucleos = [0, 1, 2].map(() => halo(0xffffff, 0.7, 0));
+  private farol = halo(0x9fe8ff, 4.5, 0);
+  private gancho: T.Group;
   private aurora: T.ShaderMaterial;
   private faiscas: T.Points;
   private soltas: T.Mesh;
@@ -88,7 +97,31 @@ export class Rua {
     // ponto de ônibus: foi onde o guarda-chuva se perdeu (D-48)
     const o = PONTO_DE_ONIBUS;
     f.caixa(0.08, 2.3, 2.6, 0x8ad8e8, o.x + 0.7, 1.15, o.z).caixa(1.5, 0.09, 2.9, 0xf0a63c, o.x + 0.1, 2.35, o.z).caixa(0.4, 0.07, 2, 0x4a3f8a, o.x + 0.42, 0.46, o.z).cilindro(0.04, 0.04, 2.7, 0x4a3f8a, o.x - 0.5, 1.35, o.z + 1.7).caixa(0.06, 0.5, 0.5, 0xd8423a, o.x - 0.5, 2.5, o.z + 1.7);
+    // o guarda-chuva esquecido, no banco do ponto
+    f.capsula(0.045, 0.62, 0xd8326a, o.x + 0.34, 0.55, o.z - 0.1, { giro: [PI / 2, 0, 0.12] }).cilindro(0.014, 0.014, 0.95, 0x2f5fd0, o.x + 0.34, 0.55, o.z - 0.06, { giro: [PI / 2, 0, 0.12] });
+    // o portão do vizinho, com a casinha e a tigela
+    for (const d of [-0.75, 0.75]) f.caixa(0.2, 1.5, 0.2, 0xf6ead2, PORTAO.x + 0.12, 0.75, PORTAO.z + d).esfera(0.13, 0xf2d24a, PORTAO.x + 0.12, 1.6, PORTAO.z + d);
+    f.caixa(0.09, 1.1, 1.3, 0x2f6fc0, PORTAO.x + 0.02, 0.62, PORTAO.z).cilindro(0.15, 0.18, 0.08, 0xd8423a, PORTAO.x - 0.5, 0.04, PORTAO.z + 0.45).caixa(0.8, 0.7, 0.8, 0xd8423a, PORTAO.x + 1.25, 0.35, PORTAO.z + 1.1).por(new T.ConeGeometry(0.72, 0.5, 4), 0xf6ead2, PORTAO.x + 1.25, 0.95, PORTAO.z + 1.1, { giro: [0, PI / 4, 0] });
+    // as ilhas por onde se sobe flutuando
+    ILHAS.forEach((i, n) => {
+      f.cilindro(i.r, i.r * 0.92, 0.3, 0x3fa860, i.x, i.y - 0.15, i.z).por(new T.ConeGeometry(i.r * 0.92, i.r * 1.1, 9), 0x7a5a8a, i.x, i.y - 0.3 - i.r * 0.55, i.z, { giro: [PI, n, 0] });
+      for (let k = 0; k < 7; k++) { const a = k * 0.9 + n, r = i.r * 0.82; f.cilindro(0.012, 0.012, 0.26, 0x2f8f5a, i.x + Math.cos(a) * r, i.y + 0.12, i.z + Math.sin(a) * r).esfera(0.07, [0xf26a8a, 0xf2d24a, 0x6ad0f0][k % 3]!, i.x + Math.cos(a) * r, i.y + 0.27, i.z + Math.sin(a) * r, { escala: [1, 0.6, 1] }); }
+    });
+    const k = CABINE;
+    f.caixa(0.86, 0.12, 0.5, 0xd8423a, k.x, k.y + 2.14, k.z - 0.35).caixa(0.86, 2.1, 0.06, 0xd8423a, k.x, k.y + 1.05, k.z - 0.58).caixa(0.06, 2.1, 0.46, 0xd8423a, k.x - 0.4, k.y + 1.05, k.z - 0.35).caixa(0.06, 2.1, 0.46, 0xd8423a, k.x + 0.4, k.y + 1.05, k.z - 0.35).caixa(0.34, 0.46, 0.14, 0x24305a, k.x, k.y + 1.35, k.z - 0.48);
     this.cena.add(f.blocos(m, 11));
+    // o fone treme enquanto toca
+    this.gancho = new T.Group();
+    this.gancho.add(new Formas().capsula(0.035, 0.22, 0xf2d24a, 0, 0, 0, { giro: [0, 0, PI / 2] }).esfera(0.055, 0xf2d24a, -0.13, -0.025, 0).esfera(0.055, 0xf2d24a, 0.13, -0.025, 0).malha(new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x4a3a08 }), false));
+    this.gancho.position.set(k.x, k.y + 1.5, k.z - 0.38);
+    const luzDaCabine = halo(0xffd070, 2.6, 0.5);
+    luzDaCabine.position.set(k.x, k.y + 1.7, k.z - 0.1);
+    this.cena.add(this.gancho, luzDaCabine, this.teimoso.grupo, this.farol, ...this.lembrancas, ...this.lugares, ...this.nucleos);
+    this.lugares[0]!.position.set(PORTAO.x - 0.8, 1.5, PORTAO.z);
+    this.lugares[1]!.position.set(0, 1.7, h - 0.6);
+    this.lugares[2]!.position.set(o.x, 1.4, o.z);
+    // veem-se de longe, mesmo atrás de alguma coisa
+    this.nucleos.forEach((n, i) => { n.position.copy(this.lugares[i]!.position); n.material.depthTest = this.lugares[i]!.material.depthTest = false; });
 
     // pedaços da rua que flutuam no fim, e o que há além
     const s = new Formas();
@@ -157,7 +190,7 @@ export class Rua {
   }
   private estrelas: T.Points;
 
-  atualizar(r: Regras, jogador: { x: number; z: number }, dt: number): void {
+  atualizar(r: Regras, jogador: { x: number; y: number; z: number }, noCordao: T.Vector3, falando: boolean, dt: number): void {
     this.tempo.value += dt;
     const t = this.tempo.value, m = this.manchas.value;
     m[0]!.set(PORTA_DA_RUA.x, PORTA_DA_RUA.z + 0.6, 5.5, 0.75);
@@ -177,7 +210,8 @@ export class Rua {
     fundo.lerpColors(FUNDO, FUNDO_COM_COR, this.tudo);
     const nevoa = this.cena.fog as T.FogExp2;
     nevoa.color.copy(fundo);
-    nevoa.density = 0.036 - this.tudo * 0.018;
+    // quem abriu o trabalho antes de dormir encontra névoa (D-34)
+    nevoa.density = (0.036 - this.tudo * 0.018) * (r.dia.gesto === 'computador' ? 2 : 1);
     this.geral.intensity = 1.35 + this.tudo * 0.6;
     this.aurora.uniforms.uForca!.value = this.tudo;
     this.estrelas.material = Object.assign(this.estrelas.material, { opacity: 0.45 + this.tudo * 0.5 });
@@ -189,6 +223,18 @@ export class Rua {
     this.lua.position.set(x - 9, 17, z + 9);
     this.lua.target.position.set(x, 0, z);
     this.bicho.grupo.visible = r.entendidos === 4;
-    this.bicho.mover(r.bicho.x, r.bicho.z, r.bicho.foge, jogador, dt);
+    this.bicho.mover(r.bicho, jogador, dt);
+    this.teimoso.agarrar(r.obstinado, r.dia.trabalho === 'ficar' || r.dia.gesto === 'computador', noCordao, jogador, falando, dt);
+    PARTES.forEach((p, i) => {
+      const h = this.lembrancas[i]!, tem = r.bicho.lembrancas.has(p.id), falta = r.bicho.sabidas.has(p.id) && !tem && !r.bicho.partes.has(p.id), a = t * 1.6 + i * 2.1;
+      h.position.set(jogador.x + Math.cos(a) * 0.6, jogador.y + 1.15 + Math.sin(t * 2 + i) * 0.2, jogador.z + Math.sin(a) * 0.6);
+      const brilha = falta ? 0.8 + Math.sin(t * 2.4) * 0.2 : 0;
+      this.lugares[i]!.material.opacity = this.nucleos[i]!.material.opacity = brilha;
+      h.material.opacity += ((tem ? 0.95 : 0) - h.material.opacity) * Math.min(1, dt * 4);
+    });
+    const ilha = ILHAS[Math.min(r.ilha, ILHAS.length - 1)]!;
+    this.farol.position.set(ilha.x, ilha.y + 0.3, ilha.z);
+    this.farol.material.opacity = r.bicho.inteiro && r.ilha < ILHAS.length ? 0.3 + Math.sin(t * 2.4) * 0.12 : 0;
+    this.gancho.rotation.z = r.bicho.inteiro && t % 3 < 1 ? Math.sin(t * 60) * 0.09 : 0;
   }
 }

@@ -49,6 +49,15 @@ export const ARVORE = { x: 11.4, z: -30 };
 export const BANCO = { x: 7.6, z: -28.2 };
 export const PONTO_DE_ONIBUS = { x: 4.3, z: -59.5 };
 
+/** O portão do vizinho, onde o cachorro espera, e o carro estacionado. */
+export const PORTAO = { x: 5.3, z: -8.5 };
+export const CARRO = { x: -5.2, z: -17.2 };
+/** Pedaços da rua que se soltaram: só se chega a eles flutuando. `y` é a altura do chão de cada um. */
+export const ILHAS: readonly { x: number; y: number; z: number; r: number }[] = [
+  { x: -2.4, y: 2.3, z: -48, r: 1.7 }, { x: 1.6, y: 4.5, z: -51.2, r: 1.6 }, { x: -1.9, y: 6.7, z: -54.6, r: 1.6 }, { x: 1.4, y: 8.9, z: -59, r: 2.6 },
+];
+export const CABINE = { x: 1.6, y: 8.9, z: -60.2 };
+
 const cerca = (x0: number, x1: number, z0: number, z1: number) => caixa((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, 0.95);
 export const CERCAS: readonly Caixa[] = [
   cerca(-RUA.cerca - 0.1, -RUA.cerca, RUA.z0, RUA.z1),
@@ -57,8 +66,17 @@ export const CERCAS: readonly Caixa[] = [
   cerca(RUA.praca.x1, RUA.praca.x1 + 0.1, RUA.praca.z0, RUA.praca.z1),
 ];
 export const SOLIDOS_DA_RUA: readonly Caixa[] = [
-  ...CERCAS, caixa(0, RUA.z1 + 3, 16, 6, 4), caixa(0, RUA.z0 - 0.5, 14, 1, 6),
-  ...CASAS.map((c) => caixa(c.lado * (7.6 + c.p / 2), c.z, c.p, c.l, c.a + c.sobe)),
+  ...CERCAS, caixa(0, RUA.z1 + 3, 34, 6, 14), ...ILHAS.map((i) => caixa(i.x, i.z, i.r * 1.7, i.r * 1.7, 0.3, i.y - 0.3)), caixa(CABINE.x, CABINE.z - 0.35, 0.9, 0.5, 2.2, CABINE.y),
+  // os limites do mundo, para quem já sabe passar por cima das cercas
+  caixa(-16.5, -30, 1, 80, 16), caixa(16.5, -30, 1, 80, 16), caixa(0, RUA.z0 - 0.5, 34, 1, 16),
+  ...CASAS.map((c) => caixa(c.lado * (7.6 + c.p / 2), c.z, c.p, c.l, c.a + c.sobe + 1.9)),
   ...POSTES.map((p) => caixa(p.x, p.z, 0.2, 0.2, 3.6)),
   caixa(ARVORE.x, ARVORE.z, 0.6, 0.6, 2.4), caixa(BANCO.x, BANCO.z, 1.7, 0.5, 0.8), caixa(PONTO_DE_ONIBUS.x + 0.7, PONTO_DE_ONIBUS.z, 0.12, 2.6, 2.4),
 ];
+
+/** O escritório, às 18h02. */
+export const ESCRITORIO = { x0: -4.2, x1: 4.2, z0: -3.6, z1: 3.8, altura: 2.8 };
+export const MESAS_DO_ESCRITORIO: readonly (Ponto & { sua?: boolean })[] = [{ x: 2.3, z: -1.7, sua: true }, { x: -2.3, z: -1.7 }, { x: 2.3, z: 1.4 }, { x: -2.3, z: 1.4 }];
+export const COLEGA = { x: -1.35, z: -1.15 };
+export const ELEVADOR = { x: 0, z: 3.7 };
+export const SOLIDOS_DO_ESCRITORIO: readonly Caixa[] = [...paredes(ESCRITORIO), ...MESAS_DO_ESCRITORIO.map((m) => caixa(m.x, m.z, 1.5, 0.8, 0.76)), caixa(COLEGA.x, COLEGA.z, 0.4, 0.4, 1.7)];

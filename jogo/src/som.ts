@@ -1,6 +1,9 @@
 import type { Fase } from './regras/noite';
 import type { NomeDoSer, Ser } from './regras/rua';
-import { ACALMA, ASSUSTA } from './vozes';
+import { ACALMA, ASSUSTA, type Voz } from './vozes';
+
+/** Quem tem voz na rua além dos seres simples. `chave` separa dois que falam com a mesma voz. */
+export interface Falante { id: Voz; x: number; z: number; claro: boolean; peso: number; espera?: boolean; alcance?: number; chave?: string }
 
 type Camada = 'quarto' | 'escritorio' | 'vento' | 'manha';
 /** Quatro acordes, em hertz. Cada ser entendido toca a sua parte da mesma música (D-52). */
@@ -8,6 +11,7 @@ const ACORDES = [[174.6, 220, 261.6, 329.6], [130.8, 196, 246.9, 329.6], [220, 2
 const FLAUTA: Record<number, number> = { 0: 659.3, 6: 587.3, 8: 523.3, 14: 587.3, 16: 659.3, 22: 784, 24: 587.3 };
 const COLCHEIA = 60 / 76 / 2;
 const MISTURA: Record<Fase, Partial<Record<Camada, number>>> = {
+  trabalho: { escritorio: 0.75 }, saindo: { escritorio: 0.25 }, ligacao: { vento: 0.3 },
   chegada: { quarto: 1 }, deitando: { quarto: 0.5 }, sonho: { escritorio: 1 }, lucidez: { escritorio: 0.4, vento: 0.5 },
   astral: { vento: 1 }, susto: { vento: 1.8 }, rua: { vento: 0.75 }, puxado: { vento: 1.8 }, volta: { vento: 0.4 }, manha: { manha: 1 }, fim: { manha: 0.6 },
 };
@@ -21,7 +25,7 @@ export class Som {
   private proximo = { folego: 0, coracao: 0, relogio: 0, passaro: 0, tecla: 0 };
   private fase?: Fase;
   private compasso = { colcheia: 0, quando: 0 };
-  private vozes: Partial<Record<NomeDoSer, number>> = {};
+  private vozes: Partial<Record<string, number>> = {};
 
   ligar(): void {
     if (this.ctx) { void this.ctx.resume(); return; }
@@ -133,28 +137,34 @@ export class Som {
   sobressalto(): void { this.nota(150, 60, 0.35, 0.5, 0, 'triangle'); this.sopro(0.22, 900, 0.02, 0.35, 'bandpass', 250); }
   fechou(): void { this.sopro(0.18, 700, 0.01, 0.12, 'lowpass', 200); this.nota(130, 80, 0.16, 0.12); }
 
+  /** Uma voz vinda de um lugar: no lado certo do ouvido, e abafada de longe. */
+  private falar(id: Voz, claro: boolean, s: { x: number; z: number }, o: { x: number; z: number; giro: number }, longe: number, peso: number, d: number): number {
+    const c = this.ctx!, dx = s.x - o.x, dz = s.z - o.z;
+    const pan = new StereoPannerNode(c, { pan: Math.max(-0.85, Math.min(0.85, (dx * Math.cos(o.giro) - dz * Math.sin(o.giro)) / (d || 1))) });
+    pan.connect(this.saida);
+    const abafa = new BiquadFilterNode(c, { type: 'lowpass', frequency: 900 + 7000 * (1 - d / longe) ** 2 });
+    abafa.connect(pan);
+    const boca = { c, saida: abafa, ruido: this.ruido, quando: c.currentTime + 0.02, volume: (1 - d / longe) ** 1.5 * (claro ? 0.16 : 0.3 * peso) };
+    return claro ? ACALMA[id](boca) : ASSUSTA[id](boca, Math.max(0, 1 - d / 9));
+  }
+  /** Uma voz solta, perto do ouvido: o obstinado falando, ou soltando o cordão. */
+  dizer(id: Voz, claro: boolean): void { if (this.ctx?.state === 'running') this.falar(id, claro, { x: 0, z: 1.5 }, { x: 0, z: 0, giro: 0 }, 20, 0.8, 1.5); }
+  lembranca(): void { [523.3, 784, 1046.5].forEach((hz, i) => this.nota(hz, hz * 1.003, 0.06, 1.8, i * 0.13)); }
+  subir(): void { this.sopro(0.07, 380, 0.5, 0.9, 'bandpass', 1300); this.nota(261.6, 392, 0.03, 0.9); }
+
   /** Os sons dos vultos, que se ouvem antes de vê-los, e a música de quem já foi entendido. */
-  rua(seres: readonly Ser[], o: { x: number; z: number; giro: number }, t: number): void {
+  rua(seres: readonly Ser[], o: { x: number; z: number; giro: number }, t: number, outros: readonly Falante[] = []): void {
     const c = this.ctx;
     if (!c || c.state !== 'running') return;
-    for (const s of seres) {
-      // logo depois do acorde da descoberta, a voz verdadeira
-      if (s.entendido && s.desde < 1.9) { this.vozes[s.id] = 0; continue; }
-      if (t < (this.vozes[s.id] ?? 0)) continue;
-      const dx = s.x - o.x, dz = s.z - o.z, d = Math.hypot(dx, dz);
-      const longe = s.entendido ? 16 : 22;
+    // logo depois do acorde da descoberta vem a voz verdadeira
+    const todos: Falante[] = [...seres.map((s) => ({ id: s.id, x: s.x, z: s.z, claro: s.entendido, peso: (1 - s.entendimento * 0.6) * (1 - s.fechado * 0.6), espera: s.entendido && s.desde < 1.9 })), ...outros];
+    for (const s of todos) {
+      const chave = s.chave ?? s.id;
+      if (s.espera) { this.vozes[chave] = 0; continue; }
+      if (t < (this.vozes[chave] ?? 0)) continue;
+      const d = Math.hypot(s.x - o.x, s.z - o.z), longe = s.alcance ?? (s.claro ? 16 : 22);
       if (d > longe) continue;
-      const lado = Math.max(-0.85, Math.min(0.85, (dx * Math.cos(o.giro) - dz * Math.sin(o.giro)) / (d || 1)));
-      const pan = new StereoPannerNode(c, { pan: lado });
-      pan.connect(this.saida);
-      // de longe, abafado
-      const abafa = new BiquadFilterNode(c, { type: 'lowpass', frequency: 900 + 7000 * (1 - d / longe) ** 2 });
-      abafa.connect(pan);
-      const boca = { c, saida: abafa, ruido: this.ruido, quando: c.currentTime + 0.02, volume: (1 - d / longe) ** 1.5 };
-      if (s.entendido) boca.volume *= 0.16;
-      // cada parte entendida já tira um pouco do peso da voz
-      else boca.volume *= 0.3 * (1 - s.entendimento * 0.6) * (1 - s.fechado * 0.6);
-      this.vozes[s.id] = t + (s.entendido ? ACALMA[s.id](boca) : ASSUSTA[s.id](boca, Math.max(0, 1 - d / 9)));
+      this.vozes[chave] = t + this.falar(s.id, s.claro, s, o, longe, s.peso, d);
     }
     const tem = (id: NomeDoSer) => seres.some((s) => s.id === id && s.entendido);
     const m = this.compasso;
@@ -167,6 +177,8 @@ export class Som {
       if (tem('caracol') && [0, 3, 4].includes(n % 8)) { const hz = acorde[0] / (acorde[0] > 180 ? 2 : 1) / (n % 8 === 3 ? 0.667 : 1); this.nota(hz, hz, 0.15, 1.1, em); this.nota(hz * 2, hz * 2, 0.03, 0.7, em, 'triangle'); }
       const flauta = FLAUTA[n];
       if (tem('gato') && flauta) { this.nota(flauta, flauta * 1.004, 0.05, 1.9, em); this.nota(flauta * 2, flauta * 2, 0.008, 1.2, em); }
+      // o cachorro-macaco traz o compasso
+      if (outros.some((s) => s.id === 'bicho' && s.claro)) { if (n % 8 === 0 || n % 8 === 5) this.nota(120, 52, 0.16, 0.22, em); if (n % 4 === 2) this.nota(1900, 1500, 0.012, 0.05, em, 'triangle'); }
       if (tem('mariposa') && n % 8 === 0) { for (const hz of acorde) this.tapete(hz, em); }
       if (tem('mariposa') && n % 8 === 5) this.nota(acorde[3] * 4, acorde[3] * 4, 0.014, 1.8, em);
     }

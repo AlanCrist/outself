@@ -1,6 +1,7 @@
 // Joga a primeira noite no Chrome, sem janela, com teclado e mouse. Fotos em testes/saida/.
 // Um nome roda só uma parte: `noite` (da chegada à lucidez), `astral` (da projeção ao susto), `manha`,
-// `rua` (a segunda noite até o primeiro ser), `seres` (os outros três), `cor` (a rua inteira, o bicho e a parede) ou `medo` (o medo vence e o cordão puxa). A velocidade se mede em medir.mjs.
+// `rua` (a segunda noite até o primeiro ser), `seres` (os outros três), `cor` (a rua inteira, o bicho e a parede) `medo` (o medo vence e o cordão puxa),
+// `dia` (o trabalho e o quarto da terceira noite), `bicho` (as três partes e flutuar), `mira` (o cachorro, sem corrigir a mira), `alto` (as ilhas e o telefone) ou `obstinado`. A velocidade se mede em medir.mjs.
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
@@ -128,7 +129,9 @@ try {
     }
   }
   if (roda('cor')) {
-    await naRua({ garca: 1, caracol: 1, gato: 1, mariposa: 1 });
+    // o último ser é entendido nesta noite: o bicho aparece, mas foge
+    await naRua({ garca: 1, caracol: 1, gato: 1 });
+    await p.evaluate(() => { astral.jogo.noite.rua.seres[3].entendimento = 1; });
     await espera(3500); await poe(0, -24, 0.02, 0.02); await espera(500); await foto('36-rua-com-cor');
     await p.evaluate(() => Object.assign(astral.jogo.corpo, { x: 1.5, z: -54 })); await olhaPara('bicho'); await espera(900); await foto('37-bicho');
     await p.waitForFunction(() => astral.jogo.noite.rua.bicho.foge > 5, { timeout: 12000 }); await p.evaluate(() => { astral.jogo.olho.inclinacao = 0.12; }); await espera(200); await foto('38-bicho-sobe');
@@ -147,6 +150,68 @@ try {
     confere('grava para a próxima noite', (await p.evaluate(() => JSON.parse(localStorage.getItem('outself')).noite)) === 3);
     await espera(1500); await p.click('#proxima'); await espera(500);
     confere('dormir de novo leva à terceira noite', (await p.evaluate(() => astral.jogo.noite.numero)) === 3);
+  }
+  // a terceira noite
+  const noite3 = async (faz) => { await p.evaluate((faz) => { const j = astral.jogo; j.comecar(3, { garca: 1, caracol: 1, gato: 1, mariposa: 1 }); if (faz) { j.noite.trabalho = faz.trabalho; j.noite.gesto = faz.gesto; j.noite.partes = faz.partes ?? []; j.noite.fase = 'astral'; j.noite.tempo = 9; j.entrarNaFase(); j.noite.avancar(0.01, false); if (faz.rua) { j.noite.usar(j.noite.alvo({ x: 1.4, z: 2.4 }, Math.PI)); j.entrarNaFase(); } } }, faz); };
+  const olhaBicho = () => p.evaluate(() => { const j = astral.jogo, b = j.noite.rua.bicho, c = j.olho.camera.position; j.olho.giro = Math.atan2(c.x - b.x, c.z - b.z); });
+  const poeXYZ = (x, y, z, giro, inc = -0.1) => p.evaluate((x, y, z, g, i) => { const j = astral.jogo; Object.assign(j.corpo, { x, y, z, base: y, vx: 0, vy: 0, vz: 0 }); j.olho.giro = g; j.olho.inclinacao = i; }, x, y, z, giro, inc);
+  if (roda('dia')) {
+    await noite3(); await espera(3200); await foto('50-trabalho');
+    await poe(2, -0.6, -0.15); await espera(600); await foto('51-sua-mesa');
+    await poe(-0.4, 0.1, 0.75); await espera(600); await foto('52-colega');
+    await poe(0, 2.4, Math.PI); await espera(500); await foto('53-elevador'); await p.keyboard.press('KeyE');
+    await ate('chegada'); await espera(2600);
+    await poe(-0.4, -1.2, 0.1); await espera(400); await p.keyboard.press('KeyE'); await espera(600); await foto('54-telefone');
+    confere('o gesto da noite é um só', (await p.evaluate(() => astral.jogo.noite.gesto)) === 'telefone');
+    await poe(-0.7, -0.4, 0.7); await espera(300); await p.keyboard.press('KeyE');
+    await ate('astral'); await espera(1500); await poe(1.9, -1.3, -0.4); await espera(400); await p.keyboard.press('KeyE'); await espera(700); await foto('55-lembranca');
+    confere('a lembrança do adesivo vai junto', await p.evaluate(() => astral.jogo.noite.rua.bicho.lembrancas.has('macaco')));
+  }
+  if (roda('bicho')) {
+    await noite3({ trabalho: 'sair', rua: true }); await espera(3000);
+    await p.evaluate(() => { const j = astral.jogo; Object.assign(j.corpo, { x: j.noite.rua.bicho.x, z: j.noite.rua.bicho.z + 7 }); }); await espera(300); await olhaBicho(); await espera(300); await foto('60-bicho-vulto');
+    for (const id of ['cachorro', 'macaco', 'guardachuva']) await p.evaluate((id) => astral.jogo.noite.rua.lembrar(id), id);
+    await espera(1500); await p.mouse.down();
+    const parte = async (n) => { for (let i = 0; i < 260; i++) { await olhaBicho(); await espera(60); if (await p.evaluate((n) => astral.jogo.noite.rua.bicho.partes.size >= n, n)) return true; } return false; };
+    confere('a primeira parte ganha cor', await parte(1)); await foto('61-bicho-parte');
+    confere('as três partes ganham cor', await parte(3)); await p.mouse.up(); await espera(1800); await olhaBicho(); await espera(100); await foto('62-bicho-inteiro');
+    confere('o convite a flutuar aparece', (await p.$eval('#acao', (e) => e.textContent)).includes('flutuar'));
+    await poe(0, -44.5, 0.4, 0.05); await espera(700); await p.keyboard.down('Space'); await p.waitForFunction(() => astral.jogo.corpo.y > 1.6, { timeout: 8000 }); await foto('63-flutuando'); await p.keyboard.up('Space');
+  }
+  // como uma pessoa: mira uma vez, segura o botão e não corrige mais
+  if (roda('mira')) {
+    await noite3({ trabalho: 'sair', rua: true }); await espera(2500);
+    const chega = (d, lado) => p.evaluate((d, lado) => { const j = astral.jogo, b = j.noite.rua.bicho; Object.assign(j.corpo, { x: Math.max(-4, Math.min(4, b.x + lado)), z: b.z + d, vx: 0, vz: 0 }); }, d, lado);
+    await chega(8, 1.5); await espera(250); await olhaBicho(); await espera(100);
+    await p.mouse.down();
+    confere('observar o vulto dá uma pista', await p.waitForFunction(() => astral.jogo.noite.fala.startsWith('Quatro patas') || astral.jogo.noite.rua.bicho.pistas > 0, { timeout: 7000 }).then(() => true, () => false));
+    await foto('58-pista'); await p.mouse.up(); await espera(700);
+    await p.evaluate(() => { for (const id of ['cachorro', 'macaco', 'guardachuva']) astral.jogo.noite.rua.bicho.sabidas.add(id); });
+    await poe(1.5, -3.5, -0.55); await espera(1500); await foto('59-lugar-brilha');
+    await p.evaluate(() => astral.jogo.noite.rua.lembrar('cachorro'));
+    await chega(5, -1.5); await espera(250); await olhaBicho(); await espera(100);
+    await p.mouse.down();
+    confere('mostrar a lembrança funciona sem corrigir a mira', await p.waitForFunction(() => astral.jogo.noite.rua.bicho.partes.size === 1, { timeout: 9000 }).then(() => true, () => false));
+    await p.mouse.up();
+  }
+  if (roda('alto')) {
+    await noite3({ trabalho: 'sair', gesto: 'telefone', rua: true, partes: ['cachorro', 'macaco', 'guardachuva'] }); await espera(2500);
+    await p.evaluate(() => { astral.jogo.noite.rua.ilha = 3; astral.jogo.noite.rua.obstinado.tempo = 0; astral.jogo.noite.rua.obstinado.solto = 9; });
+    await poeXYZ(-1.9, 6.72, -54.6, -0.6); await espera(2500); await foto('64-ilhas');
+    await poeXYZ(1.4, 8.92, -57.9, 0); await espera(1200); await foto('65-cabine'); await p.keyboard.press('KeyE'); await espera(300);
+    confere('atende o telefone', (await fase()) === 'ligacao');
+    await p.waitForFunction(() => astral.jogo.noite.tempo > 11, { timeout: 30000 }); await foto('66-pergunta');
+    await ate('manha', 20000); await espera(2300); await poe(-0.55, -0.95, 0.5); await espera(400); await p.keyboard.press('KeyE');
+    await ate('fim', 25000); await espera(500); await foto('67-fim');
+  }
+  if (roda('obstinado')) {
+    await noite3({ trabalho: 'ficar', gesto: 'computador', rua: true }); await espera(2000); await poe(0, -20, 0.05);
+    await p.waitForFunction(() => astral.jogo.noite.rua.obstinado.tempo > 1.5, { timeout: 15000 });
+    await poe(0.6, -20, Math.PI + 0.15, -0.05); await espera(500); await foto('70-obstinado');
+    await p.mouse.down(); await p.waitForFunction(() => astral.jogo.noite.rua.obstinado.visto === 1, { timeout: 12000 }); await espera(500); await foto('71-obstinado-visto'); await p.mouse.up();
+    await noite3({ trabalho: 'sair', rua: true }); await espera(400); await poe(0, -12, Math.PI + 0.1, -0.12);
+    await p.waitForFunction(() => astral.jogo.noite.rua.obstinado.solto > 1.2, { timeout: 40000 }); await foto('72-soltou');
+    confere('solta de quem saiu na hora', true);
   }
   confere('sem erros no navegador', !erros.length, [...new Set(erros)].slice(0, 5).join(' | '));
 } catch (e) { falhas++; console.log('PAROU', e.message, JSON.stringify(await estado?.().catch(() => 0))); } finally { console.log(((Date.now() - inicio) / 1000).toFixed(0), 's'); await navegador.close(); await servidor.close(); }

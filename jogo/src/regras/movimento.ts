@@ -7,11 +7,12 @@ export const RITMO = { cansado: 0.72, sonho: 1.15, inseguro: 0.8, descansado: 1 
 const PASSO = 0.08;
 
 export interface Comando { frente: number; lado: number }
-export interface Corpo { x: number; z: number; vx: number; vz: number }
-export const novoCorpo = (p: Ponto): Corpo => ({ x: p.x, z: p.z, vx: 0, vz: 0 });
+/** `base` é a altura do último chão pisado, e `folego`, de 0 a 1, quanto ainda dá para ficar no ar. */
+export interface Corpo { x: number; z: number; vx: number; vz: number; y: number; vy: number; base: number; folego: number }
+export const novoCorpo = (p: Ponto): Corpo => ({ x: p.x, z: p.z, vx: 0, vz: 0, y: 0, vy: 0, base: 0, folego: 1 });
 export const rapidez = (c: Corpo): number => Math.hypot(c.vx, c.vz);
 
-const livre = (p: Ponto, solidos: readonly Caixa[]) => !solidos.some((s) => encosta(p, RAIO, s));
+const livre = (p: Ponto, y: number, solidos: readonly Caixa[]) => !solidos.some((s) => encosta(p, RAIO, s, y));
 
 /** `aceleracao` baixa deixa o corpo astral deslizar um pouco ao parar. */
 export function mover(c: Corpo, cmd: Comando, giro: number, ritmo: number, aceleracao: number, dt: number, solidos: readonly Caixa[]): void {
@@ -29,8 +30,24 @@ export function mover(c: Corpo, cmd: Comando, giro: number, ritmo: number, acele
   const partes = Math.max(1, Math.ceil(Math.hypot(dx, dz) / PASSO));
   for (let i = 0; i < partes; i++) {
     const nx = c.x + dx / partes;
-    if (livre({ x: nx, z: c.z }, solidos)) c.x = nx; else c.vx = 0;
+    if (livre({ x: nx, z: c.z }, c.y, solidos)) c.x = nx; else c.vx = 0;
     const nz = c.z + dz / partes;
-    if (livre({ x: c.x, z: nz }, solidos)) c.z = nz; else c.vz = 0;
+    if (livre({ x: c.x, z: nz }, c.y, solidos)) c.z = nz; else c.vz = 0;
   }
+}
+
+/** Até onde se sobe a partir do último chão, e por quantos segundos. */
+export const SUBIDA = 2.7;
+const FOLEGO = 6;
+const sobre = (p: Ponto, s: Caixa) => p.x > s.x0 - RAIO && p.x < s.x1 + RAIO && p.z > s.z0 - RAIO && p.z < s.z1 + RAIO;
+/** Flutuar (D-28, D-48): sobe quem está calmo. `calma` vai de 0 a 1; com medo, os pés não saem do chão. */
+export function flutuar(c: Corpo, segura: boolean, calma: number, dt: number, solidos: readonly Caixa[]): void {
+  const embaixo = solidos.reduce((y, s) => (s.y1 <= c.y + 0.25 && s.y1 > y && sobre(c, s) ? s.y1 : y), 0);
+  const sobe = segura && c.folego > 0 && calma > 0.4;
+  const alvo = sobe ? (c.y < c.base + SUBIDA ? 2 * calma : 0) : -1.7;
+  c.vy += (alvo - c.vy) * (1 - Math.exp(-dt * 5));
+  const y = c.y + c.vy * dt;
+  if (c.vy > 0 && solidos.some((s) => s.y0 >= c.y + 1.7 && s.y0 < y + 1.8 && sobre(c, s))) c.vy = 0; else c.y = y;
+  if (sobe) c.folego = Math.max(0, c.folego - dt / FOLEGO);
+  if (c.y <= embaixo) { c.y = c.base = embaixo; c.vy = Math.max(0, c.vy); c.folego = 1; }
 }

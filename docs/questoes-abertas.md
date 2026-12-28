@@ -1,17 +1,19 @@
 # Questões em aberto
 
-Em ordem de importância: as primeiras definem as seguintes.
+**Nenhuma pergunta de design em aberto.** As próximas nascem de jogar o protótipo.
 
-## Agora
+## O que depende do autor
 
-- **Q-38** Umbra, umbrados e obstinados são os nomes finais? ([S-19](entrevistas/07-proposito-e-perigos.md))
+Não são perguntas de design: são ações que só o autor pode fazer.
 
-## Depois do protótipo
+| Ação | Quando |
+|---|---|
+| Jogar a terceira noite e avaliar a S-21 | Agora |
+| Ver alguém que não conhece a história jogar a segunda noite | Antes de construir as noites 4 a 10 |
+| Registrar o domínio outselfgame.com (D-75) | Quando quiser: hoje aparece livre, e pode deixar de estar |
+| Consultar um profissional sobre a marca, no INPI e fora do Brasil | Antes de publicar |
 
-- **Q-33** Quais atitudes o jogo conta, e o que cada uma muda nos seres e no final?
-- **Q-34** Quem são os seres importantes, de que são feitos e o que ensinam?
-- **Q-35** O que acontece em cada uma das noites?
-- **Q-36** Que recursos de acessibilidade há, além de não depender só da cor?
+## Resolvidas
 
 Resolvidas na entrevista 1: Q-01 (D-06, D-07), Q-02 (D-10), Q-03 (D-11 a D-14), Q-04 (D-15, D-16), Q-05 (D-17).
 
@@ -29,6 +31,6 @@ Resolvida depois da entrevista 6: Q-08 (D-53).
 
 Resolvidas na entrevista 7: Q-39 (D-61), Q-40 (D-62), Q-41 (D-63), Q-42 (D-64), Q-43 (D-65).
 
-## Antes de publicar
+Resolvida depois da entrevista 7: Q-38 (D-66).
 
-- **Q-37** O nome Outself está livre? Consultar domínios, outras lojas e registro de marca (INPI). A busca feita foi simples.
+Resolvidas na entrevista 8: Q-33 (D-68, D-69), Q-34 (D-70, D-71), Q-35 (D-72, D-73), Q-36 (D-74), Q-37 (D-75).

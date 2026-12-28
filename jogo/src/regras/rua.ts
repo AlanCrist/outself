@@ -1,6 +1,8 @@
 import { encosta, type Ponto } from './geometria';
 import { PORTA_DA_RUA, SOLIDOS_DA_RUA } from './lugares';
+import { ILHAS } from './lugares';
 import { RAIO, type Corpo } from './movimento';
+import { Bicho, Obstinado, PARTES, PESO, SEM_DIA, type Dia, type Noticia, type Origem } from './terceira';
 
 export type NomeDoSer = 'garca' | 'caracol' | 'gato' | 'mariposa';
 /** O que o medo e o entendimento precisam saber de quem joga. */
@@ -55,13 +57,17 @@ export class Ser implements Ponto {
   }
 }
 
-export type Aviso = { tipo: 'parte' | 'entendido' | 'susto' | 'fechou'; ser: Ser; indice: number };
+export type Aviso = { tipo: 'parte' | 'entendido' | 'susto' | 'fechou' | Noticia; ser?: Ser; indice: number };
 
 /** A segunda noite: seres que assustam até serem entendidos (D-18, D-41), e a cor que cada um devolve à rua (D-38). */
 export class Rua {
   readonly seres = SERES.map((r) => new Ser(r));
   readonly avisos: Aviso[] = [];
-  readonly bicho = { x: 3.4, z: -60, foge: 0 };
+  readonly bicho: Bicho;
+  readonly obstinado: Obstinado;
+  /** Quantas ilhas já foram pisadas. */
+  ilha = 0;
+  private folga = 0;
   medo = 0.12;
   tempo = 0;
   alvo?: Ser;
@@ -71,17 +77,22 @@ export class Rua {
   /** O último ser da rua foi embora: hora de acordar. */
   terminou = false;
   private limiteDito = -1;
+  private presoDito = false;
   private ditas = new Set<string>();
   /** Uma pista por ser, na primeira vez em que ele reage. */
   private pista(id: NomeDoSer, fala: string): void { if (!this.ditas.has(id)) { this.ditas.add(id); this.fala = fala; } }
 
-  constructor(guardado: Partial<Record<NomeDoSer, number>> = {}, private origens: ReadonlySet<string> = new Set()) {
+  constructor(guardado: Partial<Record<NomeDoSer, number>> = {}, private origens: ReadonlySet<string> = new Set(), readonly dia: Dia = SEM_DIA) {
     for (const s of this.seres) { s.entendimento = limitar(guardado[s.id] ?? 0); s.desde = s.entendido ? 99 : 0; s.reagiu = s.entendimento > 0.5; }
+    this.bicho = new Bicho(this.entendidos === 4, dia.partes);
+    this.obstinado = new Obstinado(dia);
   }
   get entendidos(): number { return this.seres.filter((s) => s.entendido).length; }
   /** O cordão cede mais a quem já entendeu mais (D-11, D-14). */
-  get limite(): number { return 24 + this.entendidos * 9 + (this.entendidos === 4 ? 4 : 0); }
-  get ritmo(): number { return 0.9 + this.entendidos * 0.09; }
+  get limite(): number { return (1 - this.folga * PESO) * this.inteiro; }
+  private get inteiro(): number { return 24 + this.entendidos * 9 + (this.entendidos === 4 ? 5 : 0); }
+  get flutua(): boolean { return this.dia.flutua || this.bicho.inteiro; }
+  get ritmo(): number { return (0.9 + this.entendidos * 0.09 + (this.dia.gesto === 'bolsa' ? 0.15 : 0)) * (1 - this.folga * 0.2); }
   /** Falta chegar mais perto para ver a próxima parte? */
   get longe(): boolean { return !!this.alvo && dist(this.olhos, this.alvo) > PERTO[Math.min(2, Math.floor(this.alvo.entendimento * 3 + 1e-6))]!; }
   guardar(): Partial<Record<NomeDoSer, number>> { return Object.fromEntries(this.seres.map((s) => [s.id, Math.floor(s.entendimento * 3 + 1e-6) / 3])); }
@@ -116,11 +127,14 @@ export class Rua {
       // já no alcance, cada parte entendida assusta menos
       ameaca += s.receita.assusta * limitar((ALCANCE - d) / (ALCANCE - 2)) ** 1.3 * (1 - s.entendimento * 0.55) * (olhado ? 0.6 : 1) * (1 - s.fechado * 0.6);
     }
+    ameaca += this.bicho.assusta(dist(c, this.bicho));
+    // quem retornou a ligação dorme mais leve
+    if (this.dia.gesto === 'telefone') ameaca *= 0.7;
     const alivio = ameaca < 0.06 ? (this.naCor(c) ? 0.16 : 0.07) : this.naCor(c) ? 0.03 : 0;
     this.medo = limitar(this.medo + (ameaca * 0.17 * 0.9 ** this.entendidos - alivio) * dt, this.entendidos === 4 ? 0 : 0.08);
     this.segurarNoCordao(c);
     this.encostar(c);
-    if (this.entendidos === 4) this.verOBicho(c, dt);
+    this.terceira(c, o, dt);
   }
 
   private entender(s: Ser, d: number, dt: number): void {
@@ -208,19 +222,49 @@ export class Rua {
     const d = dist(c, PORTA_DA_RUA);
     this.tensao = limitar((d - this.limite + 5) / 5);
     if (d <= this.limite) return;
-    if (this.limiteDito !== this.entendidos) { this.limiteDito = this.entendidos; this.fala = 'O cordão está no limite. Ele cede um pouco a cada coisa que você entende.'; }
+    if (this.obstinado.preso) {
+      if (!this.presoDito) { this.presoDito = true; this.fala = this.obstinado.firme ? 'O que se agarrou ao cordão não deixa ir além. Hoje, ele não vai soltar.' : 'O que se agarrou ao cordão não deixa ir além. Ele parece cansado.'; }
+    } else if (this.limiteDito !== this.entendidos) { this.limiteDito = this.entendidos; this.fala = 'O cordão está no limite. Ele cede um pouco a cada coisa que você entende.'; }
     const k = this.limite / d;
     this.mudar(c, { x: PORTA_DA_RUA.x + (c.x - PORTA_DA_RUA.x) * k, z: PORTA_DA_RUA.z + (c.z - PORTA_DA_RUA.z) * k });
   }
   private encostar(c: Corpo): void {
     for (const s of this.seres) {
+      if (c.y > 1.2) break;
       const d = dist(c, s), r = s.receita.tamanho + 0.25;
       if (d > 0.01 && d < r) this.mudar(c, { x: s.x + ((c.x - s.x) / d) * r, z: s.z + ((c.z - s.z) / d) * r });
     }
   }
-  private mudar(c: Corpo, p: Ponto): void { if (!SOLIDOS_DA_RUA.some((k) => encosta(p, RAIO, k))) { c.x = p.x; c.z = p.z; } }
+  private mudar(c: Corpo, p: Ponto): void { if (!SOLIDOS_DA_RUA.some((k) => encosta(p, RAIO, k, c.y))) { c.x = p.x; c.z = p.z; } }
 
   /** O primeiro ser importante ainda não se deixa entender: abre o guarda-chuva e sobe (gancho da etapa 3). */
+  private terceira(c: Corpo, o: Olhar, dt: number): void {
+    const conta = (r: { noticia?: Noticia; fala?: string }) => { if (r.fala) this.fala = r.fala; if (r.noticia) this.avisos.push({ tipo: r.noticia, indice: Math.max(0, this.bicho.partes.size - 1) }); };
+    const encara = (p: Ponto, folga = 0.36) => { const g = rumo(o.camera, p) - o.giro; return o.observando && Math.abs(Math.atan2(Math.sin(g), Math.cos(g))) < folga; };
+    const ob = this.obstinado;
+    const preso = ob.preso ? ob.onde(c) : undefined;
+    const olhaObstinado = !!preso && encara(preso);
+    conta(ob.avancar(dt, olhaObstinado));
+    this.visto = this.alvo ?? (olhaObstinado ? preso : undefined);
+    this.folga += ((ob.preso ? 1 : 0) - this.folga) * (1 - Math.exp(-dt * 1.5));
+    if (this.bicho.ativo) {
+      const pisada = ILHAS.findIndex((i) => Math.abs(c.y - i.y) < 0.05 && dist(c, i) < i.r * 1.4);
+      if (pisada >= 0) this.ilha = Math.max(this.ilha, pisada + 1);
+      this.olhaOBicho = !this.alvo && dist(c, this.bicho) < 11 && encara(this.bicho, this.olhaOBicho ? 0.5 : 0.36);
+      if (this.olhaOBicho) this.visto = this.bicho;
+      conta(this.bicho.avancar(dt, c, this.olhaOBicho, this.ilha));
+    } else if (this.entendidos === 4) this.verOBicho(c, dt);
+  }
+  olhaOBicho = false;
+  /** O que está sendo observado, seja o que for: a câmera o mantém no centro. */
+  visto?: Ponto;
+  /** Guarda a lembrança de uma parte, para levar a ele. */
+  lembrar(id: Origem): void {
+    if (this.bicho.partes.has(id) || this.bicho.lembrancas.has(id)) return;
+    this.bicho.lembrancas.add(id);
+    this.fala = PARTES.find((p) => p.id === id)!.lembra;
+    this.avisos.push({ tipo: 'lembrou', indice: 0 });
+  }
   private verOBicho(c: Ponto, dt: number): void {
     const b = this.bicho;
     if (b.foge === 0 && dist(c, b) < 7) { b.foge = 0.001; this.fala = 'Este é feito de coisas que você já viu. Ainda não sabe quais.'; }

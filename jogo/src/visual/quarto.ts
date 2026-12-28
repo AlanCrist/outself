@@ -14,6 +14,7 @@ export class Quarto {
   private papeis = {} as Record<NomeDoDesenho, Desenho>;
   private gato: T.Mesh;
   private fresta = new T.Group();
+  private haloDoAdesivo = halo(0xb48aff, 0.9, 0);
   private haloDaFresta = halo(0x9fdcff, 1.9, 0.5);
   readonly dormindo: ReturnType<typeof corpoDormindo>;
   private abajur: T.PointLight;
@@ -144,7 +145,7 @@ export class Quarto {
     mostrador.position.set(k.x - 0.12, 0.578, k.z + 0.1215);
     this.cena.add(mostrador);
 
-    const lugar: Record<NomeDoDesenho, [number, number, number]> = { corpo: [-1.35, 1.5, 0.03], garca: [-1.88, 1.74, -0.05], caracol: [-2.42, 1.56, 0.04], gato: [-1.9, 1.12, 0.06], mariposa: [-0.82, 1.72, -0.04], vulto: [-2.44, 0.98, -0.05] };
+    const lugar: Record<NomeDoDesenho, [number, number, number]> = { corpo: [-1.35, 1.5, 0.03], garca: [-1.88, 1.74, -0.05], caracol: [-2.42, 1.56, 0.04], gato: [-1.9, 1.12, 0.06], mariposa: [-0.82, 1.72, -0.04], vulto: [-2.44, 0.98, -0.05], bicho: [-1.36, 2.12, -0.03], obstinado: [-2.93, 1.44, -0.04] };
     for (const nome of Object.keys(TRACOS) as NomeDoDesenho[]) {
       const d = (this.papeis[nome] = new Desenho(TRACOS[nome])), [x, y, giro] = lugar[nome];
       d.malha.position.set(x, y, q.z0 + 0.008);
@@ -157,7 +158,8 @@ export class Quarto {
     vao.rotation.y = Math.PI;
     this.haloDaFresta.position.set(PORTA.x - PORTA.l / 2, 1.1, zp - 0.15);
     this.fresta.add(vao, this.haloDaFresta);
-    this.cena.add(this.fresta);
+    this.haloDoAdesivo.position.set(ax, ay, az + 0.06);
+    this.cena.add(this.fresta, this.haloDoAdesivo);
 
     this.dormindo = corpoDormindo(this.tinta);
     this.dormindo.grupo.position.set(CABECA.x, CABECA.y, CABECA.z);
@@ -205,11 +207,12 @@ export class Quarto {
   }
 
   /** Muda a luz e o que existe em cada momento. */
-  preparar(h: Hora, numero = 1): void {
+  preparar(h: Hora, numero = 1, hora?: string): void {
     const astral = h === 'astral', manha = h === 'manha';
     // o quarto já se conhece desde a primeira noite: volta com metade da cor (D-18)
     this.tinta.value = astral ? (numero > 1 ? 0.5 : 0.06) : 1;
     this.fresta.visible = astral && numero > 1;
+    this.haloDoAdesivo.material.opacity = 0;
     this.cena.background = new T.Color(manha ? 0xbfdcf0 : astral ? 0x0a0d16 : 0x0b1230);
     this.cena.fog = manha ? null : new T.FogExp2(astral ? 0x0c101a : 0x0b1230, astral ? 0.045 : 0.02);
     this.fora.color.set(manha ? 0xffd9a0 : astral ? 0x7f9cc8 : 0x86a4f0);
@@ -230,21 +233,23 @@ export class Quarto {
     this.poste.emissiveIntensity = manha ? 0 : astral ? 0.35 : 2;
     this.poste.color.set(manha ? 0xe8e2d0 : 0);
     this.estrelas.visible = !manha;
-    this.cachorro.visible = h === 'noite' && numero === 1;
-    this.gato.visible = h === 'noite' && numero > 1;
+    this.cachorro.visible = h === 'noite' && numero !== 2;
+    this.gato.visible = h === 'noite' && numero === 2;
     this.vulto.visible = astral;
     this.dormindo.grupo.visible = astral;
     this.coberta.visible = !astral;
     const c = this.relogio.getContext('2d')!;
     c.fillStyle = '#050507'; c.fillRect(0, 0, 128, 64);
     c.fillStyle = astral ? '#8a93a6' : '#ff5a3c'; c.font = 'bold 42px monospace'; c.textAlign = 'center';
-    c.fillText(manha ? ((numero + 2) % 5 === 4 ? '08:10' : '06:30') : astral ? '88:88' : numero > 1 ? '22:15' : '23:47', 64, 47);
+    c.fillText(manha ? ((numero + 2) % 5 === 4 ? '08:10' : '06:30') : astral ? '88:88' : hora ?? (numero > 1 ? '22:15' : '23:47'), 64, 47);
     this.numeros.needsUpdate = true;
   }
   /** `quanto` do desenho de hoje já foi feito; os de antes continuam na parede. */
   mural(antes: readonly NomeDoDesenho[], hoje: readonly NomeDoDesenho[], quanto: number): void {
     for (const nome of Object.keys(this.papeis) as NomeDoDesenho[]) this.papeis[nome].mostrar(antes.includes(nome) ? 1 : hoje.includes(nome) ? quanto : 0);
   }
+  /** O adesivo brilha para quem já teve a pista dele. */
+  lembrar(sim: boolean, t: number): void { this.haloDoAdesivo.material.opacity = sim ? 0.7 + Math.sin(t * 2.4) * 0.25 : 0; }
   arrumada(sim: boolean): void { this.coberta.visible = sim; }
   /** Apaga o abajur aos poucos, ao deitar. */
   apagar(quanto: number): void { this.abajur.intensity = 6 * (1 - quanto); this.haloAbajur.material.opacity = 0.6 * (1 - quanto); this.lampada.emissiveIntensity = 1.4 * (1 - quanto); }
